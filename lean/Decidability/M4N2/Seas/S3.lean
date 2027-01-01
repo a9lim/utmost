@@ -1,6 +1,5 @@
-import Utmost.Exempt
+import Utmost.ExemptGlue
 import Utmost.Cell
-import Utmost.Blanks
 
 /-!
 # `---1LB_1RC1LC_0LA1RD_1RB0RB`: a bouncer whose left pass is a recursion
@@ -115,6 +114,7 @@ theorem machine_decided_of_exempt
   Utmost.machineDecidedBy_of_rank_exempt machineClosed_check machineRank_check hE
 
 open Utmost
+open Rank.Reaches (stepL stepR)
 
 abbrev Sym := Fin 2
 
@@ -127,63 +127,25 @@ def hd0 (l : List Sym) : Sym := l.headD 0
 def G (q : Fin 4) (t : Tape 2) : Prop :=
   Rank.Reaches machine (Rank.settled machineClosed) (.running q t)
 
-/-- One step back. -/
-theorem hs {q q' : Fin 4} {t t' : Tape 2} (hst : step machine (.running q t) = .running q' t')
-    (h : G q' t') : G q t := by
-  obtain ⟨k, hk⟩ := h
-  refine ⟨k + 1, ?_⟩
-  show Rank.settled machineClosed (run machine k (step machine (.running q t))) = true
-  rw [hst]
-  exact hk
-
-theorem g_marked {q : Fin 4} {t : Tape 2} (h : machineClosed.inN q t = true) : G q t := ⟨0, h⟩
-
-/-- Tapes that hold the same cells. -/
-theorem g_same {q : Fin 4} {t t' : Tape 2} (h : t.Same t') (h' : G q t') : G q t :=
-  (Rank.reaches_settled_congr (Mitm.wellFormed_of_check machineClosed_check) machine
-    (c := .running q t) (c' := .running q t') ⟨rfl, h⟩).2 h'
-
 /-- `A` on a blank halts. -/
 theorem g_A0 (l r : List Sym) : G 0 ⟨l, 0, r⟩ := ⟨1, rfl⟩
-
-theorem step_A1 (l r : List Sym) :
-    step machine (.running 0 ⟨l, 1, r⟩) = .running 1 ⟨l.tail, hd0 l, 1 :: r⟩ := by
-  cases l <;> rfl
-theorem step_B0 (l r : List Sym) :
-    step machine (.running 1 ⟨l, 0, r⟩) = .running 2 ⟨1 :: l, hd0 r, r.tail⟩ := by
-  cases r <;> rfl
-theorem step_B1 (l r : List Sym) :
-    step machine (.running 1 ⟨l, 1, r⟩) = .running 2 ⟨l.tail, hd0 l, 1 :: r⟩ := by
-  cases l <;> rfl
-theorem step_C0 (l r : List Sym) :
-    step machine (.running 2 ⟨l, 0, r⟩) = .running 0 ⟨l.tail, hd0 l, 0 :: r⟩ := by
-  cases l <;> rfl
-theorem step_C1 (l r : List Sym) :
-    step machine (.running 2 ⟨l, 1, r⟩) = .running 3 ⟨1 :: l, hd0 r, r.tail⟩ := by
-  cases r <;> rfl
-theorem step_D0 (l r : List Sym) :
-    step machine (.running 3 ⟨l, 0, r⟩) = .running 1 ⟨1 :: l, hd0 r, r.tail⟩ := by
-  cases r <;> rfl
-theorem step_D1 (l r : List Sym) :
-    step machine (.running 3 ⟨l, 1, r⟩) = .running 1 ⟨0 :: l, hd0 r, r.tail⟩ := by
-  cases r <;> rfl
 
 /-! Moves, read backwards: each says that a configuration settles if the next one does. -/
 
 theorem mA1 {l r : List Sym} (h : G 1 ⟨l.tail, hd0 l, 1 :: r⟩) : G 0 ⟨l, 1, r⟩ :=
-  hs (step_A1 l r) h
+  stepL rfl h
 theorem mB0 {l r : List Sym} (h : G 2 ⟨1 :: l, hd0 r, r.tail⟩) : G 1 ⟨l, 0, r⟩ :=
-  hs (step_B0 l r) h
+  stepR rfl h
 theorem mB1 {l r : List Sym} (h : G 2 ⟨l.tail, hd0 l, 1 :: r⟩) : G 1 ⟨l, 1, r⟩ :=
-  hs (step_B1 l r) h
+  stepL rfl h
 theorem mC0 {l r : List Sym} (h : G 0 ⟨l.tail, hd0 l, 0 :: r⟩) : G 2 ⟨l, 0, r⟩ :=
-  hs (step_C0 l r) h
+  stepL rfl h
 theorem mC1 {l r : List Sym} (h : G 3 ⟨1 :: l, hd0 r, r.tail⟩) : G 2 ⟨l, 1, r⟩ :=
-  hs (step_C1 l r) h
+  stepR rfl h
 theorem mD0 {l r : List Sym} (h : G 1 ⟨1 :: l, hd0 r, r.tail⟩) : G 3 ⟨l, 0, r⟩ :=
-  hs (step_D0 l r) h
+  stepR rfl h
 theorem mD1 {l r : List Sym} (h : G 1 ⟨0 :: l, hd0 r, r.tail⟩) : G 3 ⟨l, 1, r⟩ :=
-  hs (step_D1 l r) h
+  stepR rfl h
 
 /-! ## The left pass -/
 
@@ -614,7 +576,7 @@ theorem tc_marked (N : List Sym) : G 2 ⟨1 :: 0 :: 1 :: 1 :: 1 :: 0 :: 1 :: N, 
       (machineClosed.dL (machineClosed.dL (machineClosed.dL (machineClosed.dL
       (machineClosed.dL c.val 1) 0) 1) 1) 1) 0) 1) 2 0 0 = true := by
     decide +kernel
-  exact g_marked (key ⟨_, hl⟩)
+  exact ⟨0, key ⟨_, hl⟩⟩
 
 /-- **One frontier visit.** The right turn, the left pass from `X`, and then: a `B` return is
     the next visit; a `D` return rescans from the cell it left, and that rescan's `D` return is
@@ -655,7 +617,7 @@ theorem classL_clean : ∀ k : Nat, Cl (machineClosed.classL (rep110 k [1, 1, 1]
   | k + 1 => cl_step (machineClosed.classL (rep110 k [1, 1, 1])) (classL_clean k)
 
 theorem clean (k : Nat) : Fr (rep110 k [1, 1, 1]) := by
-  apply g_marked
+  refine ⟨0, ?_⟩
   show machineClosed.nonhalt (machineClosed.dL (machineClosed.dL (machineClosed.dL
     (machineClosed.dL (machineClosed.classL (rep110 k [1, 1, 1])) 0) 1) 1) 1) 1 0 0 = true
   rcases classL_clean k with h | h | h <;> rw [h] <;> decide
@@ -767,71 +729,12 @@ theorem fr_all (X : List Sym) : Fr X :=
 
 /-! ## The exempt classes -/
 
-/-- The exempt left classes: `1 1 1 0 1`, nearest first, and anything beyond. -/
-abbrev Ex (a : Nat) : Prop := a = 14 ∨ a = 28 ∨ a = 35 ∨ a = 40
-
-theorem machineExempt_spec : ∀ (a : Fin 41) (q : Fin 4) (s : Fin 2) (b : Fin 21),
-    machineExempt a.val q.val s.val b.val = true → q = 1 ∧ s = 0 ∧ b.val = 0 ∧ Ex a.val := by
-  decide +kernel
-
-theorem ex5 : ∀ (a : Fin 41) (x1 x2 x3 x4 x5 : Fin 2),
-    Ex (machineClosed.dL (machineClosed.dL (machineClosed.dL (machineClosed.dL
-      (machineClosed.dL a.val x5.val) x4.val) x3.val) x2.val) x1.val) →
-    x1 = 1 ∧ x2 = 1 ∧ x3 = 1 ∧ x4 = 0 ∧ x5 = 1 := by
-  decide +kernel
-
-/-- Five cells of a left half-tape, blanks past its end. -/
-theorem pad5 : ∀ l : List Sym, ∃ x1 x2 x3 x4 x5 X, SameCells l (x1 :: x2 :: x3 :: x4 :: x5 :: X)
-  | [] => ⟨0, 0, 0, 0, 0, [], (sameCells_append_replicate (n := 2) [] 5).symm⟩
-  | [a] => ⟨a, 0, 0, 0, 0, [], (sameCells_append_replicate (n := 2) [a] 4).symm⟩
-  | [a, b] => ⟨a, b, 0, 0, 0, [], (sameCells_append_replicate (n := 2) [a, b] 3).symm⟩
-  | [a, b, c] => ⟨a, b, c, 0, 0, [], (sameCells_append_replicate (n := 2) [a, b, c] 2).symm⟩
-  | [a, b, c, d] =>
-    ⟨a, b, c, d, 0, [], (sameCells_append_replicate (n := 2) [a, b, c, d] 1).symm⟩
-  | a :: b :: c :: d :: e :: X => ⟨a, b, c, d, e, X, SameCells.refl _⟩
-
-theorem left_of_class (l : List Sym) (h : Ex (machineClosed.classL l)) :
-    ∃ X, SameCells l (1 :: 1 :: 1 :: 0 :: 1 :: X) := by
-  obtain ⟨x1, x2, x3, x4, x5, X, hs⟩ := pad5 l
-  have hwf := Mitm.wellFormed_of_check machineClosed_check
-  obtain ⟨hL, _, hdL, _, _, _⟩ := machineClosed.wellFormed_spec 2 hwf
-  rw [Mitm.classL_same machineClosed (by decide) hs] at h
-  have hl : machineClosed.classL X < 41 := machineClosed.classL_lt hL hdL X
-  obtain ⟨rfl, rfl, rfl, rfl, rfl⟩ := ex5 ⟨_, hl⟩ x1 x2 x3 x4 x5 h
-  exact ⟨X, hs⟩
-
-theorem blank_of_classR : ∀ r : List Sym, machineClosed.classR r = 0 → SameCells r []
-  | [], _ => SameCells.refl _
-  | x :: r, h => by
-    have hwf := Mitm.wellFormed_of_check machineClosed_check
-    obtain ⟨_, hR, _, hdR, _, _⟩ := machineClosed.wellFormed_spec 2 hwf
-    have hr : machineClosed.classR r < 21 := machineClosed.classR_lt hR hdR r
-    have key : ∀ (b : Fin 21) (x : Fin 2), machineClosed.dR b.val x.val = 0 →
-        b.val = 0 ∧ x = 0 := by
-      decide +kernel
-    obtain ⟨hb, hx⟩ := key ⟨_, hr⟩ x h
-    subst hx
-    exact SameCells.blank_cons (blank_of_classR r hb)
-
-/-- Every configuration in an exempt class halts or enters the closed set: it is a frontier
-    visit (`fr_all`). -/
-theorem exempt_reaches (q : Fin 4) (t : Tape 2)
-    (hin : (machineClosed.mark machineExempt).inN q t = true) :
-    Rank.Reaches machine (Rank.settled machineClosed) (.running q t) := by
-  rw [Mitm.mark_inN] at hin
-  have hwf := Mitm.wellFormed_of_check machineClosed_check
-  obtain ⟨hL, hR, hdL, hdR, _, _⟩ := machineClosed.wellFormed_spec 2 hwf
-  have hl : machineClosed.classL t.left < 41 := machineClosed.classL_lt hL hdL t.left
-  have hr : machineClosed.classR t.right < 21 := machineClosed.classR_lt hR hdR t.right
-  obtain ⟨hq, hs0, hb, ha⟩ := machineExempt_spec ⟨_, hl⟩ q t.head ⟨_, hr⟩ hin
-  subst hq
-  cases t with
-  | mk l hd r =>
-    have hs' : hd = 0 := hs0
-    subst hs'
-    obtain ⟨X, hX⟩ := left_of_class l ha
-    exact g_same (t' := ⟨1 :: 1 :: 1 :: 0 :: 1 :: X, 0, []⟩) ⟨rfl, hX, blank_of_classR r hb⟩
-      (fr_all (1 :: X))
+/-- Every configuration in an exempt class (`B:.*10111[0]`) halts or enters the closed set: it is
+    a frontier visit (`fr_all`). -/
+theorem exempt_reaches : ∀ (q : Fin 4) (t : Tape 2),
+    (machineClosed.mark machineExempt).inN q t = true → G q t :=
+  Rank.exempt_frontierR_at 1 [1, 1, 1, 0, 1] machineClosed_check (by decide +kernel)
+    fun X => fr_all (1 :: X)
 
 /-! ## The result -/
 

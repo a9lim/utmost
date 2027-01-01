@@ -1,4 +1,4 @@
-import Decidability.M4N2.Narrow.N31.Scan
+import Decidability.M4N2.Narrow.N31.Tape
 
 /-!
 # A twelve-state cost for #31
@@ -6,14 +6,14 @@ import Decidability.M4N2.Narrow.N31.Scan
 Prepending a bit changes the color and adds a weight. The final
 color contributes a bonus at the frontier. The colors come from
 tracking two alternating stretches modulo four, then merging
-states. The credit tables certify the weight inequalities for
-all scans, before the bonus. Each entry has six bits, with the
-first output color in the low bits. Zero rules out a transition.
+states. The credit tables bound the cost of a scan's answer by the
+cost of its word, before the bonus; `Scan.lean` checks them on the
+rules, and the bonus gives the descent at the frontier. Each entry has six bits, with the first output color in the
+low bits. Zero rules out a return. Phases 0, 1, 2 are returns in
+B, C, D.
 -/
 
 namespace Decidability.M4N2.Narrow.N31
-
-open Phase Out
 
 abbrev Color := Fin 12
 
@@ -38,67 +38,36 @@ def cost : Word → Nat
 
 def measure (w : Word) : Nat := cost w + bonus (color w)
 
-private def row : Phase → Color → Nat
-  | b => pick
+private def row (q : Fin 3) : Color → Nat :=
+  match q.val with
+  | 0 => pick
       0x600000440000000 0x215805006c0a1a000 0x0 0x0
       0x616000 0x0 0x1b700680540594000 0x0
       0x440000000000000 0x0 0x0 0x0
-  | c => pick
+  | 1 => pick
       0x50000e00f00d000553 0x48000c00d00b0004d1 0x11000000000600 0x84001b02801a000594
       0x0 0x0 0x0 0x18016000000
       0x0 0x6c001501601400071a 0x440 0x0
-  | d => pick
+  | _ => pick
       0x80061a59b01900085f 0x7955985196d771a7dd 0x616 0x54001b01c01a000594
       0x11000000000600000 0x11000000000 0x1ba00680840594000 0x440000018000000000
       0x0 0x6c0021016014000a1a 0x0 0x440000
 
-def credit (q : Phase) (i j : Color) : Nat := (row q i >>> (6 * j.val)) &&& 63
-
-def Bound (w : Word) : Out → Prop
-  | stop => True
-  | ret q x =>
-    0 < credit q (color w) (color x) ∧
-    cost x + credit q (color w) (color x) ≤ cost w + 16
-
-theorem pair_check : ∀ i : Color,
-    0 < credit d (c1 (c1 i)) (c0 (c1 (c0 i))) ∧
-    w0 i + w1 (c0 i) + w0 (c1 (c0 i)) + credit d (c1 (c1 i)) (c0 (c1 (c0 i))) ≤
-      w1 i + w1 (c1 i) + 16 := by decide +kernel
-
-theorem ib_check : ∀ i j : Color, 0 < credit b (c0 i) j →
-    0 < credit c (c1 (c0 i)) (c0 j) ∧
-    w0 j + credit c (c1 (c0 i)) (c0 j) ≤ w1 (c0 i) + credit b (c0 i) j := by
-  decide +kernel
-
-theorem id_check : ∀ i j : Color, 0 < credit d (c0 i) j →
-    0 < credit d (c1 (c0 i)) (c0 j) ∧
-    w0 j + credit d (c1 (c0 i)) (c0 j) ≤ w1 (c0 i) + credit d (c0 i) j := by
-  decide +kernel
-
-theorem oc_check : ∀ i j : Color, 0 < credit c i j →
-    0 < credit d (c0 i) (c1 j) ∧
-    w1 j + credit d (c0 i) (c1 j) ≤ w0 i + credit c i j := by decide +kernel
-
-theorem od_check : ∀ i j : Color, 0 < credit d i j →
-    0 < credit b (c0 i) (c1 j) ∧
-    w1 j + credit b (c0 i) (c1 j) ≤ w0 i + credit d i j := by decide +kernel
-
-theorem again_check (q : Phase) : ∀ i j : Color, 0 < credit b i j →
-    ∀ k : Color, 0 < credit q j k →
-    0 < credit q (c0 i) k ∧
-    credit q (c0 i) k + 16 ≤ w0 i + credit b i j + credit q j k := by
-  cases q <;> decide +kernel
+def credit (q : Fin 3) (i j : Color) : Nat := (row q i >>> (6 * j.val)) &&& 63
 
 theorem pair_bonus : ∀ i : Color,
     w0 i + w1 (c0 i) + w0 (c1 (c0 i)) + bonus (c0 (c1 (c0 i))) <
       w1 i + bonus (c1 i) := by decide +kernel
 
-theorem b_bonus : ∀ i j : Color, 0 < credit b (c0 i) j →
-    w0 j + w0 (c0 j) + w1 (c0 (c0 j)) + w0 (c1 (c0 (c0 j))) +
-      bonus (c0 (c1 (c0 (c0 j)))) + 16 < bonus (c0 i) + credit b (c0 i) j := by
-  decide +kernel
+/-- A C return from a scan of `1 0 w` leaves `1 0 1 0 x` at the frontier, and `0 1 0 x`
+    measures less than `0 w`. -/
+theorem c_bonus : ∀ i j : Color, 0 < credit 1 (c1 (c0 i)) j →
+    w1 (c0 i) + w0 j + w1 (c0 j) + w0 (c1 (c0 j)) + bonus (c0 (c1 (c0 j))) + 16 <
+      bonus (c0 i) + credit 1 (c1 (c0 i)) j := by decide +kernel
 
-theorem d_bonus : ∀ i j : Color, 0 < credit d (c0 i) j →
-    w0 j + bonus (c0 j) + 16 < bonus (c0 i) + credit d (c0 i) j := by decide +kernel
+/-- A D return from a scan of `1 w` leaves `1 x` at the frontier, and `x` measures less than
+    `w`. -/
+theorem d_bonus : ∀ i j : Color, 0 < credit 2 (c1 i) j →
+    w1 i + bonus j + 16 < bonus i + credit 2 (c1 i) j := by decide +kernel
 
 end Decidability.M4N2.Narrow.N31

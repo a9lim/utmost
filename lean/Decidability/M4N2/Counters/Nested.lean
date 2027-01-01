@@ -1,4 +1,4 @@
-import Utmost.Exempt
+import Utmost.ExemptGlue
 import Utmost.Cell
 import Decidability.M4N2.Counters.NestedShift
 
@@ -769,44 +769,14 @@ theorem next_wf (w : List (Fin 2)) : Acc Next w := by
 
 /-! ## The decider -/
 
-/-- The right half-tapes of class 0 are the blank ones. -/
-theorem blank_of_classR : ∀ R : List (Fin 2), machineClosed.classR R = 0 → R = zeros R.length
-  | [], _ => rfl
-  | x :: R, h => by
-    have hwf := Mitm.wellFormed_of_check machineClosed_check
-    obtain ⟨_, hR, _, hdR, _, _⟩ := machineClosed.wellFormed_spec 2 hwf
-    have hr : machineClosed.classR R < 2 := machineClosed.classR_lt hR hdR R
-    have key : ∀ (b : Fin 2) (x : Fin 2), machineClosed.dR b.val x.val = 0 → b.val = 0 ∧ x = O := by
-      decide +kernel
-    obtain ⟨hb, hx⟩ := key ⟨_, hr⟩ x h
-    subst hx
-    exact congrArg (O :: ·) (blank_of_classR R hb)
-
-/-- The classes `machineExempt` marks: a blank under the head, the right half-tape of
-    class 0. -/
-theorem machineExempt_spec : ∀ (a : Fin 4) (q : Fin 4) (s : Fin 2) (b : Fin 2),
-    machineExempt a.val q.val s.val b.val = true → s = O ∧ b.val = 0 := by
-  decide +kernel
-
 /-- Given that `Next` terminates, every configuration in a class of `machineExempt` halts or
     enters the closed set. -/
-theorem exempt_settles (hT : ∀ w, Acc Next w) (q : Fin 4) (t : Tape 2)
-    (hin : (machineClosed.mark machineExempt).inN q t = true) :
-    Rank.Reaches machine (Rank.settled machineClosed) (.running q t) := by
-  rw [Mitm.mark_inN] at hin
-  have hwf := Mitm.wellFormed_of_check machineClosed_check
-  obtain ⟨hL, hR, hdL, hdR, _, _⟩ := machineClosed.wellFormed_spec 2 hwf
-  have hl : machineClosed.classL t.left < 4 := machineClosed.classL_lt hL hdL t.left
-  have hr : machineClosed.classR t.right < 2 := machineClosed.classR_lt hR hdR t.right
-  obtain ⟨hs, hb⟩ := machineExempt_spec ⟨_, hl⟩ q t.head ⟨_, hr⟩ hin
-  cases t with
-  | mk l hd r =>
-    have hs' : hd = O := hs
-    subst hs'
-    have e : (⟨l, O, r⟩ : Tape 2) = ⟨l, O, zeros r.length⟩ :=
-      congrArg (Tape.mk l O) (blank_of_classR r hb)
-    rw [e]
-    exact frontier hT q l r.length
+theorem exempt_settles (hT : ∀ w, Acc Next w) : ∀ (q : Fin 4) (t : Tape 2),
+    (machineClosed.mark machineExempt).inN q t = true →
+      Rank.Reaches machine (Rank.settled machineClosed) (.running q t) :=
+  Mitm.exempt_frontierR (Mitm.wellFormed_of_check machineClosed_check) (by decide +kernel)
+    fun q l k _ => frontier hT q l k
+
 
 /-- `machine` is the table of code 3,757,654,125, the hole's code in
     `decidability/data/4x2-holes.tsv`. -/

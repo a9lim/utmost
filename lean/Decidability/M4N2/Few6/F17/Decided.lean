@@ -4,8 +4,7 @@ import Utmost.Cell
 /-!
 # The left continuation of #17, and all starts
 
-Induct on the unscanned left word. A 1 is crossed, or halts A. A 0 turns A, B and D into B,
-C and A, and C scans again on `1` and its answer with two more 1s to the left. On a blank
+Induct on the unscanned left word (`Calls.settles_left`), by the crossings of `cross`. On a blank
 left half A and D are in the closed set, B goes to C, and C scans again: only a B return gets
 back to C, which needs an odd first run and leaves an even one, so there is one retry at most.
 -/
@@ -82,35 +81,26 @@ theorem escapeC (x) : Settles (back 2 x []) := by
   · exact s
   · exact absurd h even
 
-theorem left (l) : ∀ q x, Settles (back q x l) := by
-  induction l with
-  | nil =>
-    intro q x
-    rcases cases4 q with rfl | rfl | rfl | rfl
-    · exact escapeA x
-    · exact rank_of_reaches ⟨1, rfl⟩ (escapeC x)
-    · exact escapeC x
-    · exact escapeD x
-  | cons i l ih =>
-    intro q x
-    rcases bit i with rfl | rfl
-    · rcases cases4 q with rfl | rfl | rfl | rfl
-      · exact rank_of_reaches ⟨1, by cases l <;> rfl⟩ (ih 1 (O :: I :: O :: I :: x))
-      · exact rank_of_reaches ⟨1, by cases l <;> rfl⟩ (ih 2 x)
-      · have move : Reaches machine (back 2 x (O :: l)) (start (I :: x) (I :: I :: l)) :=
-          ⟨5, rfl⟩
-        rcases scan (I :: x) with h | ⟨r, y, _, t⟩
-        · exact rank_of_reaches move (h _)
-        apply rank_of_reaches (move.trans (t _))
-        by_cases ne : r = 0
-        · subst r
-          exact ⟨1, rfl⟩
-        · exact rank_of_reaches (up_twice _ _ _ ne) (ih _ _)
-      · exact rank_of_reaches ⟨1, by cases l <;> rfl⟩ (ih 0 x)
-    · by_cases ne : q = 0
-      · subst q
-        exact ⟨1, rfl⟩
-      · exact rank_of_reaches (up_step q x l ne) (ih _ _)
+/-- Crossing a left cell: a 1 is crossed, or halts A; a 0 turns A, B and D into B, C and A,
+    and C scans again on `1` and its answer with two more 1s to the left. -/
+def cross (q : Fin 4) : Fin 2 → Prog 1 4 2 :=
+  by4 (by2 (.ret 1 [O, I, O, I] 0) (.stop 1)) (by2 (.ret 2 [] 0) (.ret 1 [I] 2))
+    (by2 (.call 0 [I] [I, I] 5 (by4 (.stop 1) (.ret 1 [I, I] 5) (.ret 3 [I] 9) (.ret 3 [I, I] 17)))
+      (.ret 3 [] 0))
+    (by2 (.ret 0 [] 0) (.ret 3 [I] 8)) q
+
+theorem crossed : crosses machine (fun _ => frame) escapes 0 cross = true := by decide +kernel
+
+theorem base (q x) : Settles (back q x []) := by
+  rcases cases4 q with rfl | rfl | rfl | rfl
+  · exact escapeA x
+  · exact rank_of_reaches ⟨1, rfl⟩ (escapeC x)
+  · exact escapeC x
+  · exact escapeD x
+
+theorem left (l q x) : Settles (back q x l) :=
+  settles_left linkedG (fun _ => rfl) escaped (fun _ w => total (i := 0) (w := w) ranked rfl)
+    crossed base l q x
 
 theorem start_settles (w l) : Settles (start w l) := by
   rcases scan w with h | ⟨_, _, _, t⟩

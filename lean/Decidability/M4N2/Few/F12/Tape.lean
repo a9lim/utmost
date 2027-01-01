@@ -1,6 +1,7 @@
 import Decidability.M4N2.Few.F12.Scan
 import Utmost.Local
 import Utmost.Sweep
+import Utmost.Orbit
 
 /-!
 # The boundary configurations of #12
@@ -64,17 +65,9 @@ theorem left_runs (k : Nat) (r) :
   | succ k ih => exact ⟨(ih (I :: r)).2, (ih (I :: r)).1⟩
 
 theorem drift_runs (w : Word) (n : Nat) (pos : 0 < n)
-    (period : ∀ l, run machine n (F l [] w) = F (O :: l) [] w) (k : Nat) (l) :
-    (run machine k (F l [] w)).isHalted = false := by
-  induction k generalizing l with
-  | zero => rfl
-  | succ k ih =>
-    have h := ih (O :: l)
-    cases e : run machine (k+1) (F l [] w) with
-    | running => rfl
-    | halted =>
-      rw [← period, ← run_add, show n + k = k + 1 + (n-1) by omega, run_add, e, run_halted] at h
-      contradiction
+    (period : ∀ l, run machine n (F l [] w) = F (O :: l) [] w) :
+    ∀ (k : Nat) (l), (run machine k (F l [] w)).isHalted = false :=
+  not_halted_of_period (F · [] w) (O :: ·) n pos (fun _ => rfl) period
 
 theorem perpetual_sound (q t) (h : perpetual q t = true) : ¬ HaltsFrom machine q t := by
   obtain ⟨l, i, r⟩ := t

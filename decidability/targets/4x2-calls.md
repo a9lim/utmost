@@ -152,6 +152,64 @@ word starting with 0, and at B on a 0 otherwise. After `I O` the caller enters t
 in the middle, so no single `Frame` start lies on every call path of that decomposition. Either
 several frames, or inlining those rules plus a product automaton, would carry it.
 
+## 9. Several frames, #31, and the left continuation (2026-12-31) [lean]
+
+**Several frames.**
+- `Prog r p n` now has frame-indexed calls and jumps (`.call j …`, `.jump j …`).
+- `Ev` takes a family `G : Fin r → Prog r p n`, and `link` takes frames `F : Fin r → Frame`.
+- `Credits` holds, per frame, a table `T`, the input states the frame is entered on (`entry`),
+  and an offset added to the measure (`off`).
+- `ok` checks each callee's entry set. `check` walks each frame from its entry states only.
+- A jump between frames needs `sameBack`: the same return states and `rho`.
+- `total` and `bound` hold on words in a frame's entry set. #17 is `r = 1` and its entry set
+  is everything.
+- [ran] A two-frame #31 built on this on `[propext, Quot.sound]`:
+  - frame 0 was B on the 0 of `0 g`; frame 1 was A on the 1 of `1 0 w`;
+  - the entry sets were the words starting with 0 and with `10`;
+  - the credit table was `Cost`'s, read through an automaton one cell late.
+  `n31.py` models both versions' checks (in the `ok` walk only, not the machine: the Python
+  doesn't count steps, and the first Lean `link` caught return step counts that were one too
+  high, since a return's last left move is counted apart).
+
+**#31 on one frame.** Writing the two frames showed a better start point. B on the 0 of
+`0 g` writes a 1 and steps onto `g` in A, and every call path of #31 passes through that
+point. So the frame is A on the first cell of `g` with `lam = [1]`, the two-frame
+decomposition's synchronization points are gone, and so is the automaton read one cell late.
+- `G` has three reads, two calls, one jump, seven returns and two stops.
+- `ranked`: length, with a bonus of one on a leading 0 (the jump keeps the length), and answers
+  one cell longer (`some (-1)`).
+- `bounded`: the hand proof's `credit − 16`, verbatim. The six `*_check` lemmas and
+  `Scan.bound`'s induction are gone, and so is the `Scan` relation with its `Size` and
+  `scans`.
+- The frontier descent now uses the bound of the whole scan of `1 0 w`, not the inner scan
+  of `0 w`, so two bonus facts changed:
+  - [ran] `c_bonus` holds for every colour of `0 w`, and `d_bonus` for every colour;
+  - `c_bonus` fails for colours of words starting with 1, which a C return never has.
+- [ran] `Narrow2Batch`: `N31.decided` on `[propext, Quot.sound]`; the files went from 557 to
+  441 lines.
+
+Frame-indexed Calls is sound and was exercised by the two-frame build, but no proof in the
+tree uses `r > 1` now. The candidates in `4x2-unify.md` §4.1 (bouncers, H1, H6, #25, …) also
+need the per-pass outer rank.
+
+**The left continuation** (`Calls.settles_left`).
+- A scan of frame `i` returns at `(F i).back q y l`, the head on the first cell of `l`.
+- Crossing that cell is a program of the same kind, `X q b : Prog r p n`, run from
+  `crossAt (F i) q b`, which is the return point with the cell under the head:
+  - it stops;
+  - it returns at another point one cell further left;
+  - or it calls and jumps to scans.
+- `crosses` checks every crossing with `link`, and `Prog.full` checks that no `none` is
+  reachable.
+- `settles_left` inducts on `l`. It needs the blank end as a hypothesis (`base`) and every
+  scan's outcome (`total`).
+- #31's `Left` structure and its `finish`/`zero`/`one` lemmas are now six table entries, one
+  of them a jump (B on 0 is a scan again).
+- #17's induction is eight entries. The C-on-0 entry is the same call-and-climb continuation
+  as the scan rule `pairB`.
+- [ran] `Few6Batch` and `Narrow2Batch` build. The base cases stay by hand: #17's parity retry
+  at the blank end, #31's frontier.
+
 ## Where this leaves the lane
 
 `Utmost.Calls` makes the scan layer mechanical: infer the grammar, check it against the machine

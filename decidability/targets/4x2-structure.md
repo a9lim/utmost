@@ -3312,10 +3312,12 @@ no such term.
   every state and every finite tape. `halts_all` says so in the kernel.
   #42 and #46, their siblings by one instruction, have an empty closed set
   too (23.7).
-- `Hard/Free5.lean` and `Hard/Free6.lean`: `pass`, `halt_even`, `back_odd`,
-  `restore`, `restores`, `round`; `halts_Z`, by induction on a power of 2
-  that does not divide `n + 5` (`two_pow_dvd_of_three_mul`);
-  `exempt_settles`; `decided`; `halts_all`.
+- `Hard/Free56.lean`, for both tables (`machine b`, where `A` on 1 writes `b`
+  and `B` writes `!b`): `pass`, `halt_even`, `back_odd`, `restore`,
+  `restores`, `round`; `halts_Z`, by induction on a power of 2 that does not
+  divide `n + 5` (`two_pow_dvd_of_three_mul`); `exempt_settles`; `halts_all`
+  over a rank. `Hard/Free5.lean` and `Hard/Free6.lean` hold each table's
+  emitted rank, `decided` and `halts_all` (merged 2026-12-31).
 
 With a block of ones on the left and anything on the right the run reads
 the right half-tape in pieces: a `1` is one more cell of the block, `0 1`

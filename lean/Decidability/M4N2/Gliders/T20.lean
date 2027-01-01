@@ -1,5 +1,4 @@
-import Utmost.Exempt
-import Utmost.Blanks
+import Utmost.Steps
 import Utmost.Cell
 
 /-!
@@ -84,6 +83,7 @@ theorem machine_decided_of_exempt
   Utmost.machineDecidedBy_of_rank_exempt machineClosed_check machineRank_check hE
 
 open Utmost
+open Rank.Reaches (stepL stepR)
 
 abbrev Sym := Fin 2
 
@@ -99,52 +99,8 @@ theorem sym_cases (x : Sym) : x = 0 ∨ x = 1 := by
 def G (q : Fin 4) (t : Tape 2) : Prop :=
   Rank.Reaches machine (Rank.settled machineClosed) (.running q t)
 
-/-- One step back. -/
-theorem hs {q q' : Fin 4} {t t' : Tape 2} (hst : step machine (.running q t) = .running q' t')
-    (h : G q' t') : G q t := by
-  obtain ⟨k, hk⟩ := h
-  refine ⟨k + 1, ?_⟩
-  show Rank.settled machineClosed (run machine k (step machine (.running q t))) = true
-  rw [hst]
-  exact hk
-
-theorem g_marked {q : Fin 4} {t : Tape 2} (h : machineClosed.inN q t = true) : G q t := ⟨0, h⟩
-
-/-- Tapes that hold the same cells. -/
-theorem g_same {q : Fin 4} {t t' : Tape 2} (h : t.Same t') (h' : G q t') : G q t :=
-  (Rank.reaches_settled_congr (Mitm.wellFormed_of_check machineClosed_check) machine
-    (c := .running q t) (c' := .running q t') ⟨rfl, h⟩).2 h'
-
-theorem step_A0 (l r : List Sym) :
-    step machine (.running 0 ⟨l, 0, r⟩) = .running 0 ⟨l.tail, hd0 l, 1 :: r⟩ := by
-  cases l <;> rfl
-
-theorem step_A1 (l r : List Sym) :
-    step machine (.running 0 ⟨l, 1, r⟩) = .running 1 ⟨0 :: l, hd0 r, r.tail⟩ := by
-  cases r <;> rfl
-
-theorem step_B0 (l r : List Sym) :
-    step machine (.running 1 ⟨l, 0, r⟩) = .running 2 ⟨l.tail, hd0 l, 1 :: r⟩ := by
-  cases l <;> rfl
-
-theorem step_B1 (l r : List Sym) :
-    step machine (.running 1 ⟨l, 1, r⟩) = .running 0 ⟨1 :: l, hd0 r, r.tail⟩ := by
-  cases r <;> rfl
-
-theorem step_C0 (l r : List Sym) :
-    step machine (.running 2 ⟨l, 0, r⟩) = .running 3 ⟨l.tail, hd0 l, 0 :: r⟩ := by
-  cases l <;> rfl
-
 /-- `C` on a 1 halts. -/
 theorem g_C1 (l r : List Sym) : G 2 ⟨l, 1, r⟩ := ⟨1, rfl⟩
-
-theorem step_D0 (l r : List Sym) :
-    step machine (.running 3 ⟨l, 0, r⟩) = .running 0 ⟨l.tail, hd0 l, 1 :: r⟩ := by
-  cases l <;> rfl
-
-theorem step_D1 (l r : List Sym) :
-    step machine (.running 3 ⟨l, 1, r⟩) = .running 2 ⟨l.tail, hd0 l, 0 :: r⟩ := by
-  cases l <;> rfl
 
 /-! ## Passes
 
@@ -161,29 +117,29 @@ def Ar (l R : List Sym) : Prop := G 0 ⟨l, hd0 R, R.tail⟩
 theorem cl1 (u R : List Sym) : Cl (1 :: u) R := g_C1 u R
 /-- W: a pair `0 1` is erased. -/
 theorem cl01 (u R : List Sym) (h : Cl u (0 :: 0 :: R)) : Cl (0 :: 1 :: u) R :=
-  hs (step_C0 (1 :: u) R) (hs (step_D1 u (0 :: R)) h)
+  stepL rfl (stepL rfl h)
 /-- W: at `0 0`, `D` writes 1 and the F pass starts. -/
 theorem cl00 (u R : List Sym) (h : Al u (1 :: 0 :: R)) : Cl (0 :: 0 :: u) R :=
-  hs (step_C0 (0 :: u) R) (hs (step_D0 u (0 :: R)) h)
+  stepL rfl (stepL rfl h)
 /-- F: a zero is filled. -/
-theorem al0 (u R : List Sym) (h : Al u (1 :: R)) : Al (0 :: u) R := hs (step_A0 u R) h
+theorem al0 (u R : List Sym) (h : Al u (1 :: R)) : Al (0 :: u) R := stepL rfl h
 /-- F: at a 1, `A` writes 0 and the Z pass starts on the cell to its right. -/
-theorem al1 (u R : List Sym) (h : Br (0 :: u) R) : Al (1 :: u) R := hs (step_A1 u R) h
+theorem al1 (u R : List Sym) (h : Br (0 :: u) R) : Al (1 :: u) R := stepR rfl h
 /-- Z: a chunk `1 1` becomes `1 0`. -/
 theorem br11 (l R : List Sym) (h : Br (0 :: 1 :: l) R) : Br l (1 :: 1 :: R) :=
-  hs (step_B1 l (1 :: R)) (hs (step_A1 (1 :: l) R) h)
+  stepR rfl (stepR rfl h)
 /-- Z: a chunk would start on a 0; `B` writes 1 and the W pass starts. -/
-theorem br0 (l R : List Sym) (h : Cl l (1 :: R)) : Br l (0 :: R) := hs (step_B0 l R) h
+theorem br0 (l R : List Sym) (h : Cl l (1 :: R)) : Br l (0 :: R) := stepL rfl h
 /-- Z: a chunk `1 0 …` launches the glider. -/
 theorem br10 (l R : List Sym) (h : Ar (1 :: 0 :: l) R) : Br l (1 :: 0 :: R) :=
-  hs (step_B1 l (0 :: R)) (hs (step_A0 (1 :: l) R) (hs (step_A1 l (1 :: R))
-    (hs (step_B1 (0 :: l) R) h)))
+  stepR rfl (stepL rfl (stepR rfl
+    (stepR rfl h)))
 /-- The glider moves one cell right over a 0. -/
 theorem ar0 (l R : List Sym) (h : Ar (1 :: 0 :: l) R) : Ar (1 :: l) (0 :: R) :=
-  hs (step_A0 (1 :: l) R) (hs (step_A1 l (1 :: R)) (hs (step_B1 (0 :: l) R) h))
+  stepL rfl (stepR rfl (stepR rfl h))
 /-- The glider meets a 1: it ends the chunk, and the Z pass goes on. -/
 theorem ar1 (l R : List Sym) (h : Br (0 :: 1 :: l) R) : Ar (1 :: l) (1 :: R) :=
-  hs (step_A1 (1 :: l) R) h
+  stepR rfl h
 
 
 /-! ## Runs of passes
@@ -280,13 +236,13 @@ theorem classR_lt12 (r : List Sym) : machineClosed.classR r < 12 := by
 /-- `A` on a blank with nothing to its left fills the blank half-tape: the left cycler. -/
 theorem g_left (R : List Sym) : G 0 ⟨[], 0, R⟩ := by
   have key : ∀ b : Fin 12, machineClosed.nonhalt 0 0 0 b.val = true := by decide +kernel
-  exact g_marked (key ⟨_, classR_lt12 R⟩)
+  exact ⟨0, key ⟨_, classR_lt12 R⟩⟩
 
 /-- `A` on a blank right of everything, after a 1: the right glider. -/
 theorem g_glider (l : List Sym) : G 0 ⟨1 :: l, 0, []⟩ := by
   have key : ∀ a : Fin 18, machineClosed.nonhalt (machineClosed.dL a.val 1) 0 0 0 = true := by
     decide +kernel
-  exact g_marked (key ⟨_, classL_lt18 l⟩)
+  exact ⟨0, key ⟨_, classL_lt18 l⟩⟩
 
 /-- `C` in `1 0000 1 [0] 1` at the right end: the wall cycler (period 21, one cell a period). -/
 theorem g_cyc (α : List Sym) : G 2 ⟨1 :: (zs 4 ++ 1 :: α), 0, [1]⟩ := by
@@ -294,16 +250,16 @@ theorem g_cyc (α : List Sym) : G 2 ⟨1 :: (zs 4 ++ 1 :: α), 0, [1]⟩ := by
       (machineClosed.dL (machineClosed.dL (machineClosed.dL (machineClosed.dL a.val 1) 0) 0) 0)
       0) 1) 2 0 (machineClosed.dR 0 1) = true := by
     decide +kernel
-  exact g_marked (key ⟨_, classL_lt18 α⟩)
+  exact ⟨0, key ⟨_, classL_lt18 α⟩⟩
 
 /-- W into the blank left of everything: the left cycler. -/
 theorem cl_nil (R : List Sym) : Cl [] R :=
-  hs (step_C0 [] R) (hs (step_D0 [] (0 :: R)) (g_left _))
+  stepL rfl (stepL rfl (g_left _))
 
 /-- A Z pass on a chunk that never closes: the right glider. -/
 theorem br_glider (j : Nat) (l : List Sym) : Br l (1 :: zs j) := by
   cases j with
-  | zero => exact hs (step_B1 l []) (g_glider l)
+  | zero => exact stepR rfl (g_glider l)
   | succ j =>
     show Br l (1 :: 0 :: zs j)
     apply br10 l (zs j)
@@ -324,7 +280,7 @@ writes 1 and starts a W pass. Write the cells left of the turn as `prs m ++ rest
 
 def Tn (l R : List Sym) : Prop := G 1 ⟨l, 0, R⟩
 
-theorem tn_cl (l R : List Sym) (h : Cl l (1 :: R)) : Tn l R := hs (step_B0 l R) h
+theorem tn_cl (l R : List Sym) (h : Cl l (1 :: R)) : Tn l R := stepL rfl h
 
 theorem tn_halt (m : Nat) (α R : List Sym) : Tn (prs m ++ 1 :: α) R :=
   tn_cl _ _ (cl_prs m (1 :: α) (1 :: R) (cl1 α _))
@@ -374,7 +330,7 @@ theorem tn_even (m a : Nat) (α R : List Sym)
 
 /-- The wall cycler's turn, `1 0000 1 0 [0]` at the right end. -/
 theorem tn_cyc (α : List Sym) : Tn (0 :: 1 :: (zs 4 ++ 1 :: α)) [] :=
-  hs (step_B0 _ []) (g_cyc α)
+  stepL rfl (g_cyc α)
 
 /-! ## The macro run
 
@@ -463,7 +419,7 @@ theorem machineExempt_spec : ∀ (a : Fin 18) (q : Fin 4) (s : Fin 2) (b : Fin 1
 
 /-- `B` on a 1 one cell short of the rightmost 1: the wall moves right and the run turns. -/
 theorem e1 (l : List Sym) (h : Tn (0 :: 1 :: l) []) : G 1 ⟨l, 1, [1]⟩ :=
-  hs (step_B1 l [1]) (hs (step_A1 (1 :: l) []) h)
+  stepR rfl (stepR rfl h)
 
 /-- Every configuration in an exempt class halts or enters the closed set, given that the
     macro runs from the wall end. -/
@@ -482,7 +438,7 @@ theorem exempt_reaches_of (h0 : MacroE0) (h1 : MacroE1) (q : Fin 4) (t : Tape 2)
       rcases sym_cases s with rfl | rfl
       · exact mc_sound (h0 l)
       · exact e1 l (mc_sound (h1 l))
-    exact g_same (t := ⟨l, s, 1 :: List.replicate k 0⟩) (t' := ⟨l, s, [1]⟩)
+    exact Rank.Reaches.same machineClosed_check (t := ⟨l, s, 1 :: List.replicate k 0⟩) (t' := ⟨l, s, [1]⟩)
       ⟨rfl, SameCells.refl _, sameCells_append_replicate (n := 2) [1] k⟩ hG
 
 /-- `machine` is the table of code 3,854,597,479, the hole's code in

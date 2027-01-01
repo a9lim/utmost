@@ -1,6 +1,6 @@
+import Utmost.Steps
 import Utmost.Local
 import Utmost.Cell
-import Utmost.Blanks
 
 /-!
 # `0LB---_0LC0RD_1LD1LB_1RB1LA` (T13): a zigzag that eats garbage, by hand
@@ -36,6 +36,7 @@ with the bookkeeping switched off, `B0_any`, `D_any`, `all_reach`).
 namespace Decidability.M4N2.Zigzags.T13
 
 open Utmost
+open Rank.Reaches (stepL stepR)
 
 /-- Standard-format TM (4, 2): `0LB---_0LC0RD_1LD1LB_1RB1LA` -/
 def machine : Utmost.TM 4 2 where
@@ -263,39 +264,9 @@ theorem nonhalt (s : Fin 4) (t : Tape 2) (h : N s t = true) : ¬ HaltsFrom machi
 def G (q : Fin 4) (t : Tape 2) : Prop :=
   Rank.Reaches machine (stopAt N) (.running q t)
 
-theorem hs {q q' : Fin 4} {t t' : Tape 2} (hst : step machine (.running q t) = .running q' t')
-    (h : G q' t') : G q t := by
-  obtain ⟨k, hk⟩ := h
-  refine ⟨k + 1, ?_⟩
-  show stopAt N (run machine k (step machine (.running q t))) = true
-  rw [hst]
-  exact hk
-
 theorem g_N {q : Fin 4} {t : Tape 2} (h : N q t = true) : G q t := ⟨0, h⟩
 
-theorem step_A0 (l r : List Sym) :
-    step machine (.running 0 ⟨l, 0, r⟩) = .running 1 ⟨l.tail, hd0 l, 0 :: r⟩ := by
-  cases l <;> rfl
 theorem g_A1 (l r : List Sym) : G 0 ⟨l, 1, r⟩ := ⟨1, rfl⟩
-theorem step_B0 (l r : List Sym) :
-    step machine (.running 1 ⟨l, 0, r⟩) = .running 2 ⟨l.tail, hd0 l, 0 :: r⟩ := by
-  cases l <;> rfl
-theorem step_B1 (l r : List Sym) :
-    step machine (.running 1 ⟨l, 1, r⟩) = .running 3 ⟨0 :: l, hd0 r, r.tail⟩ := by
-  cases r <;> rfl
-theorem step_C0 (l r : List Sym) :
-    step machine (.running 2 ⟨l, 0, r⟩) = .running 3 ⟨l.tail, hd0 l, 1 :: r⟩ := by
-  cases l <;> rfl
-theorem step_C1 (l r : List Sym) :
-    step machine (.running 2 ⟨l, 1, r⟩) = .running 1 ⟨l.tail, hd0 l, 1 :: r⟩ := by
-  cases l <;> rfl
-theorem step_D0 (l r : List Sym) :
-    step machine (.running 3 ⟨l, 0, r⟩) = .running 1 ⟨1 :: l, hd0 r, r.tail⟩ := by
-  cases r <;> rfl
-theorem step_D1 (l r : List Sym) :
-    step machine (.running 3 ⟨l, 1, r⟩) = .running 0 ⟨l.tail, hd0 l, 1 :: r⟩ := by
-  cases l <;> rfl
-
 /-- `B` on a 0, `l` to its left (nearest first), `r` to its right. -/
 def Bv (l r : List Sym) : Prop := G 1 ⟨l, 0, r⟩
 /-- `D` on the first cell of `w`. -/
@@ -308,7 +279,7 @@ def Dr (l w : List Sym) : Prop := G 3 ⟨l, hd0 w, w.tail⟩
 
 /-- `B` passes a `1 0` pair. -/
 theorem bpass (l r : List Sym) (h0 : hd0 l = 0) (h : Bv l.tail (1 :: 0 :: r)) : Bv (1 :: l) r := by
-  apply hs (step_B0 _ _); apply hs (step_C1 _ _)
+  apply stepL rfl; refine stepL rfl ?_
   rcases l with _ | ⟨a, l⟩
   · exact h
   · obtain rfl : a = 0 := h0
@@ -317,8 +288,8 @@ theorem bpass (l r : List Sym) (h0 : hd0 l = 0) (h : Bv l.tail (1 :: 0 :: r)) : 
 /-- LB1: a `11` singleton moves one cell left as `00`. -/
 theorem lb1 (l r : List Sym) (h0 : hd0 l = 0) (h : Bv l.tail (0 :: 1 :: 0 :: r)) :
     Bv (1 :: 1 :: l) r := by
-  apply hs (step_B0 _ _); apply hs (step_C1 _ _); apply hs (step_B1 _ _)
-  apply hs (step_D1 _ _); apply hs (step_A0 _ _)
+  apply stepL rfl; apply stepL rfl; refine stepR rfl ?_
+  apply stepL rfl; refine stepL rfl ?_
   rcases l with _ | ⟨a, l⟩
   · exact h
   · obtain rfl : a = 0 := h0
@@ -326,30 +297,30 @@ theorem lb1 (l r : List Sym) (h0 : hd0 l = 0) (h : Bv l.tail (0 :: 1 :: 0 :: r))
 
 /-- LB0: the turn on a `11` block of at least two walls. -/
 theorem lb0 (l r : List Sym) (h : Dr (0 :: 1 :: 0 :: l) (0 :: r)) : Bv (1 :: 1 :: 1 :: l) r :=
-  hs (step_B0 _ _) (hs (step_C1 _ _) (hs (step_B1 _ _) (hs (step_D1 _ _)
-    (hs (step_A0 _ _) (hs (step_B1 _ _) (hs (step_D0 _ _) (hs (step_B1 _ _) h)))))))
+  stepL rfl (stepL rfl (stepR rfl (stepL rfl
+    (stepL rfl (stepR rfl (stepR rfl (stepR rfl h)))))))
 
 /-- LC0: the turn on a `00` block of at least two walls, or on the sea. -/
 theorem lc0 (l r : List Sym) (h0 : hd0 l = 0) (h1 : hd0 l.tail = 0)
     (h : Dr (0 :: 1 :: l.tail.tail) (0 :: r)) : Bv l r := by
-  apply hs (step_B0 _ _)
+  refine stepL rfl ?_
   rcases l with _ | ⟨a, l⟩
-  · exact hs (step_C0 _ _) (hs (step_D0 _ _) (hs (step_B1 _ _) h))
+  · exact stepL rfl (stepR rfl (stepR rfl h))
   · obtain rfl : a = 0 := h0
-    apply hs (step_C0 _ _)
+    refine stepL rfl ?_
     rcases l with _ | ⟨b, l⟩
-    · exact hs (step_D0 _ _) (hs (step_B1 _ _) h)
+    · exact stepR rfl (stepR rfl h)
     · obtain rfl : b = 0 := h1
-      exact hs (step_D0 _ _) (hs (step_B1 _ _) h)
+      exact stepR rfl (stepR rfl h)
 
 /-- The halt: `B` on 0 with `0 1 1` to its left. -/
 theorem bhalt (l r : List Sym) : Bv (0 :: 1 :: 1 :: l) r :=
-  hs (step_B0 _ _) (hs (step_C0 _ _) (hs (step_D1 _ _) (by cases l <;> exact g_A1 _ _)))
+  stepL rfl (stepL rfl (stepL rfl (by cases l <;> exact g_A1 _ _)))
 
 /-- LC1: a `00` singleton three from the next wall moves one cell left as `11`. -/
 theorem lc1 (l r : List Sym) (h0 : hd0 l = 0) (h : Bv l.tail (0 :: 1 :: 1 :: 0 :: r)) :
     Bv (0 :: 1 :: 0 :: l) r := by
-  apply hs (step_B0 _ _); apply hs (step_C0 _ _); apply hs (step_D1 _ _); apply hs (step_A0 _ _)
+  apply stepL rfl; apply stepL rfl; apply stepL rfl; refine stepL rfl ?_
   rcases l with _ | ⟨a, l⟩
   · exact h
   · obtain rfl : a = 0 := h0
@@ -358,28 +329,28 @@ theorem lc1 (l r : List Sym) (h0 : hd0 l = 0) (h : Bv l.tail (0 :: 1 :: 1 :: 0 :
 /-- LC1*: the turn on a `00` singleton at least four from the next wall. -/
 theorem lc1s (l r : List Sym) (h : Dr (0 :: 0 :: l) (0 :: 1 :: 0 :: r)) :
     Bv (0 :: 1 :: 0 :: 1 :: l) r :=
-  hs (step_B0 _ _) (hs (step_C0 _ _) (hs (step_D1 _ _) (hs (step_A0 _ _) (hs (step_B1 _ _)
-    (hs (step_D0 _ _) (hs (step_B1 _ _) (hs (step_D1 _ _) (hs (step_A0 _ _) (hs (step_B1 _ _)
+  stepL rfl (stepL rfl (stepL rfl (stepL rfl (stepR rfl
+    (stepR rfl (stepR rfl (stepL rfl (stepL rfl (stepR rfl
       (by cases l <;> exact h))))))))))
 
 /-- `D` passes a `0 1` pair, turning it to `1 0`. -/
 theorem dpass (L w : List Sym) (h : Dr (0 :: 1 :: L) w) : Dr L (0 :: 1 :: w) :=
-  hs (step_D0 _ _) (hs (step_B1 _ _) h)
+  stepR rfl (stepR rfl h)
 
 /-- `D` crosses a `1`, two cells after a pass. -/
 theorem dbounce (L w : List Sym) (h : Dr (0 :: 1 :: 0 :: L) w) : Dr (0 :: 1 :: L) (1 :: w) :=
-  hs (step_D1 _ _) (hs (step_A0 _ _) (hs (step_B1 _ _) (hs (step_D0 _ _) (hs (step_B1 _ _) h))))
+  stepL rfl (stepL rfl (stepR rfl (stepR rfl (stepR rfl h))))
 
 /-- R1: `D` on a `0 0` wall deletes it and starts the next left sweep. -/
 theorem r1 (L w : List Sym) (h0 : hd0 w = 0) (h1 : hd0 w.tail = 0) (h : Bv (1 :: L) w.tail.tail) :
     Dr L w := by
   rcases w with _ | ⟨a, w⟩
-  · exact hs (step_D0 _ _) h
+  · exact stepR rfl h
   · obtain rfl : a = 0 := h0
     rcases w with _ | ⟨b, w⟩
-    · exact hs (step_D0 _ _) h
+    · exact stepR rfl h
     · obtain rfl : b = 0 := h1
-      exact hs (step_D0 _ _) h
+      exact stepR rfl h
 
 /-! ## Blanks written out at the far end change nothing -/
 
@@ -1883,44 +1854,44 @@ theorem D_any : ∀ (m : Nat) (L w : List Sym), w.length < m → Dr L w
   | 0, _, _, h => absurd h (Nat.not_lt_zero _)
   | m + 1, L, w, hw => by
     rcases w with _ | ⟨a, w⟩
-    · exact hs (step_D0 L []) (B0_any (1 :: L) [])
+    · exact stepR rfl (B0_any (1 :: L) [])
     · simp only [List.length_cons] at hw
       rcases sym_cases a with rfl | rfl
-      · apply hs (step_D0 L w)
+      · refine stepR rfl ?_
         rcases w with _ | ⟨b, w⟩
         · exact B0_any _ _
         · rcases sym_cases b with rfl | rfl
           · exact B0_any _ _
-          · exact hs (step_B1 _ _) (D_any m (0 :: 1 :: L) w (by simp only [List.length_cons] at hw; omega))
-      · apply hs (step_D1 L w)
+          · exact stepR rfl (D_any m (0 :: 1 :: L) w (by simp only [List.length_cons] at hw; omega))
+      · refine stepL rfl ?_
         rcases L with _ | ⟨b, L⟩
-        · exact hs (step_A0 [] (1 :: w)) (B0_any _ _)
+        · exact stepL rfl (B0_any _ _)
         · rcases sym_cases b with rfl | rfl
-          · apply hs (step_A0 L (1 :: w))
+          · refine stepL rfl ?_
             rcases L with _ | ⟨c, L⟩
             · exact B0_any _ _
             · rcases sym_cases c with rfl | rfl
               · exact B0_any _ _
-              · apply hs (step_B1 L (0 :: 1 :: w))
-                apply hs (step_D0 (0 :: L) (1 :: w))
-                apply hs (step_B1 (1 :: 0 :: L) w)
+              · refine stepR rfl ?_
+                refine stepR rfl ?_
+                refine stepR rfl ?_
                 exact D_any m (0 :: 1 :: 0 :: L) w (by omega)
           · exact g_A1 _ _
 
 theorem B_any (l : List Sym) (a : Sym) (r : List Sym) : G 1 ⟨l, a, r⟩ := by
   rcases sym_cases a with rfl | rfl
   · exact B0_any l r
-  · exact hs (step_B1 l r) (D_any _ (0 :: l) r (Nat.lt_succ_self _))
+  · exact stepR rfl (D_any _ (0 :: l) r (Nat.lt_succ_self _))
 
 theorem all_reach (q : Fin 4) (t : Tape 2) : G q t := by
   obtain ⟨l, a, r⟩ := t
   rcases fin4_cases q with rfl | rfl | rfl | rfl <;> rcases sym_cases a with rfl | rfl
-  · exact hs (step_A0 l r) (B_any _ _ _)
+  · exact stepL rfl (B_any _ _ _)
   · exact g_A1 l r
   · exact B0_any l r
-  · exact hs (step_B1 l r) (D_any _ (0 :: l) r (Nat.lt_succ_self _))
-  · exact hs (step_C0 l r) (D_any _ l.tail (hd0 l :: 1 :: r) (Nat.lt_succ_self _))
-  · exact hs (step_C1 l r) (B_any _ _ _)
+  · exact stepR rfl (D_any _ (0 :: l) r (Nat.lt_succ_self _))
+  · exact stepL rfl (D_any _ l.tail (hd0 l :: 1 :: r) (Nat.lt_succ_self _))
+  · exact stepL rfl (B_any _ _ _)
   · exact D_any _ l (0 :: r) (Nat.lt_succ_self _)
   · exact D_any _ l (1 :: r) (Nat.lt_succ_self _)
 

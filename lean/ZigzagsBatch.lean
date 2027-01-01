@@ -23,6 +23,8 @@ stopping set given as a predicate
 - T14, `0LB---_0RC0LC_1LA0RD_0RB1RD`: stripping 1000 blocks at the right frontier leaves a
   word which shrinks or reaches a stopping case. A repeating 01111 marker witnesses the
   drifting bouncer (section 19).
+T22 and T23 share `Zigzags/T22T23.lean` (the table with `D0` as a parameter, the stopping set,
+the left sweep and the list algebra).
 The modules are in the repository, under `Decidability/M4N2/Zigzags/`; their theorems are listed
 in `decidability/data/4x2-zigzags-proved.tsv`.
 -/

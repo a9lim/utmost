@@ -1,5 +1,6 @@
 import Utmost.Local
 import Utmost.Sweep
+import Utmost.Orbit
 
 /-!
 # M3 (#66) on right words
@@ -68,21 +69,6 @@ theorem second (x) : run machine 25 (out b (mid x) []) = out b (key (P x)) [] :=
 theorem period (x) : run machine 50 (out b (key x) []) = out b (key (P x)) [] := by
   rw [show 50 = 25 + 25 from rfl, run_add, first, second]
 
-theorem endless (f : Word → Config 4 2) (s : Word → Word)
-    (start : ∀ a, (f a).isHalted = false)
-    (next : ∀ a, ∃ n, 0 < n ∧ run machine n (f a) = f (s a)) (k : Nat) (a) :
-    (run machine k (f a)).isHalted = false := by
-  induction k generalizing a with
-  | zero => exact start _
-  | succ k ih =>
-    obtain ⟨n, pos, step⟩ := next a
-    have h := ih (s a)
-    cases e : run machine (k+1) (f a) with
-    | running => rfl
-    | halted =>
-      rw [← step, ← run_add, show n + k = k + 1 + (n-1) by omega, run_add, e, run_halted] at h
-      contradiction
-
 
 theorem perpetual_sound (q t) (h : perpetual q t = true) : ¬ HaltsFrom machine q t := by
   obtain ⟨l,i,r⟩ := t
@@ -94,11 +80,11 @@ theorem perpetual_sound (q t) (h : perpetual q t = true) : ¬ HaltsFrom machine 
   refine Eq.trans (b := (run machine n (.running 1 ⟨l,O,r⟩)).isHalted) ?_ hn
   symm
   rcases h with rfl | ⟨rfl, h⟩
-  · exact endless (fun w => .running 1 ⟨w,O,[]⟩) U (fun _ => rfl)
+  · exact not_halted_of_orbit (fun w => .running 1 ⟨w,O,[]⟩) U (fun _ => rfl)
       (fun _ => ⟨2,by decide,rfl⟩) n l
   unfold glide at h
   split at h
-  · exact endless (fun w => out b (key w) []) P (fun _ => rfl)
+  · exact not_halted_of_orbit (fun w => out b (key w) []) P (fun _ => rfl)
       (fun _ => ⟨50,by decide,period _⟩) n _
   · contradiction
 

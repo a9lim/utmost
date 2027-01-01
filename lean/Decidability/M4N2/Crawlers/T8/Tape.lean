@@ -1,5 +1,6 @@
 import Utmost.Local
 import Utmost.Sweep
+import Utmost.Orbit
 
 /-!
 # Leftward scans for T8
@@ -78,20 +79,6 @@ def Pass (m w q x) := ∀ r, Reaches machine (start m w r) (finish q x r)
 theorem periodJ (r) : run machine 5 (start j [] r) = start j [] (Z r) := by rfl
 theorem periodD (x) : run machine 18 (finish d x []) = finish d (T x) [] := by rfl
 
-theorem drift_runs (f : Word → Config 4 2) (g : Word → Word) (n : Nat)
-    (pos : 0 < n) (start : ∀ x, (f x).isHalted = false)
-    (step : ∀ x, run machine n (f x) = f (g x)) (k : Nat) (x) :
-    (run machine k (f x)).isHalted = false := by
-  induction k generalizing x with
-  | zero => exact start _
-  | succ k ih =>
-    have h := ih (g x)
-    cases e : run machine (k+1) (f x) with
-    | running => rfl
-    | halted =>
-      rw [← step, ← run_add, show n + k = k + 1 + (n-1) by omega, run_add, e, run_halted] at h
-      contradiction
-
 theorem perpetual_sound (q t) (h : perpetual q t = true) : ¬ HaltsFrom machine q t := by
   obtain ⟨l, i, r⟩ := t
   simp only [perpetual, Bool.and_eq_true, Bool.or_eq_true, beq_iff_eq,
@@ -103,11 +90,11 @@ theorem perpetual_sound (q t) (h : perpetual q t = true) : ¬ HaltsFrom machine 
   rcases h with ⟨rfl, ⟨⟨rfl, rfl⟩, h⟩ | ⟨⟨rfl, rfl⟩, h⟩⟩
   · unfold pending at h
     split at h
-    · exact drift_runs (start j []) Z 5 (by decide) (fun _ => rfl) periodJ k _
+    · exact not_halted_of_period (start j []) Z 5 (by decide) (fun _ => rfl) periodJ k _
     contradiction
   · unfold mark at h
     split at h
-    · exact drift_runs (fun x => finish d x []) T 18 (by decide) (fun _ => rfl) periodD k _
+    · exact not_halted_of_period (fun x => finish d x []) T 18 (by decide) (fun _ => rfl) periodD k _
     contradiction
 
 theorem b0 (x r) : Reaches machine (finish b x (Z r)) (finish c x r) :=

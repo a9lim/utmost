@@ -1,3 +1,4 @@
+import Utmost.Steps
 import Utmost.Cell
 
 /-!
@@ -105,14 +106,6 @@ theorem step_D1 (l r : List Sym) :
   cases r <;> rfl
 
 /-- One step back: a configuration halts if its successor does. -/
-theorem hs {q q' : Fin 4} {t t' : Tape 2} (hst : step machine (.running q t) = .running q' t')
-    (h : HaltsFrom machine q' t') : HaltsFrom machine q t := by
-  obtain ⟨k, hk⟩ := h
-  refine ⟨k + 1, ?_⟩
-  show (run machine k (step machine (.running q t))).isHalted = true
-  rw [hst]
-  exact hk
-
 theorem halts_A1 (l r : List Sym) : HaltsFrom machine 0 ⟨l, 1, r⟩ := ⟨1, rfl⟩
 
 /-! ## Rounds -/
@@ -147,34 +140,34 @@ theorem walk_sound : ∀ (h : Sym) (l r : List Sym),
   | h, [], r, H => by
     by_cases hh : h = 1
     · subst hh
-      exact hs (step_B1 _ _) H
+      exact Halts.back (step_B1 _ _) H
     · have h0 := eq_zero_of_ne_one hh
       subst h0
       exact H
   | h, x :: l, r, H => by
     by_cases hh : h = 1
     · subst hh
-      exact hs (step_B1 _ _) (walk_sound x l (1 :: r) H)
+      exact Halts.back (step_B1 _ _) (walk_sound x l (1 :: r) H)
     · have h0 := eq_zero_of_ne_one hh
       subst h0
       exact H
 
 theorem stop_sound (acc r : List Sym) (H : OH (stop acc r)) :
     HaltsFrom machine 3 ⟨acc, 0, r⟩ := by
-  refine hs (step_D0 _ _) ?_
+  refine Halts.back (step_D0 _ _) ?_
   by_cases h : hd0 acc = 1
   · rw [h]
     exact halts_A1 _ _
   · rw [eq_zero_of_ne_one h]
     unfold stop at H
     rw [if_neg h] at H
-    exact hs (step_A0 _ _) H
+    exact Halts.back (step_A0 _ _) H
 
 theorem sweep_sound : ∀ (acc r : List Sym), OH (sweep acc r) → HaltsFrom machine 3 ⟨acc, 1, r⟩
-  | acc, [], H => hs (step_D1 _ _) (hs (step_C _ _ _) (stop_sound (1 :: 1 :: acc) [] H))
-  | acc, [y], H => hs (step_D1 _ _) (hs (step_C _ _ _) (stop_sound (tog y :: 1 :: acc) [] H))
+  | acc, [], H => Halts.back (step_D1 _ _) (Halts.back (step_C _ _ _) (stop_sound (1 :: 1 :: acc) [] H))
+  | acc, [y], H => Halts.back (step_D1 _ _) (Halts.back (step_C _ _ _) (stop_sound (tog y :: 1 :: acc) [] H))
   | acc, y :: z :: r, H => by
-    refine hs (step_D1 _ _) (hs (step_C _ _ _) ?_)
+    refine Halts.back (step_D1 _ _) (Halts.back (step_C _ _ _) ?_)
     show HaltsFrom machine 3 ⟨tog y :: 1 :: acc, z, r⟩
     by_cases hz : z = 1
     · subst hz
@@ -185,7 +178,7 @@ theorem sweep_sound : ∀ (acc r : List Sym), OH (sweep acc r) → HaltsFrom mac
 theorem round_sound (t : Tape 2) (H : OH (round t)) : HaltsFrom machine 1 t := by
   obtain ⟨l, h, r⟩ := t
   apply walk_sound
-  exact hs (step_B0 _ _) (hs (step_C _ _ _) (sweep_sound _ _ H))
+  exact Halts.back (step_B0 _ _) (Halts.back (step_C _ _ _) (sweep_sound _ _ H))
 
 /-! ## Rounds in coordinates -/
 
@@ -792,7 +785,7 @@ theorem halts_B (t : Tape 2) : HaltsFrom machine 1 t := by
 theorem halts_A (t : Tape 2) : HaltsFrom machine 0 t := by
   obtain ⟨l, s, r⟩ := t
   rcases sym_cases s with rfl | rfl
-  · exact hs (step_A0 _ _) (halts_B _)
+  · exact Halts.back (step_A0 _ _) (halts_B _)
   · exact halts_A1 _ _
 
 theorem halts_D : ∀ (n : Nat) (l : List Sym) (s : Sym) (r : List Sym), r.length ≤ n →
@@ -804,20 +797,20 @@ theorem halts_D : ∀ (n : Nat) (l : List Sym) (s : Sym) (r : List Sym), r.lengt
     have : r = [] := List.eq_nil_of_length_eq_zero (by omega)
     subst this
     rcases sym_cases s with rfl | rfl
-    · exact hs (step_D0 _ _) (halts_A _)
-    · exact hs (step_D1 _ _) (hs (step_C _ _ _) (hs (step_D0 _ _) (halts_A _)))
+    · exact Halts.back (step_D0 _ _) (halts_A _)
+    · exact Halts.back (step_D1 _ _) (Halts.back (step_C _ _ _) (Halts.back (step_D0 _ _) (halts_A _)))
   | succ n ih =>
     intro l s r hr
     rcases sym_cases s with rfl | rfl
-    · exact hs (step_D0 _ _) (halts_A _)
-    · refine hs (step_D1 _ _) (hs (step_C _ _ _) (ih _ _ _ ?_))
+    · exact Halts.back (step_D0 _ _) (halts_A _)
+    · refine Halts.back (step_D1 _ _) (Halts.back (step_C _ _ _) (ih _ _ _ ?_))
       cases r with
       | nil => simp
       | cons x r => simp at hr ⊢; omega
 
 theorem halts_C (t : Tape 2) : HaltsFrom machine 2 t := by
   obtain ⟨l, s, r⟩ := t
-  exact hs (step_C _ _ _) (halts_D _ _ _ _ (Nat.le_refl _))
+  exact Halts.back (step_C _ _ _) (halts_D _ _ _ _ (Nat.le_refl _))
 
 /-- The machine halts from every state and every finite tape. -/
 theorem halts_all (q : Fin 4) (t : Tape 2) : HaltsFrom machine q t := by

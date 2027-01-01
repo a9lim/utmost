@@ -22,7 +22,6 @@ import Utmost.Position
 import Utmost.LowCell
 import Utmost.StepPotential
 import Utmost.HeavyReturn
-import Utmost.WallReturn
 import Utmost.Crossing
 import Utmost.Window
 import Utmost.FirstVisit
@@ -39,6 +38,9 @@ import Utmost.OneInk
 import Utmost.DeadHalt
 import Utmost.TurnLoop
 import Utmost.Local
+import Utmost.Steps
+import Utmost.ExemptGlue
+import Utmost.Orbit
 import Utmost.OneTurn
 import Utmost.Paste
 import Utmost.Threshold

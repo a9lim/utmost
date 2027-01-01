@@ -11,9 +11,9 @@ The only instruction that leads to `C` is `B` on 0, `1LC`, which leaves a 1 on t
 the head. So in every configuration after the first step, `C` on a 0 has a 1 on its right
 (`Inv`, kept by #34: `inv_step`), and there this machine goes `1RA`, then `A` on that 1 `1LB`,
 then `B` on the 1 just written `1RD`: three steps to the configuration #34 reaches in one
-(`sim`). So from a configuration in `Inv` the two machines halt together
-(`halts_iff`), and from one outside it (`C` on a 0 with a 0 on its right) this one halts in two
-steps (`halts_of_true`). `decided_of` turns any decider of #34 into one of this machine.
+(`sim`). So from a configuration in `Inv` the two machines halt together (`halts_iff`, through
+`Utmost.halts_iff_of_simulation`), and from one outside it (`C` on a 0 with a 0 on its right)
+this one halts in two steps (`halts_of_true`). `decided_of` turns any decider of #34 into one of this machine.
 -/
 
 namespace Decidability.M4N2.Narrow.N28
@@ -126,53 +126,21 @@ theorem inv_of_false (q : Fin 4) (t : Tape 2)
   have e : ∀ x : Fin 2, (sC == sC && O == O && x == O) = false → x = I := by decide
   exact e _ hb
 
-theorem run_succ' (M : TM 4 2) (k : Nat) (c : Config 4 2) :
-    run M (k + 1) c = run M k (step M c) := rfl
-
-theorem halts_34_of_28 : ∀ (k : Nat) (c : Config 4 2), Inv c →
-    (run machine k c).isHalted = true → Halts M34 c := by
-  intro k
-  induction k using Nat.strongRecOn with
-  | _ k ih =>
-    intro c hc hk
-    cases c with
-    | halted t => exact ⟨0, rfl⟩
-    | running q t =>
-      cases hs : step M34 (.running q t) with
-      | halted t' => exact ⟨1, by show (step M34 (.running q t)).isHalted = true; rw [hs]; rfl⟩
-      | running q' t' =>
-        obtain ⟨j, hj, hrun⟩ := sim q t hc
-        have hjk : j < k := by
-          refine Nat.lt_of_not_le fun hle => ?_
-          have : run machine j (.running q t) = run machine (j - k) (run machine k (.running q t)) := by
-            rw [← run_add, Nat.add_sub_cancel' hle]
-          rw [hrun, hs] at this
-          cases hh : run machine k (.running q t) with
-          | halted u => rw [hh, run_halted] at this; cases this
-          | running _ _ => rw [hh] at hk; cases hk
-        have hrest : (run machine (k - j) (step M34 (.running q t))).isHalted = true := by
-          rw [← hrun, ← run_add, Nat.add_sub_cancel' (Nat.le_of_lt hjk)]
-          exact hk
-        obtain ⟨n, hn⟩ := ih (k - j) (by omega) _ (inv_step _) hrest
-        exact ⟨n + 1, hn⟩
-
-theorem halts_28_of_34 : ∀ (k : Nat) (c : Config 4 2), Inv c →
-    (run M34 k c).isHalted = true → Halts machine c := by
-  intro k
-  induction k with
-  | zero => intro c _ hk; exact ⟨0, hk⟩
-  | succ k ih =>
-    intro c hc hk
-    cases c with
-    | halted t => exact ⟨0, rfl⟩
-    | running q t =>
-      obtain ⟨j, _, hrun⟩ := sim q t hc
-      obtain ⟨n, hn⟩ := ih _ (inv_step _) hk
-      exact ⟨j + n, by rw [run_add, hrun]; exact hn⟩
-
+/-- From a configuration in `Inv` the two machines halt together: each step of #34 is one or
+    three of this machine's (`sim`), and `Inv` holds again after it (`inv_step`). -/
 theorem halts_iff (q : Fin 4) (t : Tape 2) (h : Inv (.running q t)) :
-    HaltsFrom machine q t ↔ HaltsFrom M34 q t :=
-  ⟨fun ⟨k, hk⟩ => halts_34_of_28 k _ h hk, fun ⟨k, hk⟩ => halts_28_of_34 k _ h hk⟩
+    HaltsFrom machine q t ↔ HaltsFrom M34 q t := by
+  unfold HaltsFrom
+  rw [halts_iff_iter, halts_iff_iter]
+  refine halts_iff_of_simulation (step M34) (step machine) Config.isHalted Config.isHalted
+    (fun a b => b = a ∧ Inv a) (isHalted_step machine) (fun _ _ ⟨e, _⟩ ha => ⟨0, e ▸ ha⟩)
+    (fun _ _ ⟨e, _⟩ hb => ⟨0, e ▸ hb⟩) ?_ ⟨rfl, h⟩
+  rintro a b ⟨rfl, hi⟩ ha
+  cases b with
+  | halted _ => cases ha
+  | running q t =>
+    obtain ⟨j, hj, hrun⟩ := sim q t hi
+    exact ⟨j, hj, by rw [← run_eq_iter, hrun], inv_step _⟩
 
 /-- A configuration outside `Inv` halts; on the rest, ask the decider of #34. -/
 def decider (d : Fin 4 → Tape 2 → Bool) : Fin 4 → Tape 2 → Bool := fun q t =>

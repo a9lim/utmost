@@ -1,5 +1,4 @@
-import Utmost.Exempt
-import Utmost.Blanks
+import Utmost.Steps
 import Utmost.Cell
 
 /-!
@@ -83,6 +82,7 @@ theorem machine_decided_of_exempt
   Utmost.machineDecidedBy_of_rank_exempt machineClosed_check machineRank_check hE
 
 open Utmost
+open Rank.Reaches (stepL stepR)
 
 abbrev Sym := Fin 2
 
@@ -98,51 +98,7 @@ theorem sym_cases (x : Sym) : x = 0 ∨ x = 1 := by
 def G (q : Fin 4) (t : Tape 2) : Prop :=
   Rank.Reaches machine (Rank.settled machineClosed) (.running q t)
 
-/-- One step back. -/
-theorem hs {q q' : Fin 4} {t t' : Tape 2} (hst : step machine (.running q t) = .running q' t')
-    (h : G q' t') : G q t := by
-  obtain ⟨k, hk⟩ := h
-  refine ⟨k + 1, ?_⟩
-  show Rank.settled machineClosed (run machine k (step machine (.running q t))) = true
-  rw [hst]
-  exact hk
-
-theorem g_marked {q : Fin 4} {t : Tape 2} (h : machineClosed.inN q t = true) : G q t := ⟨0, h⟩
-
-/-- Tapes that hold the same cells. -/
-theorem g_same {q : Fin 4} {t t' : Tape 2} (h : t.Same t') (h' : G q t') : G q t :=
-  (Rank.reaches_settled_congr (Mitm.wellFormed_of_check machineClosed_check) machine
-    (c := .running q t) (c' := .running q t') ⟨rfl, h⟩).2 h'
-
-theorem step_A0 (l r : List Sym) :
-    step machine (.running 0 ⟨l, 0, r⟩) = .running 1 ⟨l.tail, hd0 l, 0 :: r⟩ := by
-  cases l <;> rfl
-
 theorem g_A1 (l r : List Sym) : G 0 ⟨l, 1, r⟩ := ⟨1, rfl⟩
-
-theorem step_B0 (l r : List Sym) :
-    step machine (.running 1 ⟨l, 0, r⟩) = .running 2 ⟨1 :: l, hd0 r, r.tail⟩ := by
-  cases r <;> rfl
-
-theorem step_B1 (l r : List Sym) :
-    step machine (.running 1 ⟨l, 1, r⟩) = .running 2 ⟨l.tail, hd0 l, 0 :: r⟩ := by
-  cases l <;> rfl
-
-theorem step_C0 (l r : List Sym) :
-    step machine (.running 2 ⟨l, 0, r⟩) = .running 3 ⟨0 :: l, hd0 r, r.tail⟩ := by
-  cases r <;> rfl
-
-theorem step_C1 (l r : List Sym) :
-    step machine (.running 2 ⟨l, 1, r⟩) = .running 0 ⟨0 :: l, hd0 r, r.tail⟩ := by
-  cases r <;> rfl
-
-theorem step_D0 (l r : List Sym) :
-    step machine (.running 3 ⟨l, 0, r⟩) = .running 0 ⟨l.tail, hd0 l, 1 :: r⟩ := by
-  cases l <;> rfl
-
-theorem step_D1 (l r : List Sym) :
-    step machine (.running 3 ⟨l, 1, r⟩) = .running 1 ⟨1 :: l, hd0 r, r.tail⟩ := by
-  cases r <;> rfl
 
 /-! ## Views
 
@@ -158,19 +114,19 @@ def Br (l w : List Sym) : Prop := G 1 ⟨l, hd0 w, w.tail⟩
 def Cr (l w : List Sym) : Prop := G 2 ⟨l, hd0 w, w.tail⟩
 def Dr (l w : List Sym) : Prop := G 3 ⟨l, hd0 w, w.tail⟩
 
-theorem al0 (l r : List Sym) (h : Bl l (0 :: r)) : Al (0 :: l) r := hs (step_A0 l r) h
-theorem ar0 (l w : List Sym) (h : Bl l (0 :: w)) : Ar l (0 :: w) := hs (step_A0 l w) h
+theorem al0 (l r : List Sym) (h : Bl l (0 :: r)) : Al (0 :: l) r := stepL rfl h
+theorem ar0 (l w : List Sym) (h : Bl l (0 :: w)) : Ar l (0 :: w) := stepL rfl h
 theorem ar1 (l w : List Sym) : Ar l (1 :: w) := g_A1 l w
-theorem bl0 (l r : List Sym) (h : Cr (1 :: l) r) : Bl (0 :: l) r := hs (step_B0 l r) h
-theorem bl1 (l r : List Sym) (h : Cl l (0 :: r)) : Bl (1 :: l) r := hs (step_B1 l r) h
-theorem br0 (l w : List Sym) (h : Cr (1 :: l) w) : Br l (0 :: w) := hs (step_B0 l w) h
-theorem br1 (l w : List Sym) (h : Cl l (0 :: w)) : Br l (1 :: w) := hs (step_B1 l w) h
-theorem cl0 (l r : List Sym) (h : Dr (0 :: l) r) : Cl (0 :: l) r := hs (step_C0 l r) h
-theorem cl1 (l r : List Sym) (h : Ar (0 :: l) r) : Cl (1 :: l) r := hs (step_C1 l r) h
-theorem cr0 (l w : List Sym) (h : Dr (0 :: l) w) : Cr l (0 :: w) := hs (step_C0 l w) h
-theorem cr1 (l w : List Sym) (h : Ar (0 :: l) w) : Cr l (1 :: w) := hs (step_C1 l w) h
-theorem dr0 (l w : List Sym) (h : Al l (1 :: w)) : Dr l (0 :: w) := hs (step_D0 l w) h
-theorem dr1 (l w : List Sym) (h : Br (1 :: l) w) : Dr l (1 :: w) := hs (step_D1 l w) h
+theorem bl0 (l r : List Sym) (h : Cr (1 :: l) r) : Bl (0 :: l) r := stepR rfl h
+theorem bl1 (l r : List Sym) (h : Cl l (0 :: r)) : Bl (1 :: l) r := stepL rfl h
+theorem br0 (l w : List Sym) (h : Cr (1 :: l) w) : Br l (0 :: w) := stepR rfl h
+theorem br1 (l w : List Sym) (h : Cl l (0 :: w)) : Br l (1 :: w) := stepL rfl h
+theorem cl0 (l r : List Sym) (h : Dr (0 :: l) r) : Cl (0 :: l) r := stepR rfl h
+theorem cl1 (l r : List Sym) (h : Ar (0 :: l) r) : Cl (1 :: l) r := stepR rfl h
+theorem cr0 (l w : List Sym) (h : Dr (0 :: l) w) : Cr l (0 :: w) := stepR rfl h
+theorem cr1 (l w : List Sym) (h : Ar (0 :: l) w) : Cr l (1 :: w) := stepR rfl h
+theorem dr0 (l w : List Sym) (h : Al l (1 :: w)) : Dr l (0 :: w) := stepL rfl h
+theorem dr1 (l w : List Sym) (h : Br (1 :: l) w) : Dr l (1 :: w) := stepR rfl h
 
 /-! ## The left sweep
 
@@ -616,12 +572,12 @@ theorem cells_same : ∀ {R : List Sym}, cells R = 0 → SameCells R []
 theorem vbase (k : Nat) {R : List Sym} (h : cells R = 0) : V k R := by
   have hs := cells_same h
   have hm : G 3 ⟨0 :: (blk (cm k) ++ [1]), 0, []⟩ := by
-    apply g_marked
+    refine ⟨0, ?_⟩
     show machineClosed.nonhalt (machineClosed.classL (0 :: (blk (cm k) ++ [1]))) 3 0
       (machineClosed.classR ([] : List Sym)) = true
     rw [classL_cons, classL_cm k]
     decide +kernel
-  exact g_same (t := ⟨0 :: (blk (cm k) ++ [1]), hd0 R, R.tail⟩)
+  exact Rank.Reaches.same machineClosed_check (t := ⟨0 :: (blk (cm k) ++ [1]), hd0 R, R.tail⟩)
     (t' := ⟨0 :: (blk (cm k) ++ [1]), 0, []⟩) ⟨hs.headD, SameCells.refl _, hs.tail⟩ hm
 
 /-! ## Every frontier word -/
@@ -753,7 +709,7 @@ theorem exempt_reaches (q : Fin 4) (t : Tape 2)
     subst hs0
     cases l with
     | nil =>
-      exact g_same (t := ⟨[], 0, r⟩) (t' := ⟨[0], 0, r⟩)
+      exact Rank.Reaches.same machineClosed_check (t := ⟨[], 0, r⟩) (t' := ⟨[0], 0, r⟩)
         ⟨rfl, SameCells.symm (SameCells.blank_cons (SameCells.refl _)), SameCells.refl _⟩
         (qall [] r)
     | cons x l =>

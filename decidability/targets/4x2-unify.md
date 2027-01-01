@@ -51,11 +51,16 @@ larger part.
    - `blank_of_classR/L`, `machineExempt_spec` and `exempt_settles` are copied in 28 files,
      word for word in B3–B6 apart from class counts.
    - One theorem in `Utmost/Exempt.lean` would do, about 2,000–2,500 lines repo-wide.
+   - [ran] `Utmost/ExemptGlue.lean` (`exempt_frontierR/L`, `_at` forms), in 25 files. Classes
+     outside the frontier form (a `1*` side, a non-blank far side) stay, about 15 files.
+     Log: `docket4x2/unify/cleanup-kit.md`.
 2. **Step kit:**
    - `hs`, `g_same`, `settles_run`, the `step_XY` lemmas by `cases l <;> rfl`, and per-state
      views sit in 17–21 files, at 45–80 lines each.
    - `Macro` already does this symbolically, yet H2, H4, BinCounter, S1, S4, T25 and Nested
      don't import it.
+   - [ran] `Utmost/Steps.lean` (`Reaches.stepL/stepR` by `rfl` on the table entry,
+     `Rank.Reaches.back`, `.runs`, `.same`), fully in 15 files and `hs` only in 6.
 3. **Left continuation:**
    - Each of these files ends the same way: a `Left l` / `Right r` structure, induction on the
      unprocessed half-tape, a blank-end base case and a dispatch over states. 33 files have it,
@@ -63,14 +68,20 @@ larger part.
    - A generic driver would take it: a finite crossing table, the scan's
      `settles_or_returns` as oracle, and a hypothesis for the blank end. `Utmost.Local`'s
      `reaches_of_blank_right` does this induction, and only `Docket/Zigzag1` uses it.
+   - [ran] Done as `Calls.settles_left`. The crossings are `Prog`s checked by `link`
+     (`4x2-calls.md` §9), and #17 and #31 use it. The other 31 files would need their scans
+     on `Calls` first, or a crossing format that calls a scan given as a hypothesis.
 4. **Orbit lemma:** "`run M n (f a) = f (s a)` with `n > 0` never halts" is re-proved as
    `endless`, `drift_runs` and `forever` in about 16 files. DScan's `forever` is the general
    statement and could move to `Utmost/`.
+   - [ran] `Utmost/Orbit.lean` (`not_halted_of_orbit`, `_of_period`, `not_halts_of_orbit`),
+     in 12 files. Loops indexed by a predicate (N53, N54/N65, N57, T14, T1) stay.
 5. **Dead routes:**
    - `Utmost/WallReturn.lean` (697 lines) feeds only #7's conditional `decided_of_wall` and
      `decided_of_wall000`, and #7 is decided another way (checked by grep).
    - The superseded `Depth` routes in H7, H21, H29 and H63, plus `Heavy/Depth.lean`, come to
      about 470 lines.
+   - [ran] All removed, −1,139 lines. Log: `docket4x2/unify/cleanup-dedupe.md`.
 6. **Near-duplicates:**
    - T22/T23: about 725 common lines; the machines differ only in `D0`.
    - #26/#65: identical `Decided.lean` up to one line.
@@ -79,6 +90,13 @@ larger part.
    - The `count` skeleton repeats in `Hard/M18`, CounterA and CounterB.
    - Four machine-free helpers belong in `Utmost/`: #28's detour simulation (from #34), T18's
      `Reach`/`Good` (next to `SpanBound`), and T11/T12's DFA return count.
+   - [ran] Done:
+     - T22/T23 share `Zigzags/T22T23.lean` (−394);
+     - Free5/Free6 share `Hard/Free56.lean` (−318);
+     - `Ret`/`Hlt` are in `Heavy/Wall.lean` (−109);
+     - #28 is on `halts_iff_of_simulation` (−32).
+   - Skipped, each for about 10–30 lines or no second user: #26/#65, the `count` skeleton,
+     T18's helpers and T11/T12's. Reasons are in the dedupe log.
 
 ## 4. Extensions of `Calls`, by reach
 
@@ -93,8 +111,8 @@ larger part.
   and jumps must lower but not in the bounded cost (#31, #36, #27, #23).
 - **`none`.** A continuation no word reaches (#12, #8, #13, inferred grammars).
 
-Not done:
-1. **Several frames.** These are scans with different start states or synchronization points
+Not done, unless marked:
+1. **Several frames.** [ran: in `Calls`, no user yet; `4x2-calls.md` §9] These are scans with different start states or synchronization points
    that call each other. About 25 proofs: the bouncers, H1, H6, H6s, F15, #25, #44/#40/#18,
    #63, Zigzag6, #53, #57, T5, T14, T2. With a mirrored frame, the left continuation of §3.3
    becomes data too.
@@ -104,6 +122,9 @@ Not done:
    - One frame can still carry #31, either by inlining the `I O` rules into two calls or by a
      product automaton (state = colour of the tail × first letter). The first keeps the old
      credit table verbatim only with the product automaton.
+   - [ran] Neither was needed. A frame that starts one step later, at A past the 1 that B
+     writes, lies on every call path, so #31 is on one frame with its credit table verbatim.
+     A two-frame #31 built first.
 2. **A per-pass rank for the outer iteration.** The pass (bounce, visit, wall restart) is data,
    with a two-sided, lexicographic weighted-automaton rank over product states. It would cover
    B1–B6, H1, F20's wall, F4, F1, T2, T5, G39, T10, T16, T25 and S3.

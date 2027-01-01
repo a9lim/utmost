@@ -1,4 +1,4 @@
-import Utmost.Exempt
+import Utmost.ExemptGlue
 
 /-!
 # `---1LB_0LC0LB_1LA0RD_1RC1RD`: halting from every start, reduced to the frontier
@@ -97,44 +97,13 @@ abbrev zeros (k : Nat) : List (Fin 2) := List.replicate k O
 def FrontierHalts : Prop :=
   ∀ (L : List (Fin 2)) (k : Nat), HaltsFrom machine sC ⟨L, O, zeros k⟩
 
-/-- The right half-tapes of class 0 are the blank ones. -/
-theorem blank_of_classR : ∀ R : List (Fin 2), machineClosed.classR R = 0 → R = zeros R.length
-  | [], _ => rfl
-  | x :: R, h => by
-    have hwf := Mitm.wellFormed_of_check machineClosed_check
-    obtain ⟨_, hR, _, hdR, _, _⟩ := machineClosed.wellFormed_spec 2 hwf
-    have hr : machineClosed.classR R < 2 := machineClosed.classR_lt hR hdR R
-    have key : ∀ (b : Fin 2) (x : Fin 2), machineClosed.dR b.val x.val = 0 → b.val = 0 ∧ x = O := by
-      decide +kernel
-    obtain ⟨hb, hx⟩ := key ⟨_, hr⟩ x h
-    subst hx
-    exact congrArg (O :: ·) (blank_of_classR R hb)
-
-/-- The classes `machineExempt` marks: `C` on a blank, the right half-tape of
-    class 0. -/
-theorem machineExempt_spec : ∀ (a : Fin 1) (q : Fin 4) (s : Fin 2) (b : Fin 2),
-    machineExempt a.val q.val s.val b.val = true → q = sC ∧ s = O ∧ b.val = 0 := by
-  decide +kernel
-
-/-- Under the hypothesis, every configuration in a class of `machineExempt`
+/-- Under the hypothesis, every configuration in a class of `machineExempt` (`C:.*[0]`)
     halts. -/
-theorem exempt_halts (h : FrontierHalts) (q : Fin 4) (t : Tape 2)
-    (hin : (machineClosed.mark machineExempt).inN q t = true) : HaltsFrom machine q t := by
-  rw [Mitm.mark_inN] at hin
-  have hwf := Mitm.wellFormed_of_check machineClosed_check
-  obtain ⟨hL, hR, hdL, hdR, _, _⟩ := machineClosed.wellFormed_spec 2 hwf
-  have hl : machineClosed.classL t.left < 1 := machineClosed.classL_lt hL hdL t.left
-  have hr : machineClosed.classR t.right < 2 := machineClosed.classR_lt hR hdR t.right
-  obtain ⟨hq, hs, hb⟩ := machineExempt_spec ⟨_, hl⟩ q t.head ⟨_, hr⟩ hin
-  subst hq
-  cases t with
-  | mk l hd r =>
-    have hs' : hd = O := hs
-    subst hs'
-    have e : (⟨l, O, r⟩ : Tape 2) = ⟨l, O, zeros r.length⟩ :=
-      congrArg (Tape.mk l O) (blank_of_classR r hb)
-    rw [e]
-    exact h l r.length
+theorem exempt_halts (h : FrontierHalts) : ∀ (q : Fin 4) (t : Tape 2),
+    (machineClosed.mark machineExempt).inN q t = true → HaltsFrom machine q t :=
+  Mitm.exempt_frontierR_at (P := HaltsFrom machine) sC []
+    (Mitm.wellFormed_of_check machineClosed_check) (fun q _ _ e h => (haltsFrom_congr _ q e).2 h)
+    (by decide +kernel) fun l => h l 0
 
 /-- Under the hypothesis, every run reaches a halt (the closed set is empty). -/
 theorem reaches (h : FrontierHalts) (c : Config 4 2) :

@@ -11,7 +11,7 @@ closed set; `1` and `10v` return C; `0w` calls `w` and crosses one 1; `11w` call
 two 0s, and after a B or C return scans again on `1` and the answer.
 
 `ranked` checks a nine-state cost found by the few6 lane, `paired` the parity of the first run
-of 1s, and `linked` every rule on the machine.
+of 1s, and `linkedG` every rule on the machine.
 -/
 
 namespace Decidability.M4N2.Few6.F17
@@ -60,24 +60,25 @@ def frame : Frame 4 2 4 where
   st q := q
   rho := by4 [I, O, I, O, I] [O, I] [I, O, I] [O, I, O, I]
 
-def zero : Prog 4 2 :=
-  .call [] [I] 3 (by4 (.stop 1) (.ret 1 [I] 2) (.ret 3 [] 0) (.ret 3 [I] 8))
+def zero : Prog 1 4 2 :=
+  .call 0 [] [I] 3 (by4 (.stop 1) (.ret 1 [I] 2) (.ret 3 [] 0) (.ret 3 [I] 8))
 
-def pairB : Prog 4 2 :=
-  .call [I] [I, I] 6 (by4 (.stop 1) (.ret 1 [I, I] 5) (.ret 3 [I] 9) (.ret 3 [I, I] 17))
+def pairB : Prog 1 4 2 :=
+  .call 0 [I] [I, I] 6 (by4 (.stop 1) (.ret 1 [I, I] 5) (.ret 3 [I] 9) (.ret 3 [I, I] 17))
 
-def pairC : Prog 4 2 :=
-  .call [I] [I, I, O] 5 (by4 (.stop 1) (.ret 2 [I, I] 6) (.ret 0 [I] 10) (.ret 0 [I, I] 18))
+def pairC : Prog 1 4 2 :=
+  .call 0 [I] [I, I, O] 5 (by4 (.stop 1) (.ret 2 [I, I] 6) (.ret 0 [I] 10) (.ret 0 [I, I] 18))
 
-def two : Prog 4 2 :=
-  .call [] [O, O] 2 (by4 (.ret 2 [O, I, O, I] 1) pairB pairC (.ret 1 [O, I, O, I] 1))
+def two : Prog 1 4 2 :=
+  .call 0 [] [O, O] 2 (by4 (.ret 2 [O, I, O, I] 1) pairB pairC (.ret 1 [O, I, O, I] 1))
 
-def G : Prog 4 2 :=
+def G : Prog 1 4 2 :=
   .read (by2 zero (.read (by2 (.ret 2 [] 3) two) (.ret 2 [] 3))) (.stop 0)
 
 def escapes : List (Macro.SCfg 4 2) := [pt 1 [O] [] false]
 
-theorem linked : link machine frame escapes G frame.root = true := by decide +kernel
+theorem linkedG : linked machine (fun _ => frame) escapes (fun _ => G) = true := by
+  decide +kernel
 
 /-! ## The cost -/
 
@@ -111,7 +112,9 @@ def credit (q : Fin 4) (i : Fin 9) : Fin 9 → Nat :=
 
 def table : Table 4 9 := fun q i j => if credit q i j = 0 then none else some (credit q i j)
 
-theorem ranked : check cost table true G = true := by decide +kernel
+def credits : Credits 1 4 9 := { T := fun _ => table }
+
+theorem ranked : check cost credits true (fun _ => G) = true := by decide +kernel
 
 /-! ## The parity of the first run of 1s -/
 
@@ -126,7 +129,9 @@ def parity : Auto 2 4 where
 def parityTable : Table 4 4 := fun q i j =>
   if (i = 2 ↔ (q = 0 ∨ q = 2)) ∧ (q = 1 → i ≠ 0 → i ≠ 1 → j ≠ 2) then some 0 else none
 
-theorem paired : check parity parityTable false G = true := by decide +kernel
+def parityCredits : Credits 1 4 4 := { T := fun _ => parityTable }
+
+theorem paired : check parity parityCredits false (fun _ => G) = true := by decide +kernel
 
 /-! ## What the checks give -/
 
@@ -149,14 +154,14 @@ theorem escaped : ∀ e ∈ escapes, ∀ l x, Settles (e.denote ν₀ l x) := by
   exact start_nil l
 
 /-- A scan that returns. -/
-def Scan (w : Word) (q : Fin 4) (y : Word) : Prop := Ev G G w (.ret q y)
+def Scan (w : Word) (q : Fin 4) (y : Word) : Prop := Ev (fun _ => G) G w (.ret q y)
 
 /-- Every scan settles or returns. -/
 theorem scan (w : Word) :
     (∀ l, Settles (start w l)) ∨
       ∃ q y, Scan w q y ∧ ∀ l, Reaches machine (start w l) (back q y l) := by
-  obtain ⟨o, h⟩ := total ranked w
-  have s := settles_or_returns linked (fun _ => rfl) escaped h
+  obtain ⟨o, h⟩ := total (i := 0) (w := w) ranked rfl
+  have s := settles_or_returns (i := 0) linkedG (fun _ => rfl) escaped h
   cases o with
   | stop => exact .inl (s.1 rfl)
   | ret q y => exact .inr ⟨q, y, h, s.2 q y rfl⟩
@@ -164,8 +169,8 @@ theorem scan (w : Word) :
 theorem Scan.parity {w q y} (h : Scan w q y) :
     (parity.color w = 2 ↔ (q = 0 ∨ q = 2)) ∧
       (q = 1 → parity.color w ≠ 0 → parity.color w ≠ 1 → parity.color y ≠ 2) := by
-  obtain ⟨d, hd, _⟩ := bound paired h
-  simp only [parityTable] at hd
+  obtain ⟨d, hd, _⟩ := bound (i := 0) paired rfl h
+  simp only [parityCredits, parityTable] at hd
   split at hd
   · assumption
   · cases hd

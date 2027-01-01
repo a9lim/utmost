@@ -5,50 +5,32 @@ import Decidability.M4N2.Narrow.N31.Frontier
 # All states and finite tapes of #31
 
 Process the unexamined left half one cell at a time in B, C
-and D, using the right scan in B on zero. From A, first cross
+and D (`Calls.settles_left`), using the right scan in B on zero. From A, first cross
 the initial string of zeros in the left half.
 -/
 
 namespace Decidability.M4N2.Narrow.N31
 
-open Utmost Phase Out
+open Utmost Calls
 
-structure Left (l : Word) : Prop where
-  b : ∀ r, Settles (exit 1 l r)
-  c : ∀ r, Settles (exit 2 l r)
-  d : ∀ r, Settles (exit 3 l r)
+/-- Crossing a left cell from a return in B, C or D: B on 0 is a scan again, C on 1 halts, and
+    the rest step left. -/
+def cross : Fin 3 → Fin 2 → Prog 1 3 2 :=
+  by3 (by2 (.jump 0 [] 1) (.ret 1 [O] 0)) (by2 (.ret 2 [I] 0) (.stop 1))
+    (by2 (.ret 0 [I] 0) (.ret 2 [O] 0))
 
-theorem leftNil : Left [] :=
-  ⟨frontier, fun r => Rank.reaches_of_reaches ⟨2, rfl⟩ (frontier (I :: I :: r)),
-    fun r => Rank.reaches_of_reaches ⟨1, rfl⟩ (frontier (I :: r))⟩
+theorem crossed : crosses machine (fun _ => frame) escapes 0 cross = true := by decide +kernel
 
-theorem Left.finish {l} (h : Left l) (r) : Settles (exit 1 (O :: l) r) := by
-  obtain ⟨u, p⟩ := scans r
-  cases u with
-  | stop => exact p.sound l
-  | ret q =>
-    cases q with
-    | b => exact Rank.reaches_of_reaches (p.sound l) (h.b _)
-    | c => exact Rank.reaches_of_reaches (p.sound l) (h.c _)
-    | d => exact Rank.reaches_of_reaches (p.sound l) (h.d _)
+/-- At the blank left end, B is the frontier, and C and D write 1s and become it. -/
+theorem base (q : Fin 3) (r : Word) : Settles (frame.back q r []) := by
+  match q with
+  | ⟨0, _⟩ => exact frontier r
+  | ⟨1, _⟩ => exact Rank.reaches_of_reaches ⟨2, rfl⟩ (frontier (I :: I :: r))
+  | ⟨2, _⟩ => exact Rank.reaches_of_reaches ⟨1, rfl⟩ (frontier (I :: r))
 
-theorem Left.zero {l} (h : Left l) : Left (O :: l) :=
-  ⟨h.finish,
-    fun r => Rank.reaches_of_reaches ⟨1, by cases l <;> rfl⟩ (h.d (I :: r)),
-    fun r => Rank.reaches_of_reaches ⟨1, by cases l <;> rfl⟩ (h.b (I :: r))⟩
-
-theorem Left.one {l} (h : Left l) : Left (I :: l) :=
-  ⟨fun r => Rank.reaches_of_reaches ⟨1, by cases l <;> rfl⟩ (h.c (O :: r)),
-    fun _ => ⟨1, rfl⟩,
-    fun r => Rank.reaches_of_reaches ⟨1, by cases l <;> rfl⟩ (h.d (O :: r))⟩
-
-theorem left (l) : Left l := by
-  induction l with
-  | nil => exact leftNil
-  | cons i l ih =>
-    rcases bit i with rfl | rfl
-    · exact ih.zero
-    · exact ih.one
+theorem left (l q r) : Settles (frame.back q r l) :=
+  settles_left linkedG (fun _ => rfl) escaped (fun _ w => total (i := 0) (w := w) ranked rfl)
+    crossed base l q r
 
 theorem stateA (l r) : Settles (exit 0 l r) := by
   induction l generalizing r with
@@ -57,8 +39,8 @@ theorem stateA (l r) : Settles (exit 0 l r) := by
     rcases bit i with rfl | rfl
     · exact Rank.reaches_of_reaches ⟨1, by cases l <;> rfl⟩ (ih (O :: r))
     match r with
-    | [] => exact Rank.reaches_of_reaches ⟨1, rfl⟩ ((left (O :: O :: l)).b [])
-    | j :: r => exact Rank.reaches_of_reaches ⟨1, rfl⟩ ((left (j :: O :: l)).b r)
+    | [] => exact Rank.reaches_of_reaches ⟨1, rfl⟩ (left (O :: O :: l) 0 [])
+    | j :: r => exact Rank.reaches_of_reaches ⟨1, rfl⟩ (left (j :: O :: l) 0 r)
 
 theorem settles (s) : Settles s := by
   match s with
@@ -67,9 +49,9 @@ theorem settles (s) : Settles s := by
     have cases4 : ∀ q : Fin 4, q = 0 ∨ q = 1 ∨ q = 2 ∨ q = 3 := by decide
     rcases cases4 q with rfl | rfl | rfl | rfl
     · exact stateA (i :: l) r
-    · exact (left (i :: l)).b r
-    · exact (left (i :: l)).c r
-    · exact (left (i :: l)).d r
+    · exact left (i :: l) 0 r
+    · exact left (i :: l) 1 r
+    · exact left (i :: l) 2 r
 
 def decider : Fin 4 → Tape 2 → Bool := decideByStop machine perpetual settles
 

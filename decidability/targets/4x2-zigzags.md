@@ -14,7 +14,9 @@ Probe scripts: `../docket4x2/zigzags/` (cited below as `zz/`).
 ## Status
 
 All three are proved in Lean (`ZigzagsBatch`, `lean/Decidability/M4N2/Zigzags/T23.lean` §9,
-`T22.lean` §12, `T13.lean` §18). T22 needed no length bound: after its first growth the measure is
+`T22.lean` §12, `T13.lean` §18). Since 2026-12-31 T22 and T23 share `Zigzags/T22T23.lean` (the
+table as `machine e`, the stopping set, the steps but `D0`, the views, the left sweep, the list
+algebra and the last layer), and each file keeps its right sweep and phase. T22 needed no length bound: after its first growth the measure is
 the cells a round has yet to read (§11). T13's stopping set is the clean bouncer itself (§13); the
 machine reduces exactly to a wall model (§15), whose cycles lower a lexicographic measure `(Φ, σ)`
 (§16, proved by hand in §17), and the Lean proof follows the per-event form of that measure

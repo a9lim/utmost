@@ -1,3 +1,4 @@
+import Utmost.Steps
 import Decidability.M4N2.Docket.CounterC
 import Utmost.Blanks
 import Utmost.Cell
@@ -87,19 +88,11 @@ theorem step_D1 (l r : List Sym) :
   cases r <;> rfl
 
 /-- One step back: a configuration halts if its successor does. -/
-theorem hs {q q' : Fin 4} {t t' : Tape 2} (hst : step machine (.running q t) = .running q' t')
-    (h : HaltsFrom machine q' t') : HaltsFrom machine q t := by
-  obtain ⟨k, hk⟩ := h
-  refine ⟨k + 1, ?_⟩
-  show (run machine k (step machine (.running q t))).isHalted = true
-  rw [hst]
-  exact hk
-
 theorem halts_A0 (l r : List Sym) : HaltsFrom machine 0 ⟨l, 0, r⟩ := ⟨1, rfl⟩
 
 /-- `0 [0]` halts: `C` writes 1 and `A` reads the blank on its left. -/
 theorem halt_C (l r : List Sym) (h : hd0 l = 0) : HaltsFrom machine 2 ⟨l, 0, r⟩ := by
-  refine hs (step_C0 l r) ?_
+  refine Halts.back (step_C0 l r) ?_
   rw [h]
   exact halts_A0 _ _
 
@@ -143,9 +136,9 @@ def dTape (L : List Sym) (y : Sym) (r : List Sym) : Nat → Tape 2
 theorem d_sweep (y : Sym) (r : List Sym) : ∀ (i : Nat) (L : List Sym),
     HaltsFrom machine 2 ⟨List.replicate i 1 ++ 1 :: L, y, r⟩ →
     HaltsFrom machine 3 (dTape L y r i)
-  | 0, L, h => hs (step_D0 L (y :: r)) h
+  | 0, L, h => Halts.back (step_D0 L (y :: r)) h
   | n + 1, L, h => by
-    refine hs (step_D1 L _) ?_
+    refine Halts.back (step_D1 L _) ?_
     have e : (⟨1 :: L, hd0 (List.replicate n 1 ++ 0 :: y :: r),
         (List.replicate n 1 ++ 0 :: y :: r).tail⟩ : Tape 2) = dTape (1 :: L) y r n := by
       cases n <;> rfl
@@ -158,7 +151,7 @@ theorem d_sweep (y : Sym) (r : List Sym) : ∀ (i : Nat) (L : List Sym),
 theorem r1 (i : Nat) (l : List Sym) (y : Sym) (r : List Sym)
     (h : HaltsFrom machine 2 ⟨List.replicate (i + 1) 1 ++ 0 :: l, y, r⟩) :
     HaltsFrom machine 2 ⟨l, 1, List.replicate i 1 ++ 0 :: y :: r⟩ := by
-  refine hs (step_C1 l _) ?_
+  refine Halts.back (step_C1 l _) ?_
   have e : (⟨0 :: l, hd0 (List.replicate i 1 ++ 0 :: y :: r),
       (List.replicate i 1 ++ 0 :: y :: r).tail⟩ : Tape 2) = dTape (0 :: l) y r i := by
     cases i <;> rfl
@@ -171,9 +164,9 @@ theorem b_sweep (x : Sym) (l : List Sym) : ∀ (k : Nat) (R : List Sym),
     HaltsFrom machine 2 ⟨l, x, List.replicate (k + 1) 0 ++ R⟩ →
     HaltsFrom machine 1 ⟨(List.replicate k 1 ++ 0 :: x :: l).tail,
       hd0 (List.replicate k 1 ++ 0 :: x :: l), R⟩
-  | 0, R, h => hs (step_B0 (x :: l) R) h
+  | 0, R, h => Halts.back (step_B0 (x :: l) R) h
   | k + 1, R, h => by
-    refine hs (step_B1 _ R) ?_
+    refine Halts.back (step_B1 _ R) ?_
     apply b_sweep x l k (0 :: R)
     rw [rep_snoc]
     exact h
@@ -182,8 +175,8 @@ theorem b_sweep (x : Sym) (l : List Sym) : ∀ (k : Nat) (R : List Sym),
 theorem r3 (k : Nat) (x : Sym) (l r : List Sym)
     (h : HaltsFrom machine 2 ⟨l, x, List.replicate (k + 1) 0 ++ 1 :: 1 :: r⟩) :
     HaltsFrom machine 2 ⟨List.replicate (k + 1) 1 ++ 0 :: x :: l, 0, r⟩ := by
-  refine hs (step_C0 _ r) ?_
-  refine hs (step_A1 (List.replicate k 1 ++ 0 :: x :: l) (1 :: r)) ?_
+  refine Halts.back (step_C0 _ r) ?_
+  refine Halts.back (step_A1 (List.replicate k 1 ++ 0 :: x :: l) (1 :: r)) ?_
   exact b_sweep x l k (1 :: 1 :: r) h
 
 /-! ## The counter -/

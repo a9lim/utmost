@@ -1,6 +1,7 @@
 import Utmost.Local
 import Utmost.Sweep
 import Utmost.Cell
+import Utmost.Orbit
 
 /-!
 # Left scans returning in D for #49 and #50
@@ -94,16 +95,9 @@ theorem passNil : Pass d [] [I,d] := fun r => ⟨3, by cases r <;> rfl⟩
 theorem passO : Pass d (O :: w) (I :: d :: w) := fun r => ⟨3, by cases r <;> rfl⟩
 
 theorem forever {w} {f : Word → Word} {n}
-    (h : ∀ r, run (machine d) (n+1) (start w r) = start w (f r))
-    (k : Nat) (r) : (run (machine d) k (start w r)).isHalted = false := by
-  induction k generalizing r with
-  | zero => rfl
-  | succ k ih =>
-    have a := ih (f r)
-    rw [← h r, ← run_add, Nat.add_comm, show k+(n+1) = k+1+n by omega, run_add] at a
-    cases e : run (machine d) (k+1) (start w r) with
-    | running => rfl
-    | halted => rw [e, run_halted] at a; contradiction
+    (h : ∀ r, run (machine d) (n+1) (start w r) = start w (f r)) :
+    ∀ (k : Nat) (r), (run (machine d) k (start w r)).isHalted = false :=
+  not_halted_of_period (start w) f (n + 1) (Nat.succ_pos n) (fun _ => rfl) h
 
 theorem escape_sound (d q t) (h : escape d q t = true) : ¬ HaltsFrom (machine d) q t := by
   obtain ⟨l, i, r⟩ := t

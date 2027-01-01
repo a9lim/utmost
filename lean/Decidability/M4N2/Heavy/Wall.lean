@@ -157,4 +157,80 @@ theorem hret_of_exc {A : Mitm} {M : TM m n}
     · exact h
     · exact (hlast (k + (j + 1)) (by omega) h hle).elim
 
+/-! ## Excursions cell by cell, on two symbols
+
+`Ret M X u s u'`: `X` on the first cell of `u`, whatever lies to its left, comes back one cell
+left of where it started, in `s`, with `u'` from its old cell on. `Hlt M X u`: it halts first.
+The composition lemmas build an excursion from its first step, the excursions it makes further
+right, and the step that leaves to the left. #18, #40 and #44 state their excursion rules with
+them (each file sets `Ret := Wall.Ret machine`). -/
+
+abbrev Sym := Fin 2
+
+/-- The head of a half-tape, blank beyond its end. -/
+def hd0 (l : List Sym) : Sym := l.headD (blank 2)
+
+theorem sym_cases (x : Sym) : x = 0 ∨ x = 1 := by
+  revert x; decide
+
+theorem hd0_nil : hd0 [] = 0 := rfl
+
+/-- `X` on the first cell of `u`, whatever lies left, comes back one cell left in `s`, with `u'`
+    from its old cell on. -/
+def Ret (M : TM m 2) (X : Fin m) (u : List Sym) (s : Fin m) (u' : List Sym) : Prop :=
+  ∀ (l : List Sym) (p : Int), RP M X p ⟨l, hd0 u, u.tail⟩ s (p - 1) ⟨l.tail, hd0 l, u'⟩
+
+/-- `X` on the first cell of `u` halts before it comes back. -/
+def Hlt (M : TM m 2) (X : Fin m) (u : List Sym) : Prop :=
+  ∀ (l : List Sym) (p : Int), HP M X p ⟨l, hd0 u, u.tail⟩
+
+/-- Leave to the left at once. -/
+theorem ret_L {M : TM m 2} {X s : Fin m} {x z : Sym} {u : List Sym} (hx : hd0 u = x)
+    (h : M.trans X x = .step z .L s) : Ret M X u s (z :: u.tail) := by
+  intro l p
+  rw [hx]
+  exact RP.stepL h
+
+/-- Right, an excursion, then left. -/
+theorem ret_RL {M : TM m 2} {X X' s s' : Fin m} {x y z : Sym} {u v : List Sym}
+    (hx : hd0 u = x) (h1 : M.trans X x = .step y .R X') (hs : Ret M X' u.tail s v)
+    (h2 : M.trans s y = .step z .L s') : Ret M X u s' (z :: v) := by
+  intro l p
+  rw [hx]
+  have hm := hs (y :: l) (p + 1)
+  rw [show p + 1 - 1 = p by omega] at hm
+  exact (RP.stepR h1).trans (hm.trans (RP.stepL h2))
+
+/-- Right, an excursion, right, an excursion, then left. -/
+theorem ret_RRL {M : TM m 2} {X X' X'' s s' s'' : Fin m} {x y z z' : Sym} {u v v' : List Sym}
+    (hx : hd0 u = x) (h1 : M.trans X x = .step y .R X') (hs : Ret M X' u.tail s v)
+    (h2 : M.trans s y = .step z .R X'') (hs' : Ret M X'' v s' v')
+    (h3 : M.trans s' z = .step z' .L s'') : Ret M X u s'' (z' :: v') := by
+  intro l p
+  rw [hx]
+  have hm := hs (y :: l) (p + 1)
+  have hm' := hs' (z :: l) (p + 1)
+  rw [show p + 1 - 1 = p by omega] at hm hm'
+  exact (RP.stepR h1).trans (hm.trans ((RP.stepR h2).trans (hm'.trans (RP.stepL h3))))
+
+theorem hlt_now {M : TM m 2} {X : Fin m} {x : Sym} {u : List Sym} (hx : hd0 u = x)
+    (h : M.trans X x = .halt) : Hlt M X u := by
+  intro l p
+  exact HP.of_halt (by rw [show (Tape.mk l (hd0 u) u.tail).head = x from hx]; exact h)
+
+theorem hlt_R {M : TM m 2} {X X' : Fin m} {x y : Sym} {u : List Sym} (hx : hd0 u = x)
+    (h1 : M.trans X x = .step y .R X') (hs : Hlt M X' u.tail) : Hlt M X u := by
+  intro l p
+  rw [hx]
+  exact HP.of_RP (RP.stepR h1) (hs (y :: l) (p + 1))
+
+theorem hlt_RR {M : TM m 2} {X X' X'' s : Fin m} {x y z : Sym} {u v : List Sym}
+    (hx : hd0 u = x) (h1 : M.trans X x = .step y .R X') (hs : Ret M X' u.tail s v)
+    (h2 : M.trans s y = .step z .R X'') (hs' : Hlt M X'' v) : Hlt M X u := by
+  intro l p
+  rw [hx]
+  have hm := hs (y :: l) (p + 1)
+  rw [show p + 1 - 1 = p by omega] at hm
+  exact HP.of_RP ((RP.stepR h1).trans (hm.trans (RP.stepR h2))) (hs' (z :: l) (p + 1))
+
 end Decidability.M4N2.Heavy.Wall

@@ -1,43 +1,22 @@
-import Decidability.M4N2.Heavy.Wall
-import Decidability.M4N2.Heavy.Depth
+import Utmost.Exempt
 import Utmost.Cell
 
 /-!
-# `---0LB_1RC0LD_1RB0RB_0LA1LB` (#21): decided by simulation, given that its excursions stay bounded
+# `---0LB_1RC0LD_1RB0RB_0LA1LB` (#21): the reflected table
 
 A hole of `(4, 2)` (`decidability/data/4x2-holes.tsv`, code 69,977,620), with its frontier on the
-left and its step potential heavy on the right. This module works with the reflected table
-`---0RB_1LC0RD_1LB0LB_0RA1RB` (`machine`), whose frontier is on the right as in `Heavy/H44.lean`, and
-turns the result around with `machineDecidedBy_reflect` (`decided_of_depth`).
+left. `machine` is the reflected table `---0RB_1LC0RD_1LB0LB_0RA1RB`; `H21/Tape.lean` turns it back
+(`table := machine.reflect`) and reduces #21 to the first-return map of `H21/Rounds.lean`.
 
-**The reduction.** `Utmost.HeavyReturn.reaches_left_walk` with the low-cell certificate (`cond`),
-the walkers off the left end (`B` on a blank writes a 1 and steps left into `C`, and `C` on a blank writes a 1 and steps left into `B`, for ever: the closed set `machineClosed`), and
-`hret`, which `Wall.hret_of_exc` gets from `exc_of_depth`: from every state a right move enters,
-on any tape, the run halts or comes back left of its start. That in turn follows, by the step
-potential on the frontier side (`frontierCert`, `Depth.exc_of_depth`), from `Depth`: until it
-halts or comes back, the excursion stays left of some cell.
-
-**`Depth` is open, and no constant bound holds** (`decidability/targets/4x2-heavy-depth.md` §6).
-An earlier form of `Depth` bounded the excursion by 4 cells past the tape's right end, which
-is false: on the reflected table, `111101110111011110101` (21 cells) entered in `D` reaches 5 cells past it before halting. Over every word ending in 1
-and every entry state (the most is 3 cells past the word on every word to 20 cells and 5 from 21 to 29 cells, `docket4x2/depth/depthscan.c`), the depth
-grows slowly with the word, like a counter's digit count, so the hypothesis now asks only for
-some bound per start, which is what `Depth.exc_of_depth` takes.
-
-**The excursions.** `A`: 0 halts, 1 → 0RB. `B`: 0 → 1LC, 1 → 0RD. `C`: 0 → 1LB, 1 → 0LB (it flips the cell).
-`D`: 0 → 0RA, 1 → 1RB (reflected). As a recursion on the word right of the start, with `σ(s, w) =
-(s̄, 1w)` (`B` and `C` swapped) and a halt passed on: `E_A(0v)` halts, `E_A(1v) = σ(E_B(v))`;
-`E_B(0v) = (C, 1v)`, `E_B(1v) = σ(E_D(v))`; `E_D(0v) = σ(E_A(v))`, and `E_D(1v)` is `(B, 0v')` when
-`E_B(v) = (C, v')` and `σ(E_D(v'))` when `E_B(v) = (B, v')` (checked against the machine on all
-24,573 excursions to 12 cells). The last call is the one no length measure takes: `v'` can be
-longer than `1v`.
-
-The theorems use `propext` and `Quot.sound` at most.
+An earlier route reduced #21 to a bound on how far its excursions go past the tape's right
+end (`Depth`, through `Utmost.HeavyReturn` and a frontier-side step potential). No constant bound
+holds, and the depth grows slowly with the word (`decidability/targets/4x2-heavy-depth.md` §6).
+The scans of the modules named above replaced it, and it was removed on 2026-12-31.
 -/
 
 namespace Decidability.M4N2.Heavy.H21
 
-open Utmost Wall
+open Utmost
 
 /-- Standard-format TM (4, 2): `---0RB_1LC0RD_1LB0LB_0RA1RB`, #21 reflected -/
 def machine : Utmost.TM 4 2 where
@@ -52,98 +31,13 @@ def machine : Utmost.TM 4 2 where
   | 3, 1 => .step ⟨1, by omega⟩ .R ⟨1, by omega⟩
   | _, _ => .halt
 
-/-- The closed set: `B` or `C` on a blank with a blank left half (two left classes, blank and
-    not; one right class). -/
-def machineClosed : Utmost.Mitm :=
-  Utmost.Mitm.ofTables 4 2 2 1 [0, 1, 1, 1] [0, 0] 20
-
-theorem machineClosed_check : machineClosed.check machine = true := by decide +kernel
-
-theorem cond : LowCell.Cond machine := by decide
-
-theorem hwf : machineClosed.wellFormed 2 = true := Mitm.wellFormed_of_check machineClosed_check
-
 abbrev sA : Fin 4 := 0
 abbrev sB : Fin 4 := 1
 abbrev sC : Fin 4 := 2
 abbrev sD : Fin 4 := 3
 
-/-- `B` and `C` on a blank with nothing to their left are in the closed set, whatever lies to
-    their right. -/
-theorem closed_BC (q : Fin 4) (hq : q = sB ∨ q = sC) (r : List (Fin 2)) :
-    Rank.settled machineClosed (.running q ⟨[], blank 2, r⟩ : Config 4 2) = true := by
-  obtain ⟨_, hR, _, hdR, _, _⟩ := machineClosed.wellFormed_spec 2 hwf
-  have hr : machineClosed.classR r < 1 := machineClosed.classR_lt hR hdR r
-  have key : ∀ c : Fin 1, machineClosed.nonhalt 0 1 0 c.val = true ∧
-      machineClosed.nonhalt 0 2 0 c.val = true := by decide +kernel
-  rcases hq with rfl | rfl
-  · exact (key ⟨_, hr⟩).1
-  · exact (key ⟨_, hr⟩).2
-
-/-- Off the left end, every state a move to the left enters settles. -/
-theorem walkers (q : Fin 4) (r : List (Fin 2)) (h : StepPotential.Entered machine q) :
-    Rank.Reaches machine (Rank.settled machineClosed) (.running q ⟨[], blank 2, r⟩) := by
-  have hA : ¬ StepPotential.Entered machine sA := by decide
-  have hD : ¬ StepPotential.Entered machine sD := by decide
-  match q, h with
-  | ⟨0, _⟩, h => exact absurd h hA
-  | ⟨1, _⟩, _ => exact ⟨0, closed_BC sB (Or.inl rfl) r⟩
-  | ⟨2, _⟩, _ => exact ⟨0, closed_BC sC (Or.inr rfl) r⟩
-  | ⟨3, _⟩, h => exact absurd h hD
-
-/-! ## Excursions -/
-
-/-- The step potential on the frontier side: heavy at the right of `machine`, a certificate for
-    the original table (`decidability/docket4x2/steppot/emit.py`, side `L`, sign `-1`). -/
-def frontierCert : StepPotential.Cert 4 2 where
-  b := 3
-  phi s := if s.val = 0 then 208 else 0
-  kappa q := [(-51 : Int), -99, 213, -115].getD q.val 0
-  phiMax := 208
-  kMax := 213
-
-theorem frontier_valid : StepPotential.Valid frontierCert machine.reflect := by decide
-
-/-- **The open hypothesis.** From every state a right move enters, on any tape, there is a cell
-    the head stays at or left of until the run halts or steps left of its start. No constant
-    distance past the tape's right end works (see the module docstring). -/
-def Depth : Prop :=
-  ∀ (q : Fin 4) (p : Int) (t : Tape 2), HeavyReturn.EnteredR machine q → ∃ z : Int,
-    ∀ s, (∀ j, j ≤ s → ¬ PConf.halting machine (PConf.iter machine j (PConf.ofTape q p t)) ∧
-        p ≤ (PConf.iter machine j (PConf.ofTape q p t)).p) →
-      (PConf.iter machine s (PConf.ofTape q p t)).p ≤ z
-
-/-- Given `Depth`: from every state a right move enters, on any tape, the run halts or comes
-    back left of its start. -/
-theorem exc_of_depth (hD : Depth) (q : Fin 4) (p : Int) (t : Tape 2)
-    (hq : HeavyReturn.EnteredR machine q) :
-    ∃ k, PConf.halting machine (PConf.iter machine k (PConf.ofTape q p t)) ∨
-      (PConf.iter machine k (PConf.ofTape q p t)).p < p :=
-  let ⟨z, hz⟩ := hD q p t hq
-  Depth.exc_of_depth frontier_valid (PConf.ofTape q p t) z hz
-
-/-! ## The decider -/
-
-/-- Given `Depth`, every configuration halts or enters the closed set. -/
-theorem reaches_of_depth (hD : Depth) : ∀ c, Rank.Reaches machine (Rank.settled machineClosed) c
-  | .halted _ => ⟨0, rfl⟩
-  | .running q t => HeavyReturn.reaches_left_walk (StepPotential.valid_of_cond cond) hwf walkers
-      (p := 0) (P := ((t.right.length : Nat) : Int)) (hret_of_exc (exc_of_depth hD) (by omega))
-
-/-- Given `Depth`, running `machine` until it halts or enters the closed set decides it. -/
-theorem decided_table_of_depth (hD : Depth) :
-    MachineDecidedBy machine (Rank.decideOfReaches machineClosed machine (reaches_of_depth hD)) :=
-  machineDecidedBy_of_reaches machineClosed_check _
-
 /-- `machine` turned around is the table of code 69,977,620, the hole's code in
     `decidability/data/4x2-holes.tsv`. -/
 theorem code_eq : machine.reflect.code = 69977620 := by decide +kernel
-
-/-- Given `Depth`, the hole's machine is decided: by the decider above on the reflected tape. -/
-theorem decided_of_depth (hD : Depth) :
-    MachineDecidedBy (TM.ofCode 4 2 69977620)
-      (fun q t => Rank.decideOfReaches machineClosed machine (reaches_of_depth hD) q t.reflect) := by
-  rw [← code_eq, TM.ofCode_code]
-  exact machineDecidedBy_reflect (decided_table_of_depth hD)
 
 end Decidability.M4N2.Heavy.H21

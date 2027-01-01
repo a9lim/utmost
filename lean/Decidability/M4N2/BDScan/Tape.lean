@@ -1,5 +1,6 @@
 import Utmost.Local
 import Utmost.Sweep
+import Utmost.Orbit
 
 /-!
 # Shared right scan of #19 and #38
@@ -72,21 +73,6 @@ abbrev Settles (v) (k) := Rank.Reaches (machine v) (stopAt (perpetual v)) k
 theorem period (x) : run (machine swap) 27 (out b (key x) []) =
     out b (key (O :: x)) [] := by rfl
 
-theorem endless (v) (f : Word → Config 4 2) (s : Word → Word)
-    (start : ∀ a, (f a).isHalted = false)
-    (next : ∀ a, ∃ n, 0 < n ∧ run (machine v) n (f a) = f (s a)) (k : Nat) (a) :
-    (run (machine v) k (f a)).isHalted = false := by
-  induction k generalizing a with
-  | zero => exact start _
-  | succ k ih =>
-    obtain ⟨n, pos, step⟩ := next a
-    have h := ih (s a)
-    cases e : run (machine v) (k+1) (f a) with
-    | running => rfl
-    | halted =>
-      rw [← step, ← run_add, show n + k = k + 1 + (n-1) by omega, run_add, e, run_halted] at h
-      contradiction
-
 theorem perpetual_sound (v q t) (h : perpetual v q t = true) : ¬ HaltsFrom (machine v) q t := by
   obtain ⟨l,i,r⟩ := t
   simp only [perpetual, Bool.and_eq_true, Bool.or_eq_true, beq_iff_eq,
@@ -97,11 +83,11 @@ theorem perpetual_sound (v q t) (h : perpetual v q t = true) : ¬ HaltsFrom (mac
   refine Eq.trans (b := (run (machine v) n (.running 1 ⟨l,O,r⟩)).isHalted) ?_ hn
   symm
   rcases h with rfl | ⟨rfl, h⟩
-  · exact endless v (fun w => .running 1 ⟨w,O,[]⟩) U (fun _ => rfl)
+  · exact not_halted_of_orbit (fun w => .running 1 ⟨w,O,[]⟩) U (fun _ => rfl)
       (fun _ => ⟨2,by decide,rfl⟩) n l
   unfold glide at h
   split at h
-  · exact endless swap (fun w => out b (key w) []) (O :: ·) (fun _ => rfl)
+  · exact not_halted_of_orbit (fun w => out b (key w) []) (O :: ·) (fun _ => rfl)
       (fun _ => ⟨27,by decide,period _⟩) n _
   · contradiction
 

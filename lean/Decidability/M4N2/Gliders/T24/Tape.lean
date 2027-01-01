@@ -1,5 +1,6 @@
 import Utmost.Local
 import Utmost.Sweep
+import Utmost.Orbit
 
 /-!
 # T24 on arbitrary tape halves
@@ -81,28 +82,14 @@ theorem periodB (x) : run machine 23 (out (b (Y (Y (I :: x)))) []) =
 theorem periodD (x) : run machine 21 (out (d (Y (Y x))) []) =
     out (d (Y (Y (Y (O :: x))))) [] := by rfl
 
-theorem drift_runs (f : Word → Config 4 2) (g : Word → Word) (n : Nat)
-    (pos : 0 < n) (start : ∀ x, (f x).isHalted = false)
-    (step : ∀ x, run machine n (f x) = f (g x)) (k : Nat) (x) :
-    (run machine k (f x)).isHalted = false := by
-  induction k generalizing x with
-  | zero => exact start _
-  | succ k ih =>
-    have h := ih (g x)
-    cases e : run machine (k+1) (f x) with
-    | running => rfl
-    | halted =>
-      rw [← step, ← run_add, show n + k = k + 1 + (n-1) by omega, run_add, e, run_halted] at h
-      contradiction
-
 
 theorem safe (e : Exit) (h : glide e = true) (k) :
     (run machine k (out e [])).isHalted = false := by
   unfold glide at h
   split at h
-  · exact drift_runs (fun x => out (b (Y (Y (I :: x)))) []) (List.cons O)
+  · exact not_halted_of_period (fun x => out (b (Y (Y (I :: x)))) []) (List.cons O)
       23 (by decide) (fun _ => rfl) periodB k _
-  · exact drift_runs (fun x => out (d (Y (Y x))) []) (fun x => Y (O :: x))
+  · exact not_halted_of_period (fun x => out (d (Y (Y x))) []) (fun x => Y (O :: x))
       21 (by decide) (fun _ => rfl) periodD k _
   · contradiction
 
@@ -116,7 +103,7 @@ theorem perpetual_sound (q t) (h : perpetual q t = true) : ¬ HaltsFrom machine 
   refine Eq.trans (b := (run machine k (.running q ⟨l,O,r⟩)).isHalted) ?_ hk
   symm
   rcases h with ⟨rfl, rfl⟩ | ⟨rfl, h⟩
-  · exact drift_runs (F []) U 2 (by decide) (fun _ => rfl) periodL k r
+  · exact not_halted_of_period (F []) U 2 (by decide) (fun _ => rfl) periodL k r
   unfold rightward at h
   split at h
   · rename_i x hq

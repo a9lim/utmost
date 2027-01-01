@@ -236,7 +236,7 @@ from checked-in certificates. The decider theorems use `propext` and
 | `HeavyBatch` | 7 | #44, #40 and #18 by wall lemmas and `Utmost/HeavyReturn.lean`, #7 by a weighted scan over three letters, #29 by counting adjacent 11s and bounding restarts, #62 by two repeated blocks, #63 by a stack of pending passes over three letters | [`4x2-steppot.md`](../decidability/targets/4x2-steppot.md), [`4x2-heavy-counter.md`](../decidability/targets/4x2-heavy-counter.md) |
 | `Bouncers2Batch` | 1 | The sibling: a bounce as a two-outcome recursion, and a measure from two lemmas on it | [`4x2-bouncers4.md`](../decidability/targets/4x2-bouncers4.md) |
 | `FewBatch` | 3 | #9 by a binary potential, #4 by clearing one 1 per visit, #1 by counting zeros and leading ones in left scans | [`4x2-few.md`](../decidability/targets/4x2-few.md) |
-| `Narrow2Batch` | 18 | #37 by base-3 arithmetic, #34, #28 and #23 by nested scans and descents on words, #30 by the first even gap, #26 by binary descent and a bound on restarts, #65 by stripping blocks and recognizing gliders, #31 by a 12-state cost, #27 by counting odd runs, #54 by removing repeated 10000 blocks, #56 by twelve pass contexts, #55 by a weight on arbitrary contexts, #57 by a fixed point at 84 passes, #48 and #49 by stripping a growing gap, #50 by reading 011 as a block, #53 by a 564-prefix cover, #36 by a six-state scan weight. #43 reduced to jumps on digits and #38 to paired returns on three digits | [`4x2-growing.md`](../decidability/targets/4x2-growing.md) |
+| `Narrow2Batch` | 18 | #37 by base-3 arithmetic, #34, #28 and #23 by nested scans and descents on words, #30 by the first even gap, #26 by binary descent and a bound on restarts, #65 by stripping blocks and recognizing gliders, #31 by a 12-state cost on `Utmost.Calls`, #27 by counting odd runs, #54 by removing repeated 10000 blocks, #56 by twelve pass contexts, #55 by a weight on arbitrary contexts, #57 by a fixed point at 84 passes, #48 and #49 by stripping a growing gap, #50 by reading 011 as a block, #53 by a 564-prefix cover, #36 by a six-state scan weight. #43 reduced to jumps on digits and #38 to paired returns on three digits | [`4x2-growing.md`](../decidability/targets/4x2-growing.md) |
 | `BouncersBatch` | 5 | Bouncers that eat garbage: an exempt rank, then by hand the bounce map in zero counts and a measure with the inert units stripped | [`4x2-bouncers2.md`](../decidability/targets/4x2-bouncers2.md), [`4x2-bouncers3.md`](../decidability/targets/4x2-bouncers3.md) |
 | `H6sBatch` | 1 | H6's sibling: an exempt rank, then by hand an inert prefix and a finite table of callee classes | [`4x2-h6s.md`](../decidability/targets/4x2-h6s.md) |
 | `SeasBatch` | 4 | S1, S2, S3 and S4, marks in a sea of one symbol: a rank with a frontier exempt, and by hand the bounce map with an induction (on the marks left for S1, on the length to the last 1 for S4, on junk and defects for S2, on the wall word for S3) | [`4x2-seas.md`](../decidability/targets/4x2-seas.md) |
@@ -456,6 +456,8 @@ By group (`4x2-holes-groups.tsv`) they are N 1, AT 21, A 0 and T 1.
     #31 `0LA0RB_1RA0LC_1LD---_1LB0LD` is closed in §24. Right scans
     terminate by length and first bit. At the left end a 12-state
     weighted automaton gives a descent after at most two visits.
+    Since 2026-12-31 its scans and left continuation are data on
+    `Utmost.Calls` ([`4x2-calls.md`](../decidability/targets/4x2-calls.md) §9).
     #27 `0LB---_1LC1RD_1LA0RD_1RB0RC` is closed in §25. A left
     scan uses length for nested calls. At most five right-frontier
     returns in a row preserve the number of odd-length runs after
@@ -772,11 +774,10 @@ By group (`4x2-holes-groups.tsv`) they are N 1, AT 21, A 0 and T 1.
   by forbidden 3-cell patterns is closed under frontier-side excursions
   for every word to 16 cells (`4x2-heavy-region.tsv`, `4x2-steppot.md`
   §7), so each is one wall lemma from closing with no rank.
-  `lean/Utmost/WallReturn.lean` (default build) is the shared bridge:
-  `WallR`/`WallL` state one excursion's lemma over a region language
-  `Lang` (it stays beyond the wall, then has settled or is back on the
-  wall with its word in `Lang`), and `reaches_left_wall`/`_right_wall`
-  turn it into `Rank.Reaches`. #44 is
+  `Heavy/Wall.lean` is the bridge: `hret_of_exc` turns one lemma per
+  excursion (from every state a right move enters, on any tape, the run
+  halts or comes back left of its start) into `Utmost.HeavyReturn`'s
+  `hret`. #44 is
   closed that way (`Heavy/H44.lean`, no rank, closed set `A` on blank
   with a blank left half): its `C` excursion reads tokens (`01` halts,
   `000` → `001`, `001` recurses), a run of `k` ones runs the word behind
@@ -823,20 +824,19 @@ By group (`4x2-holes-groups.tsv`) they are N 1, AT 21, A 0 and T 1.
   a two-digit map on words after a leading Y, with one or two B
   returns per round (`Heavy/H21/Rounds.lean`, [§16](../decidability/targets/4x2-steppot.md#16-21-on-two-digits-lean-reduction-open)).
   Five consecutive B returns occur on a 30-cell input.
-  The older reduction assumes a depth bound per start
-  (`decided_of_depth`). The earlier constant bound of 4
-  fails at 21 cells (`111101110111011110101` in D reaches L+5).
-  `Heavy/Depth.lean` turns any such bound plus a frontier-side step
-  potential into `Wall.hret_of_exc`'s hypothesis. #21's excursions are
+  An older reduction to a depth bound per start was removed on
+  2026-12-31: no constant bound holds (4 fails at 21 cells,
+  `111101110111011110101` in D reaches L+5). #21's excursions are
   a short recursion (exact on 24,573 excursions) with no measure yet
   ([`4x2-heavy-depth.md`](../decidability/targets/4x2-heavy-depth.md)).
   #7 is closed (`Heavy/H7/Decided.lean`). A 23-state cost on words of
   `1`, `01` and `001` decreases under two kinds of C return. The remaining
   B restarts finish by a prefix lemma (`4x2-steppot.md` §11). An earlier
-  reduction uses `Wall000` (`decided_of_wall000`, through
-  `reaches_left_wall` with no rank): an excursion from a word with no
-  `000` comes back with such a word or settles. With #7's reflected
-  potential (`validR`) that comes down to a depth bound at the tail.
+  reduction to `Wall000` (an excursion from a word with no `000` comes
+  back with such a word or settles, through a bridge
+  `Utmost/WallReturn.lean` with no rank) was removed on 2026-12-31 with
+  that module. With #7's reflected potential it came down to a depth
+  bound at the tail.
   That bound is not constant: on no-`000` words it is 1 to 9 cells, 2
   to 27, and 3 from 28 (`0011110011011011110011011111` entered in D
   reaches 3 past the last 1, then halts), so it needs one that grows

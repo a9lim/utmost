@@ -1,4 +1,4 @@
-import Utmost.Exempt
+import Utmost.ExemptGlue
 import Utmost.Cell
 
 /-!
@@ -123,12 +123,6 @@ theorem settles_of_run {c c' : Config 4 2} (k : Nat) (e : run machine k c = c')
 
 theorem hwf : machineClosed.wellFormed 2 = true := Mitm.wellFormed_of_check machineClosed_check
 
-/-- Configurations that hold the same cells settle together. -/
-theorem settles_same {q : Fin 4} {t t' : Tape 2} (h : t.Same t')
-    (h' : Settles (.running q t')) : Settles (.running q t) :=
-  (Rank.reaches_settled_congr hwf machine (c := .running q t) (c' := .running q t')
-    ⟨rfl, h⟩).2 h'
-
 /-! ## The bounce at the left end -/
 
 /-- The pattern a right sweep leaves, nearest first: `(1 0)^k`. -/
@@ -225,17 +219,12 @@ def Ev (b : Nat) : Prop :=
   b = 1 ∨ b = 3 ∨ b = 4 ∨ b = 5 ∨ b = 7 ∨ b = 8 ∨ b = 9 ∨ b = 10 ∨ b = 11 ∨ b = 12
 def Od (b : Nat) : Prop := b = 2 ∨ b = 6
 
-/-- The left states of `1 0 1 …`, of `0 1 …`, and of `1 …`. -/
+/-- The left states of `1 0 1 …`. -/
 def L101 (a : Nat) : Prop := a = 5 ∨ a = 10
-def L01 (a : Nat) : Prop := a = 2 ∨ a = 6
-def L1 (a : Nat) : Prop :=
-  a = 1 ∨ a = 3 ∨ a = 5 ∨ a = 7 ∨ a = 8 ∨ a = 9 ∨ a = 10 ∨ a = 11 ∨ a = 12 ∨ a = 13
 
 instance (b : Nat) : Decidable (Ev b) := by unfold Ev; infer_instance
 instance (b : Nat) : Decidable (Od b) := by unfold Od; infer_instance
 instance (a : Nat) : Decidable (L101 a) := by unfold L101; infer_instance
-instance (a : Nat) : Decidable (L01 a) := by unfold L01; infer_instance
-instance (a : Nat) : Decidable (L1 a) := by unfold L1; infer_instance
 
 theorem machineExempt_spec : ∀ (a : Fin 14) (q : Fin 4) (s : Fin 2) (b : Fin 13),
     machineExempt a.val q.val s.val b.val = true →
@@ -247,21 +236,6 @@ theorem dR_Ev : ∀ (b : Fin 13) (x : Fin 2), Ev (machineClosed.dR b.val x.val) 
 
 theorem dR_Od : ∀ (b : Fin 13) (x : Fin 2), Od (machineClosed.dR b.val x.val) →
     x = O ∧ Ev b.val := by decide +kernel
-
-theorem dL_101 : ∀ (a : Fin 14) (x : Fin 2), L101 (machineClosed.dL a.val x.val) →
-    x = I ∧ L01 a.val := by decide +kernel
-
-theorem dL_01 : ∀ (a : Fin 14) (x : Fin 2), L01 (machineClosed.dL a.val x.val) →
-    x = O ∧ L1 a.val := by decide +kernel
-
-theorem dL_1 : ∀ (a : Fin 14) (x : Fin 2), L1 (machineClosed.dL a.val x.val) → x = I := by
-  decide +kernel
-
-theorem dL_zero : ∀ (a : Fin 14) (x : Fin 2), machineClosed.dL a.val x.val = 0 → a.val = 0 ∧ x = O := by
-  decide +kernel
-
-theorem dR_zero : ∀ (b : Fin 13) (x : Fin 2), machineClosed.dR b.val x.val = 0 → b.val = 0 ∧ x = O := by
-  decide +kernel
 
 theorem right_shape : ∀ r : List (Fin 2),
     (Ev (machineClosed.classR r) → ∃ k w, r = zeros (2 * k) ++ I :: w) ∧
@@ -279,39 +253,6 @@ theorem right_shape : ∀ r : List (Fin 2),
     · obtain ⟨rfl, he⟩ := dR_Od ⟨_, hr⟩ x h
       obtain ⟨k, w, rfl⟩ := ih1 he
       exact ⟨k, w, rfl⟩
-
-theorem left_shape (l : List (Fin 2)) (h : L101 (machineClosed.classL l)) :
-    ∃ L, l = I :: O :: I :: L := by
-  obtain ⟨hL, _, hdL, _, _, _⟩ := machineClosed.wellFormed_spec 2 hwf
-  have lt := fun l' => machineClosed.classL_lt hL hdL l'
-  match l, h with
-  | [], h => exact absurd h (by decide)
-  | x :: l1, h =>
-    obtain ⟨rfl, h2⟩ := dL_101 ⟨machineClosed.classL l1, lt l1⟩ x h
-    match l1, h2 with
-    | [], h2 => exact ((by decide : ¬ L01 0) h2).elim
-    | y :: l2, h2 =>
-      obtain ⟨rfl, h3⟩ := dL_01 ⟨machineClosed.classL l2, lt l2⟩ y h2
-      match l2, h3 with
-      | [], h3 => exact ((by decide : ¬ L1 0) h3).elim
-      | z :: L, h3 =>
-        have hz := dL_1 ⟨machineClosed.classL L, lt L⟩ z h3
-        subst hz
-        exact ⟨L, rfl⟩
-
-theorem blank_of_classL : ∀ l : List (Fin 2), machineClosed.classL l = 0 → SameCells l []
-  | [], _ => SameCells.refl _
-  | x :: l, h => by
-    obtain ⟨hL, _, hdL, _, _, _⟩ := machineClosed.wellFormed_spec 2 hwf
-    obtain ⟨ha, rfl⟩ := dL_zero ⟨_, machineClosed.classL_lt hL hdL l⟩ x h
-    exact SameCells.blank_cons (blank_of_classL l ha)
-
-theorem blank_of_classR : ∀ r : List (Fin 2), machineClosed.classR r = 0 → SameCells r []
-  | [], _ => SameCells.refl _
-  | x :: r, h => by
-    obtain ⟨_, hR, _, hdR, _, _⟩ := machineClosed.wellFormed_spec 2 hwf
-    obtain ⟨hb, rfl⟩ := dR_zero ⟨_, machineClosed.classR_lt hR hdR r⟩ x h
-    exact SameCells.blank_cons (blank_of_classR r hb)
 
 /-! ## The right kind -/
 
@@ -451,7 +392,7 @@ theorem passPat : ∀ (j : Nat) (X r : List (Fin 2)),
 
 /-- No mark: the right cycler, in the closed set. -/
 theorem cycler (U R : List (Fin 2)) (h : ones R = 0) : Settles (.running sB ⟨U, O, R⟩) := by
-  refine settles_same (t' := ⟨U, O, []⟩) ⟨rfl, SameCells.refl _, blank_of_ones R h⟩ ⟨0, ?_⟩
+  refine Rank.Reaches.same machineClosed_check (t' := ⟨U, O, []⟩) ⟨rfl, SameCells.refl _, blank_of_ones R h⟩ ⟨0, ?_⟩
   obtain ⟨hL, _, hdL, _, _, _⟩ := machineClosed.wellFormed_spec 2 hwf
   have hc : ∀ a : Fin 14, machineClosed.nonhalt a.val 1 0 0 = true := by decide +kernel
   exact hc ⟨_, machineClosed.classL_lt hL hdL U⟩
@@ -769,11 +710,13 @@ theorem exempt_settles (q : Fin 4) (t : Tape 2)
   | mk l hd r =>
     rcases machineExempt_spec ⟨_, hl⟩ q hd ⟨_, hr⟩ h with ⟨rfl, rfl, ha, hb⟩ | ⟨rfl, rfl, hb, ha⟩
     · obtain ⟨k, w, rfl⟩ := (right_shape r).1 hb
-      exact settles_same (t' := ⟨[], O, zeros (2 * k) ++ I :: w⟩)
-        ⟨rfl, blank_of_classL l ha, SameCells.refl _⟩ (left_settles w k)
-    · obtain ⟨L, rfl⟩ := left_shape l ha
-      exact settles_same (t' := ⟨I :: O :: I :: L, O, []⟩)
-        ⟨rfl, SameCells.refl _, blank_of_classR r hb⟩ (rightHalf L)
+      exact Rank.Reaches.same machineClosed_check (t' := ⟨[], O, zeros (2 * k) ++ I :: w⟩)
+        ⟨rfl, Mitm.sameCells_nil_of_classL hwf (by decide +kernel) ha, SameCells.refl _⟩
+        (left_settles w k)
+    · obtain ⟨L, hL'⟩ := Mitm.starts_of_classL hwf (P := fun a => decide (L101 a))
+        (u := [I, O, I]) (by decide +kernel) (decide_eq_true ha)
+      exact Rank.Reaches.same machineClosed_check (t' := ⟨I :: O :: I :: L, O, []⟩)
+        ⟨rfl, hL', Mitm.sameCells_nil_of_classR hwf (by decide +kernel) hb⟩ (rightHalf L)
 
 /-! ## The result -/
 

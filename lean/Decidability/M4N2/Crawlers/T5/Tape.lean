@@ -1,5 +1,6 @@
 import Utmost.Local
 import Utmost.Sweep
+import Utmost.Orbit
 
 /-!
 # Four rightward scans for T5
@@ -73,17 +74,8 @@ def Pass (m w q x) := ∀ l, Reaches machine (start m w l) (finish q x l)
 
 theorem period (l) : run machine 9 (start a [] l) = start a [] (I :: l) := by rfl
 
-theorem aux_runs (k : Nat) (l) :
-    (run machine k (start a [] l)).isHalted = false := by
-  induction k generalizing l with
-  | zero => rfl
-  | succ k ih =>
-    have h := ih (I :: l)
-    cases e : run machine (k+1) (start a [] l) with
-    | running => rfl
-    | halted =>
-      rw [← period, ← run_add, show 9 + k = k + 1 + 8 by omega, run_add, e, run_halted] at h
-      contradiction
+theorem aux_runs : ∀ (k : Nat) (l), (run machine k (start a [] l)).isHalted = false :=
+  not_halted_of_period (start a [] ·) (I :: ·) 9 (by decide) (fun _ => rfl) period
 
 theorem escape_runs (k : Nat) (l) :
     (run machine k (enter 2 l [])).isHalted = false := by

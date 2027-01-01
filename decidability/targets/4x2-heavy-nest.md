@@ -4,7 +4,9 @@
 
 Lane notes, appended as I go. #63 `1LA1LB_0LC---_1LA0RD_0RC1RC` (frontier right, `C:.*[0]`),
 #42 (isolated-0s group, frontier left). Route: `Utmost/WallReturn.lean` (`WallR`, `reaches_left_wall`)
-over `Heavy/H63.lean`'s closed set and walkers. Tools in `../docket4x2/nest/`.
+over `Heavy/H63.lean`'s closed set and walkers. Tools in `../docket4x2/nest/`. (`WallReturn.lean`,
+`Heavy/Depth.lean` and `H63.lean`'s walkers were removed on 2026-12-31 once #63 closed by scans;
+git history has them.)
 
 ## 1. #63's excursion as one function `c` on binary words [ran, hand]
 

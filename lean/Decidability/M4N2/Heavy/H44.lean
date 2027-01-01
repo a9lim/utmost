@@ -91,73 +91,9 @@ theorem walkers (q : Fin 4) (r : List (Fin 2)) (h : StepPotential.Entered machin
 
 /-! ## Excursions -/
 
-abbrev Sym := Fin 2
-
-/-- The head of a half-tape, blank beyond its end. -/
-def hd0 (l : List Sym) : Sym := l.headD (blank 2)
-
-theorem sym_cases (x : Sym) : x = 0 ∨ x = 1 := by
-  revert x; decide
-
-theorem hd0_nil : hd0 [] = 0 := rfl
-
-/-- `X` on the first cell of `u`, whatever lies left, comes back one cell left in `s`, with `u'`
-    from its old cell on. -/
-def Ret (X : Fin 4) (u : List Sym) (s : Fin 4) (u' : List Sym) : Prop :=
-  ∀ (l : List Sym) (p : Int), RP machine X p ⟨l, hd0 u, u.tail⟩ s (p - 1) ⟨l.tail, hd0 l, u'⟩
-
-/-- `X` on the first cell of `u` halts before it comes back. -/
-def Hlt (X : Fin 4) (u : List Sym) : Prop :=
-  ∀ (l : List Sym) (p : Int), HP machine X p ⟨l, hd0 u, u.tail⟩
-
-/-- Leave to the left at once. -/
-theorem ret_L {X s : Fin 4} {x z : Sym} {u : List Sym} (hx : hd0 u = x)
-    (h : machine.trans X x = .step z .L s) : Ret X u s (z :: u.tail) := by
-  intro l p
-  rw [hx]
-  exact RP.stepL h
-
-/-- Right, an excursion, then left. -/
-theorem ret_RL {X X' s s' : Fin 4} {x y z : Sym} {u v : List Sym} (hx : hd0 u = x)
-    (h1 : machine.trans X x = .step y .R X') (hs : Ret X' u.tail s v)
-    (h2 : machine.trans s y = .step z .L s') : Ret X u s' (z :: v) := by
-  intro l p
-  rw [hx]
-  have hm := hs (y :: l) (p + 1)
-  rw [show p + 1 - 1 = p by omega] at hm
-  exact (RP.stepR h1).trans (hm.trans (RP.stepL h2))
-
-/-- Right, an excursion, right, an excursion, then left. -/
-theorem ret_RRL {X X' X'' s s' s'' : Fin 4} {x y z z' : Sym} {u v v' : List Sym}
-    (hx : hd0 u = x) (h1 : machine.trans X x = .step y .R X') (hs : Ret X' u.tail s v)
-    (h2 : machine.trans s y = .step z .R X'') (hs' : Ret X'' v s' v')
-    (h3 : machine.trans s' z = .step z' .L s'') : Ret X u s'' (z' :: v') := by
-  intro l p
-  rw [hx]
-  have hm := hs (y :: l) (p + 1)
-  have hm' := hs' (z :: l) (p + 1)
-  rw [show p + 1 - 1 = p by omega] at hm hm'
-  exact (RP.stepR h1).trans (hm.trans ((RP.stepR h2).trans (hm'.trans (RP.stepL h3))))
-
-theorem hlt_now {X : Fin 4} {x : Sym} {u : List Sym} (hx : hd0 u = x)
-    (h : machine.trans X x = .halt) : Hlt X u := by
-  intro l p
-  exact HP.of_halt (by rw [show (Tape.mk l (hd0 u) u.tail).head = x from hx]; exact h)
-
-theorem hlt_R {X X' : Fin 4} {x y : Sym} {u : List Sym} (hx : hd0 u = x)
-    (h1 : machine.trans X x = .step y .R X') (hs : Hlt X' u.tail) : Hlt X u := by
-  intro l p
-  rw [hx]
-  exact HP.of_RP (RP.stepR h1) (hs (y :: l) (p + 1))
-
-theorem hlt_RR {X X' X'' s : Fin 4} {x y z : Sym} {u v : List Sym} (hx : hd0 u = x)
-    (h1 : machine.trans X x = .step y .R X') (hs : Ret X' u.tail s v)
-    (h2 : machine.trans s y = .step z .R X'') (hs' : Hlt X'' v) : Hlt X u := by
-  intro l p
-  rw [hx]
-  have hm := hs (y :: l) (p + 1)
-  rw [show p + 1 - 1 = p by omega] at hm
-  exact HP.of_RP ((RP.stepR h1).trans (hm.trans (RP.stepR h2))) (hs' (z :: l) (p + 1))
+/-- The excursion calculus of `Heavy/Wall.lean` (`Ret`, `Hlt`, `ret_*`, `hlt_*`) for `machine`. -/
+abbrev Ret := Wall.Ret machine
+abbrev Hlt := Wall.Hlt machine
 
 /-! ### Flags -/
 

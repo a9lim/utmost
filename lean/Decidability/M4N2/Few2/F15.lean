@@ -1,4 +1,4 @@
-import Utmost.Exempt
+import Utmost.ExemptGlue
 import Utmost.Cell
 
 /-!
@@ -106,111 +106,16 @@ abbrev Settles (c : Config 4 2) : Prop := Rank.Reaches machine (Rank.settled mac
 
 theorem hwf : machineClosed.wellFormed 2 = true := Mitm.wellFormed_of_check machineClosed_check
 
-/-- Configurations that hold the same cells settle together. -/
-theorem settles_same {q : Fin 4} {t t' : Tape 2} (h : t.Same t')
-    (h' : Settles (.running q t')) : Settles (.running q t) :=
-  (Rank.reaches_settled_congr hwf machine (c := .running q t) (c' := .running q t')
-    ⟨rfl, h⟩).2 h'
-
 /-- The hypothesis of the reduction: `C` on a blank at the left end of the tape, with
     `1 0 0 r` to its right, halts or enters the closed set. -/
 def FrontierSettles : Prop :=
   ∀ r : List (Fin 2), Settles (.running sC ⟨[], O, I :: O :: O :: r⟩)
 
-/-- The left half-tapes of class 0 are the blank ones. -/
-theorem blank_of_classL : ∀ L : List (Fin 2), machineClosed.classL L = 0 → L = zeros L.length
-  | [], _ => rfl
-  | x :: L, h => by
-    obtain ⟨hL, _, hdL, _, _, _⟩ := machineClosed.wellFormed_spec 2 hwf
-    have hl : machineClosed.classL L < 11 := machineClosed.classL_lt hL hdL L
-    have key : ∀ (a : Fin 11) (x : Fin 2), machineClosed.dL a.val x.val = 0 → a.val = 0 ∧ x = O := by
-      decide +kernel
-    obtain ⟨ha, hx⟩ := key ⟨_, hl⟩ x h
-    subst hx
-    exact congrArg (O :: ·) (blank_of_classL L ha)
-
-/-- The right automaton's state is odd exactly after a 1: reading a 0 gives an even state,
-    a 1 an odd one. State 1 is a 1 after at least two blanks (or after nothing), and the even
-    states that a second blank leads to are 0, 4, 8, 10. -/
-theorem dR_one : ∀ (b : Fin 12) (x : Fin 2), machineClosed.dR b.val x.val = 1 →
-    x = I ∧ (b.val = 0 ∨ b.val = 4 ∨ b.val = 8 ∨ b.val = 10) := by decide +kernel
-
-theorem dR_far : ∀ (b : Fin 12) (x : Fin 2),
-    (machineClosed.dR b.val x.val = 0 ∨ machineClosed.dR b.val x.val = 4 ∨
-      machineClosed.dR b.val x.val = 8 ∨ machineClosed.dR b.val x.val = 10) →
-    x = O ∧ (b.val = 0 ∨ b.val = 2 ∨ b.val = 4 ∨ b.val = 6 ∨ b.val = 8 ∨ b.val = 10) := by
-  decide +kernel
-
-theorem dR_even : ∀ (b : Fin 12) (x : Fin 2), machineClosed.dR b.val x.val % 2 = 0 → x = O := by
-  decide +kernel
-
-/-- A half-tape whose next cell is a blank or that is empty. -/
-theorem blank_head (R : List (Fin 2)) (h : machineClosed.classR R % 2 = 0) :
-    SameCells R (O :: R.tail) := by
-  obtain ⟨_, hR, _, hdR, _, _⟩ := machineClosed.wellFormed_spec 2 hwf
-  cases R with
-  | nil => intro i; cases i <;> rfl
-  | cons x R =>
-    have hr : machineClosed.classR R < 12 := machineClosed.classR_lt hR hdR R
-    have hx := dR_even ⟨_, hr⟩ x h
-    subst hx
-    exact SameCells.refl _
-
-/-- The right half-tapes of class 1 start with `1 0 0`. -/
-theorem shape_of_classR (R : List (Fin 2)) (h : machineClosed.classR R = 1) :
-    SameCells R (I :: O :: O :: R.tail.tail.tail) := by
-  obtain ⟨_, hR, _, hdR, _, _⟩ := machineClosed.wellFormed_spec 2 hwf
-  cases R with
-  | nil => exact absurd h (by decide)
-  | cons x R =>
-    have hr : machineClosed.classR R < 12 := machineClosed.classR_lt hR hdR R
-    obtain ⟨hx, hb⟩ := dR_one ⟨_, hr⟩ x h
-    subst hx
-    dsimp only at hb
-    have h2 : machineClosed.classR R % 2 = 0 := by
-      rcases hb with hb | hb | hb | hb <;> omega
-    cases R with
-    | nil => intro i; cases i with
-      | zero => rfl
-      | succ i => cases i with
-        | zero => rfl
-        | succ i => cases i <;> rfl
-    | cons y R =>
-      have hr' : machineClosed.classR R < 12 := machineClosed.classR_lt hR hdR R
-      obtain ⟨hy, hb'⟩ := dR_far ⟨_, hr'⟩ y hb
-      subst hy
-      dsimp only at hb'
-      have h3 : machineClosed.classR R % 2 = 0 := by
-        rcases hb' with hb' | hb' | hb' | hb' | hb' | hb' <;> omega
-      exact ((blank_head R h3).cons O).cons I
-
-/-- The classes `machineExempt` marks: `C` on a blank, the left half-tape of class 0, the
-    right one of class 1. -/
-theorem machineExempt_spec : ∀ (a : Fin 11) (q : Fin 4) (s : Fin 2) (b : Fin 12),
-    machineExempt a.val q.val s.val b.val = true → a.val = 0 ∧ q = sC ∧ s = O ∧ b.val = 1 := by
-  decide +kernel
-
-theorem sameCells_zeros (k : Nat) : SameCells (zeros k) [] :=
-  sameCells_append_replicate [] k
-
-/-- Under the hypothesis, every configuration in a class of `machineExempt` halts or enters
-    the closed set. -/
-theorem exempt_settles (hF : FrontierSettles) (q : Fin 4) (t : Tape 2)
-    (h : (machineClosed.mark machineExempt).inN q t = true) : Settles (.running q t) := by
-  rw [Mitm.mark_inN] at h
-  obtain ⟨hL, hR, hdL, hdR, _, _⟩ := machineClosed.wellFormed_spec 2 hwf
-  have hl : machineClosed.classL t.left < 11 := machineClosed.classL_lt hL hdL t.left
-  have hr : machineClosed.classR t.right < 12 := machineClosed.classR_lt hR hdR t.right
-  obtain ⟨ha, hq, hs, hb⟩ := machineExempt_spec ⟨_, hl⟩ q t.head ⟨_, hr⟩ h
-  subst hq
-  cases t with
-  | mk l hd r =>
-    have hs' : hd = O := hs
-    subst hs'
-    have hl' : l = zeros l.length := blank_of_classL l ha
-    refine settles_same (t' := ⟨[], O, I :: O :: O :: r.tail.tail.tail⟩) ⟨rfl, ?_, ?_⟩ (hF _)
-    · rw [hl']; exact sameCells_zeros _
-    · exact shape_of_classR r hb
+/-- Under the hypothesis, every configuration in a class of `machineExempt` (`C:[0]100.*`)
+    halts or enters the closed set. -/
+theorem exempt_settles (hF : FrontierSettles) : ∀ (q : Fin 4) (t : Tape 2),
+    (machineClosed.mark machineExempt).inN q t = true → Settles (.running q t) :=
+  Rank.exempt_frontierL_at sC [I, O, O] machineClosed_check (by decide +kernel) hF
 
 /-- If every frontier configuration halts or enters the closed set, running
     `---0LB_0LC1LC_1RD0LA_1RC0RD` until one of the two decides it. -/

@@ -1,3 +1,4 @@
+import Utmost.Steps
 import Utmost.Cell
 
 /-!
@@ -95,14 +96,6 @@ theorem step_D1 (l r : List Sym) :
   cases r <;> rfl
 
 /-- One step back: a configuration halts if its successor does. -/
-theorem hs {q q' : Fin 4} {t t' : Tape 2} (hst : step machine (.running q t) = .running q' t')
-    (h : HaltsFrom machine q' t') : HaltsFrom machine q t := by
-  obtain ⟨k, hk⟩ := h
-  refine ⟨k + 1, ?_⟩
-  show (run machine k (step machine (.running q t))).isHalted = true
-  rw [hst]
-  exact hk
-
 theorem halts_A0 (l r : List Sym) : HaltsFrom machine 0 ⟨l, 0, r⟩ := ⟨1, rfl⟩
 
 /-! ## The C-macro -/
@@ -117,12 +110,12 @@ theorem walkB_sound : ∀ (h : Sym) (l r : List Sym),
     HaltsFrom machine 2 (walkB h l r) → HaltsFrom machine 1 ⟨l, h, r⟩
   | h, [], r, H => by
     rcases sym_cases h with rfl | rfl
-    · exact hs (step_B0 _ _) H
-    · exact hs (step_B1 _ _) (hs (step_B0 _ _) H)
+    · exact Halts.back (step_B0 _ _) H
+    · exact Halts.back (step_B1 _ _) (Halts.back (step_B0 _ _) H)
   | h, x :: l, r, H => by
     rcases sym_cases h with rfl | rfl
-    · exact hs (step_B0 _ _) H
-    · exact hs (step_B1 _ _) (walkB_sound x l (1 :: r) H)
+    · exact Halts.back (step_B0 _ _) H
+    · exact Halts.back (step_B1 _ _) (walkB_sound x l (1 :: r) H)
 
 /-- One macro step from `C`; `none` when the machine halts first. -/
 def cm (t : Tape 2) : Option (Tape 2) :=
@@ -141,21 +134,21 @@ def CH : Option (Tape 2) → Prop
 theorem cm_sound (t : Tape 2) (H : CH (cm t)) : HaltsFrom machine 2 t := by
   obtain ⟨l, s, r⟩ := t
   rcases sym_cases s with rfl | rfl
-  · refine hs (step_C0 _ _) ?_
+  · refine Halts.back (step_C0 _ _) ?_
     by_cases h1 : hd0 r = 1
     · rw [h1]
-      refine hs (step_D1 _ _) ?_
+      refine Halts.back (step_D1 _ _) ?_
       simp only [cm, if_pos h1, CH] at H
       exact H
     · have h0 : hd0 r = 0 := (sym_cases _).resolve_right h1
       rw [h0]
-      refine hs (step_D0 _ _) (hs (step_B1 _ _) ?_)
+      refine Halts.back (step_D0 _ _) (Halts.back (step_B1 _ _) ?_)
       simp only [cm, h1, CH, if_true, if_false] at H
       exact walkB_sound _ _ _ H
-  · refine hs (step_C1 _ _) ?_
+  · refine Halts.back (step_C1 _ _) ?_
     by_cases h1 : hd0 r = 1
     · rw [h1]
-      refine hs (step_A1 _ _) (hs (step_B0 _ _) ?_)
+      refine Halts.back (step_A1 _ _) (Halts.back (step_B0 _ _) ?_)
       simp only [cm, h1, CH, if_true] at H
       exact H
     · have h0 : hd0 r = 0 := (sym_cases _).resolve_right h1
@@ -794,13 +787,13 @@ theorem halts_A (t : Tape 2) : HaltsFrom machine 0 t := by
   obtain ⟨l, h, r⟩ := t
   rcases sym_cases h with rfl | rfl
   · exact halts_A0 l r
-  · exact hs (step_A1 l r) (halts_B _)
+  · exact Halts.back (step_A1 l r) (halts_B _)
 
 theorem halts_D (t : Tape 2) : HaltsFrom machine 3 t := by
   obtain ⟨l, h, r⟩ := t
   rcases sym_cases h with rfl | rfl
-  · exact hs (step_D0 l r) (halts_B _)
-  · exact hs (step_D1 l r) (halts_C _)
+  · exact Halts.back (step_D0 l r) (halts_B _)
+  · exact Halts.back (step_D1 l r) (halts_C _)
 
 theorem halts_all (q : Fin 4) (t : Tape 2) : HaltsFrom machine q t := by
   have : q = 0 ∨ q = 1 ∨ q = 2 ∨ q = 3 := by revert q; decide

@@ -1,4 +1,5 @@
 import Decidability.M4N2.Narrow.DScan.Growing
+import Utmost.Orbit
 
 /-!
 # Realizing the growing-gap rules to the right on #48
@@ -42,17 +43,9 @@ theorem a_runs (k : Nat) (r) :
   | zero => rfl
   | succ k ih => exact ih (O :: r)
 
-theorem d_runs (k : Nat) (l) :
-    (run machine k (.running 3 ⟨l, O, [I]⟩)).isHalted = false := by
-  induction k generalizing l with
-  | zero => rfl
-  | succ k ih =>
-    have h : run machine 5 (.running 3 ⟨l, O, [I]⟩) = .running 3 ⟨I :: l, O, [I]⟩ := rfl
-    have a := ih (I :: l)
-    rw [← h, ← run_add, Nat.add_comm, show k+5 = k+1+4 by omega, run_add] at a
-    cases e : run machine (k+1) (.running 3 ⟨l, O, [I]⟩) with
-    | running => rfl
-    | halted => rw [e, run_halted] at a; contradiction
+theorem d_runs : ∀ (k : Nat) (l), (run machine k (.running 3 ⟨l, O, [I]⟩)).isHalted = false :=
+  not_halted_of_period (fun l => (.running 3 ⟨l, O, [I]⟩ : Config 4 2)) (I :: ·) 5 (by decide)
+    (fun _ => rfl) (fun _ => rfl)
 
 theorem escape_sound (q t) (h : escape q t = true) : ¬ HaltsFrom machine q t := by
   obtain ⟨l, i, r⟩ := t

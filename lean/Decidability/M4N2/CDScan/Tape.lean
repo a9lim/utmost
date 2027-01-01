@@ -1,6 +1,7 @@
 import Decidability.M4N2.CDScan.Scan
 import Utmost.Local
 import Utmost.Sweep
+import Utmost.Orbit
 
 /-!
 # Realizing the shared scan
@@ -96,24 +97,10 @@ at least one transition since it changes the length. -/
 theorem perpetual {v} (f : Word → Word) (next : Word → Word)
     (step : ∀ s, Reaches (machine v) (wall (f s)) (wall (f (next s))))
     (diff : ∀ s, f s ≠ f (next s)) (s) :
-    ¬ Halts (machine v) (wall (f s)) := by
-  rintro ⟨k,h⟩
-  induction k generalizing s with
-  | zero => cases h
-  | succ k ih =>
-    obtain ⟨n,g⟩ := step s
-    cases n with
-    | zero =>
-      have e : f s = f (next s) :=
-        congrArg (fun c : Config 4 2 => match c with
-          | .running _ t => t.right.drop 1
-          | .halted _ => []) g
-      exact diff s e
-    | succ n =>
-      apply ih (next s)
-      rw [← g, ← run_add, show n+1+k = k+1+n by omega, run_add]
-      cases e : run (machine v) (k+1) (wall (f s)) with
-      | running => rw [e] at h; cases h
-      | halted => rw [run_halted]; rfl
+    ¬ Halts (machine v) (wall (f s)) :=
+  not_halts_of_orbit' (fun s => wall (f s)) next (fun _ => rfl) step
+    (fun s e => diff s (congrArg (fun c : Config 4 2 => match c with
+      | .running _ t => t.right.drop 1
+      | .halted _ => []) e)) s
 
 end Decidability.M4N2.CDScan

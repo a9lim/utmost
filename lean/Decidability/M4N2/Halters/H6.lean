@@ -1,5 +1,4 @@
-import Utmost.Exempt
-import Utmost.Blanks
+import Utmost.ExemptGlue
 import Utmost.Cell
 
 /-!
@@ -46,6 +45,7 @@ leftover 1 extends it, which pays for the extra turn it gains. Every word is `Go
 namespace Decidability.M4N2.Halters.H6
 
 open Utmost
+open Halts (stepL stepR)
 
 /-- Standard-format TM (4, 2): `---1LB_1LA0LC_1LA0RD_1RC1RD` -/
 def machine : Utmost.TM 4 2 where
@@ -106,43 +106,7 @@ theorem sym_cases (x : Sym) : x = 0 ∨ x = 1 := by
 
 /-! ## Steps -/
 
-theorem step_A1 (l r : List Sym) :
-    step machine (.running 0 ⟨l, 1, r⟩) = .running 1 ⟨l.tail, hd0 l, 1 :: r⟩ := by
-  cases l <;> rfl
-
-theorem step_B0 (l r : List Sym) :
-    step machine (.running 1 ⟨l, 0, r⟩) = .running 0 ⟨l.tail, hd0 l, 1 :: r⟩ := by
-  cases l <;> rfl
-
-theorem step_B1 (l r : List Sym) :
-    step machine (.running 1 ⟨l, 1, r⟩) = .running 2 ⟨l.tail, hd0 l, 0 :: r⟩ := by
-  cases l <;> rfl
-
-theorem step_C0 (l r : List Sym) :
-    step machine (.running 2 ⟨l, 0, r⟩) = .running 0 ⟨l.tail, hd0 l, 1 :: r⟩ := by
-  cases l <;> rfl
-
-theorem step_C1 (l r : List Sym) :
-    step machine (.running 2 ⟨l, 1, r⟩) = .running 3 ⟨0 :: l, hd0 r, r.tail⟩ := by
-  cases r <;> rfl
-
-theorem step_D0 (l r : List Sym) :
-    step machine (.running 3 ⟨l, 0, r⟩) = .running 2 ⟨1 :: l, hd0 r, r.tail⟩ := by
-  cases r <;> rfl
-
-theorem step_D1 (l r : List Sym) :
-    step machine (.running 3 ⟨l, 1, r⟩) = .running 3 ⟨1 :: l, hd0 r, r.tail⟩ := by
-  cases r <;> rfl
-
 /-- One step back: a configuration halts if its successor does. -/
-theorem hs {q q' : Fin 4} {t t' : Tape 2} (hst : step machine (.running q t) = .running q' t')
-    (h : HaltsFrom machine q' t') : HaltsFrom machine q t := by
-  obtain ⟨k, hk⟩ := h
-  refine ⟨k + 1, ?_⟩
-  show (run machine k (step machine (.running q t))).isHalted = true
-  rw [hst]
-  exact hk
-
 theorem halts_A0 (l r : List Sym) : HaltsFrom machine 0 ⟨l, 0, r⟩ := ⟨1, rfl⟩
 
 /-! ## Lists -/
@@ -183,23 +147,23 @@ theorem ar_zero (T r : List Sym) : Ar (0 :: T) r := halts_A0 T r
 
 /-- The left pass over a run `1` with its blank. -/
 theorem lp10 (u r : List Sym) (h : Ar u (1 :: 1 :: r)) : Ar (1 :: 0 :: u) r :=
-  hs (step_A1 (0 :: u) r) (hs (step_B0 u (1 :: r)) h)
+  stepL rfl (stepL rfl h)
 
 /-- The left pass over a run `1 1` with its blank. -/
 theorem lp110 (u r : List Sym) (h : Ar u (1 :: 0 :: 1 :: r)) : Ar (1 :: 1 :: 0 :: u) r :=
-  hs (step_A1 (1 :: 0 :: u) r) (hs (step_B1 (0 :: u) (1 :: r)) (hs (step_C0 u (0 :: 1 :: r)) h))
+  stepL rfl (stepL rfl (stepL rfl h))
 
 /-- The turn on three `1`s. -/
 theorem turn (u r : List Sym) (h : Dr (0 :: 1 :: 0 :: u) r) : Ar (1 :: 1 :: 1 :: u) r :=
-  hs (step_A1 (1 :: 1 :: u) r) (hs (step_B1 (1 :: u) (1 :: r))
-    (hs (step_C1 u (0 :: 1 :: r)) (hs (step_D0 (0 :: u) (1 :: r))
-      (hs (step_C1 (1 :: 0 :: u) r) h))))
+  stepL rfl (stepL rfl
+    (stepR rfl (stepR rfl
+      (stepR rfl h))))
 
 theorem rp1 (l r : List Sym) (h : Dr (1 :: l) r) : Dr l (1 :: r) :=
-  hs (step_D1 l r) h
+  stepR rfl h
 
 theorem rp01 (l r : List Sym) (h : Dr (0 :: 1 :: l) r) : Dr l (0 :: 1 :: r) :=
-  hs (step_D0 l (1 :: r)) (hs (step_C1 (1 :: l) r) h)
+  stepR rfl (stepR rfl h)
 
 /-- `(1 0)^k`, nearest first. -/
 def r10 : Nat → List Sym
@@ -295,8 +259,8 @@ def Cfg (Q : Nat × List Nat) (y : Nat) (L : List Sym) : Prop :=
 
 theorem dv_start (X : List Sym) (h : Ar X [1, 0, 1, 1]) :
     HaltsFrom machine 3 ⟨1 :: 0 :: X, 0, []⟩ :=
-  hs (step_D0 (1 :: 0 :: X) []) (hs (step_C0 (1 :: 1 :: 0 :: X) [])
-    (hs (step_A1 (1 :: 0 :: X) [1]) (hs (step_B1 (0 :: X) [1, 1]) (hs (step_C0 X [0, 1, 1]) h))))
+  stepR rfl (stepL rfl
+    (stepL rfl (stepL rfl (stepL rfl h))))
 
 /-- An empty run after the spent runs halts. -/
 theorem halt_empty (Q : Nat × List Nat) (T : List Sym) : DvH Q (0 :: T) :=
@@ -817,60 +781,12 @@ theorem frontierHalts : FrontierHalts := by
 
 /-! ## The exempt classes, and the machine -/
 
-theorem left_of_class1 : ∀ l : List Sym, machineClosed.classL l = 1 →
-    ∃ L, SameCells l (1 :: 0 :: L)
-  | [], h => absurd h (by decide)
-  | x :: xs, h => by
-    have hwf := Mitm.wellFormed_of_check machineClosed_check
-    obtain ⟨hL, _, hdL, _, _, _⟩ := machineClosed.wellFormed_spec 2 hwf
-    have k1 : ∀ (a : Fin 3) (x : Fin 2), machineClosed.dL a.val x.val = 1 → x = 1 ∧ a.val = 0 := by
-      decide +kernel
-    have k0 : ∀ (a : Fin 3) (x : Fin 2), machineClosed.dL a.val x.val = 0 → x = 0 := by
-      decide +kernel
-    obtain ⟨rfl, ha⟩ := k1 ⟨_, machineClosed.classL_lt hL hdL xs⟩ x h
-    match xs, ha with
-    | [], _ => exact ⟨[], (sameCells_append_replicate [1] 1).symm⟩
-    | y :: ys, ha =>
-      have hy := k0 ⟨_, machineClosed.classL_lt hL hdL ys⟩ y ha
-      subst hy
-      exact ⟨ys, SameCells.refl _⟩
-
-/-- The right half-tapes of class 0 are the blank ones. -/
-theorem blank_of_classR : ∀ R : List Sym, machineClosed.classR R = 0 →
-    R = List.replicate R.length 0
-  | [], _ => rfl
-  | x :: R, h => by
-    have hwf := Mitm.wellFormed_of_check machineClosed_check
-    obtain ⟨_, hR, _, hdR, _, _⟩ := machineClosed.wellFormed_spec 2 hwf
-    have hr : machineClosed.classR R < 2 := machineClosed.classR_lt hR hdR R
-    have key : ∀ (b : Fin 2) (x : Fin 2), machineClosed.dR b.val x.val = 0 → b.val = 0 ∧ x = 0 := by
-      decide +kernel
-    obtain ⟨hb, hx⟩ := key ⟨_, hr⟩ x h
-    subst hx
-    exact congrArg (0 :: ·) (blank_of_classR R hb)
-
-theorem machineExempt_spec : ∀ (a : Fin 3) (q : Fin 4) (s : Fin 2) (b : Fin 2),
-    machineExempt a.val q.val s.val b.val = true → a.val = 1 ∧ q = 3 ∧ s = 0 ∧ b.val = 0 := by
-  decide +kernel
-
-theorem exempt_halts (q : Fin 4) (t : Tape 2)
-    (hin : (machineClosed.mark machineExempt).inN q t = true) : HaltsFrom machine q t := by
-  rw [Mitm.mark_inN] at hin
-  have hwf := Mitm.wellFormed_of_check machineClosed_check
-  obtain ⟨hL, hR, hdL, hdR, _, _⟩ := machineClosed.wellFormed_spec 2 hwf
-  have hl : machineClosed.classL t.left < 3 := machineClosed.classL_lt hL hdL t.left
-  have hr : machineClosed.classR t.right < 2 := machineClosed.classR_lt hR hdR t.right
-  obtain ⟨ha, hq, hs, hb⟩ := machineExempt_spec ⟨_, hl⟩ q t.head ⟨_, hr⟩ hin
-  subst hq
-  cases t with
-  | mk l hd r =>
-    have hs' : hd = 0 := hs
-    subst hs'
-    obtain ⟨L, hLs⟩ := left_of_class1 l ha
-    have e : (⟨l, 0, r⟩ : Tape 2) = ⟨l, 0, List.replicate r.length 0⟩ :=
-      congrArg (Tape.mk l 0) (blank_of_classR r hb)
-    rw [e]
-    exact halts_left hLs 0 _ (frontierHalts L r.length)
+/-- Every configuration of `machineExempt` (`D:.*01[0]`) halts. -/
+theorem exempt_halts : ∀ (q : Fin 4) (t : Tape 2),
+    (machineClosed.mark machineExempt).inN q t = true → HaltsFrom machine q t :=
+  Mitm.exempt_frontierR_at (P := HaltsFrom machine) 3 [1, 0]
+    (Mitm.wellFormed_of_check machineClosed_check) (fun q _ _ e h => (haltsFrom_congr _ q e).2 h)
+    (by decide +kernel) fun L => frontierHalts L 0
 
 /-- The machine halts from every state and every finite tape (the closed set is empty). -/
 theorem halts_all (q : Fin 4) (t : Tape 2) : HaltsFrom machine q t := by

@@ -1,4 +1,5 @@
 import Decidability.M4N2.Gliders.T2.Rules
+import Utmost.Orbit
 
 /-!
 # Three infinite behaviours of T2
@@ -38,21 +39,6 @@ def perpetual (q : Fin 4) (t : Tape 2) : Bool :=
 
 abbrev Settles (s) := Rank.Reaches machine (stopAt perpetual) s
 
-theorem endless (f : Word → Config 4 2) (s : Word → Word)
-    (start : ∀ a, (f a).isHalted = false)
-    (next : ∀ a, ∃ n, 0 < n ∧ run machine n (f a) = f (s a)) (k : Nat) (a) :
-    (run machine k (f a)).isHalted = false := by
-  induction k generalizing a with
-  | zero => exact start _
-  | succ k ih =>
-    obtain ⟨n, pos, step⟩ := next a
-    have h := ih (s a)
-    cases e : run machine (k+1) (f a) with
-    | running => rfl
-    | halted =>
-      rw [← step, ← run_add, show n + k = k + 1 + (n-1) by omega, run_add, e, run_halted] at h
-      contradiction
-
 theorem period_pos (w) :
     ∃ n, 0 < n ∧ run machine n (base (G w)) = base (G (Y (G w))) := by
   obtain ⟨n, h⟩ := period w
@@ -82,13 +68,13 @@ theorem perpetual_sound (q t) (h : perpetual q t = true) : ¬ HaltsFrom machine 
     | cons j r =>
       have : j = O := Option.some.inj h
       subst j
-      exact endless (fun w => B [] (O :: w)) (List.cons I)
+      exact not_halted_of_orbit (fun w => B [] (O :: w)) (List.cons I)
         (fun _ => rfl) (fun _ => ⟨3,by decide,rfl⟩) m r
   unfold glide at h
   split at h
-  · exact endless (fun x => D (O :: x) []) (List.cons I)
+  · exact not_halted_of_orbit (fun x => D (O :: x) []) (List.cons I)
       (fun _ => rfl) (fun _ => ⟨3,by decide,rfl⟩) m _
-  · exact endless (fun x => base (G x)) (fun x => Y (G x))
+  · exact not_halted_of_orbit (fun x => base (G x)) (fun x => Y (G x))
       (fun _ => rfl) period_pos m _
   · contradiction
 

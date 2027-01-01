@@ -1,4 +1,5 @@
 import Decidability.M4N2.Counters.T10.Carry
+import Utmost.Orbit
 
 /-!
 # Detecting infinite runs of T10
@@ -28,21 +29,6 @@ def perpetual (q : Fin 4) (t : Tape 2) : Bool :=
 
 abbrev Settles (s) := Rank.Reaches machine (stopAt perpetual) s
 
-theorem endless {α : Type} (f : α → Config 4 2) (s : α → α)
-    (start : ∀ a, (f a).isHalted = false)
-    (next : ∀ a, ∃ n, 0 < n ∧ run machine n (f a) = f (s a)) (k : Nat) (a) :
-    (run machine k (f a)).isHalted = false := by
-  induction k generalizing a with
-  | zero => exact start _
-  | succ k ih =>
-    obtain ⟨n, pos, step⟩ := next a
-    have h := ih (s a)
-    cases e : run machine (k+1) (f a) with
-    | running => rfl
-    | halted =>
-      rw [← step, ← run_add, show n + k = k + 1 + (n-1) by omega, run_add, e, run_halted] at h
-      contradiction
-
 def rightLen : Config 4 2 → Nat
   | .running _ t => t.right.length + 1
   | .halted _ => 0
@@ -67,7 +53,7 @@ theorem positive (k i w l)
   | succ n => exact ⟨_, Nat.succ_pos _, g⟩
 
 theorem live01 (k l m) : (run machine m (W (pad k [O,I]) l)).isHalted = false :=
-  endless (fun n => W (pad n [O,I]) l) Nat.succ (fun _ => rfl)
+  not_halted_of_orbit (fun n => W (pad n [O,I]) l) Nat.succ (fun _ => rfl)
     (fun n => positive n _ _ _ (grow01 n l)) m k
 
 theorem live101 (k l m) : (run machine m (W (pad k [I,O,I]) l)).isHalted = false := by
@@ -77,7 +63,7 @@ theorem live101 (k l m) : (run machine m (W (pad k [I,O,I]) l)).isHalted = false
     | zero => rfl
     | succ m => exact live01 0 (I :: l) m
   | succ k =>
-    exact endless (fun n => W (pad (n+1) [I,O,I]) l) Nat.succ (fun _ => rfl)
+    exact not_halted_of_orbit (fun n => W (pad (n+1) [I,O,I]) l) Nat.succ (fun _ => rfl)
       (fun n => positive (n+1) _ _ _ (grow101 n l)) m k
 
 theorem clock_sound (w) (h : clock w = true) (l m k) :
@@ -100,13 +86,13 @@ theorem perpetual_sound (q t) (h : perpetual q t = true) : ¬ HaltsFrom machine 
   refine Eq.trans (b := (run machine m (.running q ⟨l,i,r⟩)).isHalted) ?_ hm
   symm
   rcases h with ⟨⟨rfl,rfl⟩,rfl⟩ | ⟨rfl,h⟩
-  · exact endless (fun w => A w []) (List.cons O) (fun _ => rfl)
+  · exact not_halted_of_orbit (fun w => A w []) (List.cons O) (fun _ => rfl)
       (fun _ => ⟨1, Nat.zero_lt_one, rfl⟩) m r
   unfold marker at h
   split at h
   · rename_i _ x
     obtain ⟨rfl,rfl⟩ := List.cons.inj (beq_iff_eq.mp h)
-    exact endless (H [I]) P (fun _ => rfl)
+    exact not_halted_of_orbit (H [I]) P (fun _ => rfl)
       (fun _ => ⟨8, by decide, climbLast _⟩) m x
   · exact clock_sound _ h _ m 0
   · contradiction

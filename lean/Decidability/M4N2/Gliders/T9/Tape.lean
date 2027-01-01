@@ -1,5 +1,6 @@
 import Utmost.Local
 import Utmost.Sweep
+import Utmost.Orbit
 
 /-!
 # Right scans of T9
@@ -52,17 +53,8 @@ def cycle (l) := enter 2 l (I :: key)
 
 theorem period (l) : run machine 41 (cycle l) = cycle (I :: O :: O :: l) := by rfl
 
-theorem cycle_runs (k : Nat) (l) : (run machine k (cycle l)).isHalted = false := by
-  induction k generalizing l with
-  | zero => rfl
-  | succ k ih =>
-    have h := ih (I :: O :: O :: l)
-    cases e : run machine (k+1) (cycle l) with
-    | running => rfl
-    | halted =>
-      rw [← period, ← run_add, show 41 + k = k + 1 + 40 by omega,
-        run_add, e, run_halted] at h
-      contradiction
+theorem cycle_runs : ∀ (k : Nat) (l), (run machine k (cycle l)).isHalted = false :=
+  not_halted_of_period cycle (fun l => I :: O :: O :: l) 41 (by decide) (fun _ => rfl) period
 
 theorem escape_runs (k : Nat) (w) :
     (run machine k (exit 0 [] w)).isHalted = false := by

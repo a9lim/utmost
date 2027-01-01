@@ -10,7 +10,7 @@ import Decidability.M4N2.Heavy.H18
 
 /-!
 Root of the Lake target `HeavyBatch`: holes of `(4, 2)` whose step potential is heavy opposite
-their frontier, including reductions with `Utmost.HeavyReturn` (`decidability/targets/4x2-steppot.md` §7).
+their frontier (`decidability/targets/4x2-steppot.md`).
 - #7, `---0LB_1LB0LC_1LA0RD_1RD1RC`: **decided** (`H7.decided`). A weighted scan on three
   letters settles the extend lane's frontier claim directly (§11).
 - #25, `---0LB_0LC1LB_1LA0RD_1RD1RC`: reduced to termination of the three-visit map
@@ -24,7 +24,7 @@ their frontier, including reductions with `Utmost.HeavyReturn` (`decidability/ta
   right of the tape's end, on any word, halts or comes back (`H44.exc`, a counter with
   multipliers, §8.3-8.4), which `Heavy/Wall.lean` turns into `hret`.
 - #21, `---0LB_1RC0LD_1RB0RB_0LA1LB`: reduced to the first return map on two digits
-  (`H21.decided_of_rounds`, §16). The earlier depth criterion remains available (§9).
+  (`H21.decided_of_rounds`, §16).
 - #29, `---0LB_1RC0LD_0RB1RB_1LB0LA`: **decided** (`H29.decided`). Right scans allow at
   most seven consecutive restarts preserving the number of adjacent 11s (§13).
 - #40, `1LB---_0LC1LC_1RD0LA_0RC0RD`: **decided** (`H40.decided`), with no rank: every excursion
@@ -41,19 +41,12 @@ The modules are in the repository, under `Decidability/M4N2/Heavy/`.
 
 #print axioms Decidability.M4N2.Heavy.H7.decider
 #print axioms Decidability.M4N2.Heavy.H7.decided
-#print axioms Decidability.M4N2.Heavy.H7.walkers
-#print axioms Decidability.M4N2.Heavy.H7.frontierSettles_of_returns
-#print axioms Decidability.M4N2.Heavy.H7.decided_of_returns
-#print axioms Decidability.M4N2.Heavy.H7.decided_of_wall
-#print axioms Decidability.M4N2.Heavy.H7.decided_of_wall000
-#print axioms Decidability.M4N2.Heavy.H7.validR
+#print axioms Decidability.M4N2.Heavy.H7.walkB
 #print axioms Decidability.M4N2.Heavy.H7.code_eq
 #print axioms Decidability.M4N2.Heavy.H62.scans
 #print axioms Decidability.M4N2.Heavy.H62.code_eq
 #print axioms Decidability.M4N2.Heavy.H62.decider
 #print axioms Decidability.M4N2.Heavy.H62.decided
-#print axioms Decidability.M4N2.Heavy.H63.walkers
-#print axioms Decidability.M4N2.Heavy.H63.decided_of_returns
 #print axioms Decidability.M4N2.Heavy.H63.code_eq
 #print axioms Decidability.M4N2.Heavy.H63.Scan.pass
 #print axioms Decidability.M4N2.Heavy.H63.termination_iff_digits
@@ -66,8 +59,6 @@ The modules are in the repository, under `Decidability/M4N2/Heavy/`.
 #print axioms Decidability.M4N2.Heavy.H44.exc
 #print axioms Decidability.M4N2.Heavy.H44.decided
 #print axioms Decidability.M4N2.Heavy.H44.code_eq
-#print axioms Decidability.M4N2.Heavy.Depth.exc_of_depth
-#print axioms Decidability.M4N2.Heavy.H21.decided_of_depth
 #print axioms Decidability.M4N2.Heavy.H21.scans
 #print axioms Decidability.M4N2.Heavy.H21.Scan.cert
 #print axioms Decidability.M4N2.Heavy.H21.termination_iff
@@ -79,7 +70,6 @@ The modules are in the repository, under `Decidability/M4N2/Heavy/`.
 #print axioms Decidability.M4N2.Heavy.H21.Example.reaches
 #print axioms Decidability.M4N2.Heavy.H21.Example.never_halts
 #print axioms Decidability.M4N2.Heavy.H21.code_eq
-#print axioms Decidability.M4N2.Heavy.H29.decided_of_depth
 #print axioms Decidability.M4N2.Heavy.H29.code_eq
 #print axioms Decidability.M4N2.Heavy.H29.Clean.budget
 #print axioms Decidability.M4N2.Heavy.H29.Scan.cert

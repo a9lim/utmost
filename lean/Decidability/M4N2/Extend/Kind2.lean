@@ -1,4 +1,4 @@
-import Utmost.Exempt
+import Utmost.ExemptGlue
 
 /-!
 # `---0LB_1LB0LC_1LA0RD_1RD1RC`: decided, given its right frontier
@@ -111,44 +111,12 @@ def FrontierSettles : Prop :=
   ∀ (L : List (Fin 2)) (k : Nat),
     Rank.Reaches machine (Rank.settled machineClosed) (.running sC ⟨L, O, zeros k⟩)
 
-/-- The right half-tapes of class 0 are the blank ones. -/
-theorem blank_of_classR : ∀ R : List (Fin 2), machineClosed.classR R = 0 → R = zeros R.length
-  | [], _ => rfl
-  | x :: R, h => by
-    have hwf := Mitm.wellFormed_of_check machineClosed_check
-    obtain ⟨_, hR, _, hdR, _, _⟩ := machineClosed.wellFormed_spec 2 hwf
-    have hr : machineClosed.classR R < 5 := machineClosed.classR_lt hR hdR R
-    have key : ∀ (b : Fin 5) (x : Fin 2), machineClosed.dR b.val x.val = 0 → b.val = 0 ∧ x = O := by
-      decide +kernel
-    obtain ⟨hb, hx⟩ := key ⟨_, hr⟩ x h
-    subst hx
-    exact congrArg (O :: ·) (blank_of_classR R hb)
-
-/-- The classes `machineExempt` marks: `C` on a blank, the right half-tape of class 0. -/
-theorem machineExempt_spec : ∀ (a : Fin 5) (q : Fin 4) (s : Fin 2) (b : Fin 5),
-    machineExempt a.val q.val s.val b.val = true → q = sC ∧ s = O ∧ b.val = 0 := by
-  decide +kernel
-
-/-- Under the hypothesis, every configuration in a class of `machineExempt` halts or enters the
-    closed set. -/
-theorem exempt_settles (h : FrontierSettles) (q : Fin 4) (t : Tape 2)
-    (hin : (machineClosed.mark machineExempt).inN q t = true) :
-    Rank.Reaches machine (Rank.settled machineClosed) (.running q t) := by
-  rw [Mitm.mark_inN] at hin
-  have hwf := Mitm.wellFormed_of_check machineClosed_check
-  obtain ⟨hL, hR, hdL, hdR, _, _⟩ := machineClosed.wellFormed_spec 2 hwf
-  have hl : machineClosed.classL t.left < 5 := machineClosed.classL_lt hL hdL t.left
-  have hr : machineClosed.classR t.right < 5 := machineClosed.classR_lt hR hdR t.right
-  obtain ⟨hq, hs, hb⟩ := machineExempt_spec ⟨_, hl⟩ q t.head ⟨_, hr⟩ hin
-  subst hq
-  cases t with
-  | mk l hd r =>
-    have hs' : hd = O := hs
-    subst hs'
-    have e : (⟨l, O, r⟩ : Tape 2) = ⟨l, O, zeros r.length⟩ :=
-      congrArg (Tape.mk l O) (blank_of_classR r hb)
-    rw [e]
-    exact h l r.length
+/-- Under the hypothesis, every configuration in a class of `machineExempt` (`C:.*[0]`) halts or
+    enters the closed set. -/
+theorem exempt_settles (h : FrontierSettles) : ∀ (q : Fin 4) (t : Tape 2),
+    (machineClosed.mark machineExempt).inN q t = true →
+      Rank.Reaches machine (Rank.settled machineClosed) (.running q t) :=
+  Rank.exempt_frontierR_at sC [] machineClosed_check (by decide +kernel) fun l => h l 0
 
 /-- If `---0LB_1LB0LC_1LA0RD_1RD1RC` halts or enters its closed set from every frontier
     configuration, running it until it does decides it. -/

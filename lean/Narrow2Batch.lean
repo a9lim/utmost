@@ -30,7 +30,8 @@ to the resulting decider. `N23.Decided` uses a trace of nested calls to bound
 the weight of successive words at the left end. `N26.Decided` uses binary descent after
 stripping pairs and a bound on restarts. `N27.Decided` proves that at most five consecutive
 returns preserve the number of odd runs. `N30.Decided` uses the first even gap
-and a separate induction for odd gaps. `N31.Decided` uses a weighted automaton on
+and a separate induction for odd gaps. `N31.Decided` puts its scans and left continuation
+on `Utmost.Calls` and ranks restarts at the frontier by a weighted automaton on
 alternating stretches. `N36.Decided` uses one six-state weight both for nested
 scans and, with a final bonus, for pairs of returns.
 `N38.Example` gives a reduction to pairs of returns on three digits

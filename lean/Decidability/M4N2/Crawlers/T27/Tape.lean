@@ -1,5 +1,6 @@
 import Utmost.Local
 import Utmost.Sweep
+import Utmost.Orbit
 
 /-!
 # T27 and the two ends of the tape
@@ -68,20 +69,6 @@ theorem periodB (r) : run machine 77 (F key r) = F key (V r) := by
 theorem period0 (x) : run machine 6 (D (O :: O :: x) []) = D (O :: O :: I :: O :: x) [] := by rfl
 theorem period1 (x) : run machine 21 (D (V (Z x)) []) = D (V (Z (I :: x))) [] := by rfl
 
-theorem drift_runs (f : Word → Config 4 2) (g : Word → Word) (n : Nat)
-    (pos : 0 < n) (start : ∀ x, (f x).isHalted = false)
-    (step : ∀ x, run machine n (f x) = f (g x)) (k : Nat) (x) :
-    (run machine k (f x)).isHalted = false := by
-  induction k generalizing x with
-  | zero => exact start _
-  | succ k ih =>
-    have h := ih (g x)
-    cases e : run machine (k+1) (f x) with
-    | running => rfl
-    | halted =>
-      rw [← step, ← run_add, show n + k = k + 1 + (n-1) by omega, run_add, e, run_halted] at h
-      contradiction
-
 theorem perpetual_sound (q t) (h : perpetual q t = true) : ¬ HaltsFrom machine q t := by
   obtain ⟨l, i, r⟩ := t
   simp only [perpetual, Bool.and_eq_true, Bool.or_eq_true, beq_iff_eq,
@@ -92,12 +79,12 @@ theorem perpetual_sound (q t) (h : perpetual q t = true) : ¬ HaltsFrom machine 
   symm
   rcases h with ⟨rfl, h⟩ | ⟨⟨⟨rfl, rfl⟩, rfl⟩, h⟩
   · obtain ⟨rfl, rfl⟩ := List.cons.inj h
-    exact drift_runs (F key) V 77 (by decide) (fun _ => rfl) periodB k r
+    exact not_halted_of_period (F key) V 77 (by decide) (fun _ => rfl) periodB k r
   unfold drift at h
   split at h
-  · exact drift_runs (fun x => D (O :: O :: x) []) (fun x => I :: O :: x)
+  · exact not_halted_of_period (fun x => D (O :: O :: x) []) (fun x => I :: O :: x)
       6 (by decide) (fun _ => rfl) period0 k _
-  · exact drift_runs (fun x => D (V (Z x)) []) (List.cons I)
+  · exact not_halted_of_period (fun x => D (V (Z x)) []) (List.cons I)
       21 (by decide) (fun _ => rfl) period1 k _
   · contradiction
 

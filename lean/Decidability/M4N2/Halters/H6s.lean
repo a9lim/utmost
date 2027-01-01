@@ -1,5 +1,4 @@
-import Utmost.Exempt
-import Utmost.Blanks
+import Utmost.ExemptGlue
 import Utmost.Cell
 
 /-!
@@ -727,6 +726,7 @@ theorem rn_total : ∀ (n v : Nat) (q : St), 1 ≤ v → v ≤ n → ∃ r, Ev (
 /-! ## The machine and its rank -/
 
 open Utmost
+open Rank.Reaches (stepL stepR)
 
 /-- Standard-format TM (4, 2): `---1LB_1LB0LC_1LA0RD_1RC1RD` -/
 def machine : Utmost.TM 4 2 where
@@ -788,43 +788,6 @@ abbrev RS (c : Config 4 2) : Prop := Rank.Reaches machine (Rank.settled machineC
 
 /-! ### Steps -/
 
-theorem step_A1 (l r : List Sym) :
-    step machine (.running 0 ⟨l, 1, r⟩) = .running 1 ⟨l.tail, hd0 l, 1 :: r⟩ := by
-  cases l <;> rfl
-
-theorem step_B0 (l r : List Sym) :
-    step machine (.running 1 ⟨l, 0, r⟩) = .running 1 ⟨l.tail, hd0 l, 1 :: r⟩ := by
-  cases l <;> rfl
-
-theorem step_B1 (l r : List Sym) :
-    step machine (.running 1 ⟨l, 1, r⟩) = .running 2 ⟨l.tail, hd0 l, 0 :: r⟩ := by
-  cases l <;> rfl
-
-theorem step_C0 (l r : List Sym) :
-    step machine (.running 2 ⟨l, 0, r⟩) = .running 0 ⟨l.tail, hd0 l, 1 :: r⟩ := by
-  cases l <;> rfl
-
-theorem step_C1 (l r : List Sym) :
-    step machine (.running 2 ⟨l, 1, r⟩) = .running 3 ⟨0 :: l, hd0 r, r.tail⟩ := by
-  cases r <;> rfl
-
-theorem step_D0 (l r : List Sym) :
-    step machine (.running 3 ⟨l, 0, r⟩) = .running 2 ⟨1 :: l, hd0 r, r.tail⟩ := by
-  cases r <;> rfl
-
-theorem step_D1 (l r : List Sym) :
-    step machine (.running 3 ⟨l, 1, r⟩) = .running 3 ⟨1 :: l, hd0 r, r.tail⟩ := by
-  cases r <;> rfl
-
-/-- One step back. -/
-theorem hs {q q' : Fin 4} {t t' : Tape 2} (hst : step machine (.running q t) = .running q' t')
-    (h : RS (.running q' t')) : RS (.running q t) := by
-  obtain ⟨k, hk⟩ := h
-  refine ⟨k + 1, ?_⟩
-  show Rank.settled machineClosed (run machine k (step machine (.running q t))) = true
-  rw [hst]
-  exact hk
-
 theorem rs_A0 (l r : List Sym) : RS (.running 0 ⟨l, 0, r⟩) := ⟨1, rfl⟩
 
 /-- `B` on a blank with a blank left half-tape is in the closed set (it walks left for ever). -/
@@ -851,14 +814,14 @@ def Br (u r : List Sym) : Prop := RS (.running 1 ⟨u.tail, hd0 u, r⟩)
 def Cr (u r : List Sym) : Prop := RS (.running 2 ⟨u.tail, hd0 u, r⟩)
 def Dr (l r : List Sym) : Prop := RS (.running 3 ⟨l, hd0 r, r.tail⟩)
 
-theorem ar1 (u r : List Sym) (h : Br u (1 :: r)) : Ar (1 :: u) r := hs (step_A1 u r) h
-theorem br0 (u r : List Sym) (h : Br u (1 :: r)) : Br (0 :: u) r := hs (step_B0 u r) h
-theorem br1 (u r : List Sym) (h : Cr u (0 :: r)) : Br (1 :: u) r := hs (step_B1 u r) h
-theorem cr0 (u r : List Sym) (h : Ar u (1 :: r)) : Cr (0 :: u) r := hs (step_C0 u r) h
-theorem cr1 (u r : List Sym) (h : Dr (0 :: u) r) : Cr (1 :: u) r := hs (step_C1 u r) h
-theorem rp1 (l r : List Sym) (h : Dr (1 :: l) r) : Dr l (1 :: r) := hs (step_D1 l r) h
+theorem ar1 (u r : List Sym) (h : Br u (1 :: r)) : Ar (1 :: u) r := stepL rfl h
+theorem br0 (u r : List Sym) (h : Br u (1 :: r)) : Br (0 :: u) r := stepL rfl h
+theorem br1 (u r : List Sym) (h : Cr u (0 :: r)) : Br (1 :: u) r := stepL rfl h
+theorem cr0 (u r : List Sym) (h : Ar u (1 :: r)) : Cr (0 :: u) r := stepL rfl h
+theorem cr1 (u r : List Sym) (h : Dr (0 :: u) r) : Cr (1 :: u) r := stepR rfl h
+theorem rp1 (l r : List Sym) (h : Dr (1 :: l) r) : Dr l (1 :: r) := stepR rfl h
 theorem rp01 (l r : List Sym) (h : Dr (0 :: 1 :: l) r) : Dr l (0 :: 1 :: r) :=
-  hs (step_D0 l (1 :: r)) (hs (step_C1 (1 :: l) r) h)
+  stepR rfl (stepR rfl h)
 
 /-- `B` fills blanks with `1`s on its way left. -/
 theorem br_zeros : ∀ (d : Nat) (u r : List Sym), Br u (rep d 1 ++ r) → Br (rep d 0 ++ u) r
@@ -936,7 +899,7 @@ theorem turn (d : Nat) (u r : List Sym) (h : Dr (rep d 1 ++ 0 :: 1 :: 0 :: u) r)
   apply br1
   apply cr1
   rw [rep_snoc]
-  exact hs (step_D0 (0 :: u) _) (hs (step_C1 (1 :: 0 :: u) _) (rp_rep d _ r h))
+  exact stepR rfl (stepR rfl (rp_rep d _ r h))
 
 /-- The token at the right end. -/
 theorem token (l : List Sym) (h : Dr (1 :: 0 :: 1 :: 1 :: l) []) : Dr l [1, 0, 1, 1] :=
@@ -946,8 +909,8 @@ theorem token (l : List Sym) (h : Dr (1 :: 0 :: 1 :: 1 :: l) []) : Dr l [1, 0, 1
 def Dv (X : List Sym) : Prop := RS (.running 3 ⟨1 :: 0 :: X, 0, []⟩)
 
 theorem dv_start (X : List Sym) (h : Ar X [1, 0, 1, 1]) : Dv X :=
-  hs (step_D0 (1 :: 0 :: X) []) (hs (step_C0 (1 :: 1 :: 0 :: X) [])
-    (hs (step_A1 (1 :: 0 :: X) [1]) (hs (step_B1 (0 :: X) [1, 1]) (hs (step_C0 X [0, 1, 1]) h))))
+  stepR rfl (stepL rfl
+    (stepL rfl (stepL rfl (stepL rfl h))))
 
 theorem dv_same {X X' : List Sym} (h : SameCells X X') (hh : Dv X') : Dv X := by
   have hwf := Mitm.wellFormed_of_check machineClosed_check
@@ -1238,71 +1201,11 @@ theorem dv_all (L : List Sym) : Dv L := top _ ([], none) L (Nat.lt_succ_self _)
 
 /-! ## The exempt classes, and the decider -/
 
-theorem left_of_exempt : ∀ l : List Sym,
-    (machineClosed.classL l = 1 ∨ machineClosed.classL l = 5 ∨ machineClosed.classL l = 6) →
-    ∃ L, SameCells l (1 :: 0 :: L)
-  | [], h => by rcases h with h | h | h <;> exact absurd h (by decide)
-  | x :: xs, h => by
-    have hwf := Mitm.wellFormed_of_check machineClosed_check
-    obtain ⟨hL, _, hdL, _, _, _⟩ := machineClosed.wellFormed_spec 2 hwf
-    have k1 : ∀ (a : Fin 8) (x : Fin 2),
-        (machineClosed.dL a.val x.val = 1 ∨ machineClosed.dL a.val x.val = 5 ∨
-          machineClosed.dL a.val x.val = 6) →
-        x = 1 ∧ (a.val = 0 ∨ a.val = 2 ∨ a.val = 4) := by
-      decide +kernel
-    have k0 : ∀ (a : Fin 8) (x : Fin 2),
-        (machineClosed.dL a.val x.val = 0 ∨ machineClosed.dL a.val x.val = 2 ∨
-          machineClosed.dL a.val x.val = 4) → x = 0 := by
-      decide +kernel
-    obtain ⟨rfl, ha⟩ := k1 ⟨_, machineClosed.classL_lt hL hdL xs⟩ x h
-    match xs, ha with
-    | [], _ => exact ⟨[], (sameCells_append_replicate [1] 1).symm⟩
-    | y :: ys, ha =>
-      have hy := k0 ⟨_, machineClosed.classL_lt hL hdL ys⟩ y ha
-      subst hy
-      exact ⟨ys, SameCells.refl _⟩
-
-/-- The right half-tapes of class 0 are the blank ones. -/
-theorem blank_of_classR : ∀ R : List Sym, machineClosed.classR R = 0 →
-    R = List.replicate R.length 0
-  | [], _ => rfl
-  | x :: R, h => by
-    have hwf := Mitm.wellFormed_of_check machineClosed_check
-    obtain ⟨_, hR, _, hdR, _, _⟩ := machineClosed.wellFormed_spec 2 hwf
-    have hr : machineClosed.classR R < 2 := machineClosed.classR_lt hR hdR R
-    have key : ∀ (b : Fin 2) (x : Fin 2), machineClosed.dR b.val x.val = 0 → b.val = 0 ∧ x = 0 := by
-      decide +kernel
-    obtain ⟨hb, hx⟩ := key ⟨_, hr⟩ x h
-    subst hx
-    exact congrArg (0 :: ·) (blank_of_classR R hb)
-
-theorem machineExempt_spec : ∀ (a : Fin 8) (q : Fin 4) (s : Fin 2) (b : Fin 2),
-    machineExempt a.val q.val s.val b.val = true →
-      (a.val = 1 ∨ a.val = 5 ∨ a.val = 6) ∧ q = 3 ∧ s = 0 ∧ b.val = 0 := by
-  decide +kernel
-
-/-- Every configuration of `machineExempt` (a D-visit) halts or enters the closed set. -/
-theorem exempt_settles (q : Fin 4) (t : Tape 2)
-    (hin : (machineClosed.mark machineExempt).inN q t = true) : RS (.running q t) := by
-  rw [Mitm.mark_inN] at hin
-  have hwf := Mitm.wellFormed_of_check machineClosed_check
-  obtain ⟨hL, hR, hdL, hdR, _, _⟩ := machineClosed.wellFormed_spec 2 hwf
-  have hl : machineClosed.classL t.left < 8 := machineClosed.classL_lt hL hdL t.left
-  have hr : machineClosed.classR t.right < 2 := machineClosed.classR_lt hR hdR t.right
-  obtain ⟨ha, hq, hs, hb⟩ := machineExempt_spec ⟨_, hl⟩ q t.head ⟨_, hr⟩ hin
-  subst hq
-  cases t with
-  | mk l hd r =>
-    have hs' : hd = 0 := hs
-    subst hs'
-    obtain ⟨L, hLs⟩ := left_of_exempt l ha
-    have hrb : SameCells r [] := by
-      have e := blank_of_classR r hb
-      rw [e]
-      exact sameCells_append_replicate [] r.length
-    exact (Rank.reaches_settled_congr hwf machine
-      (c := .running 3 ⟨l, 0, r⟩) (c' := .running 3 ⟨1 :: 0 :: L, 0, []⟩)
-      ⟨rfl, rfl, hLs, hrb⟩).2 (dv_all L)
+/-- Every configuration of `machineExempt` (a D-visit, `D:.*01[0]`) halts or enters the closed
+    set. -/
+theorem exempt_settles : ∀ (q : Fin 4) (t : Tape 2),
+    (machineClosed.mark machineExempt).inN q t = true → RS (.running q t) :=
+  Rank.exempt_frontierR_at 3 [1, 0] machineClosed_check (by decide +kernel) dv_all
 
 /-- Run the machine until it halts or enters `machineClosed`, and say which. -/
 def decider : Fin 4 → Tape 2 → Bool :=

@@ -1,4 +1,4 @@
-import Utmost.Exempt
+import Utmost.ExemptGlue
 import Utmost.Cell
 
 /-!
@@ -113,39 +113,6 @@ theorem settles_of_rch {c c' : Config 4 2} (h : Rch c c') (h' : Settles c') : Se
 
 theorem settles_of_halts {c : Config 4 2} (h : Halts machine c) : Settles c :=
   Rank.reaches_settled_of_halts machineClosed machine c h
-
-/-! ## Steps -/
-
-theorem step_A0 (l r : List (Fin 2)) :
-    step machine (.running sA ⟨l, O, r⟩) = .halted ⟨l, O, r⟩ := rfl
-
-theorem step_A1 (l r : List (Fin 2)) :
-    step machine (.running sA ⟨l, I, r⟩) = .running sB ⟨l.tail, hd0 l, O :: r⟩ := by
-  cases l <;> rfl
-
-theorem step_B0 (l r : List (Fin 2)) :
-    step machine (.running sB ⟨l, O, r⟩) = .running sC ⟨I :: l, hd0 r, r.tail⟩ := by
-  cases r <;> rfl
-
-theorem step_B1 (l r : List (Fin 2)) :
-    step machine (.running sB ⟨l, I, r⟩) = .running sC ⟨l.tail, hd0 l, I :: r⟩ := by
-  cases l <;> rfl
-
-theorem step_C0 (l r : List (Fin 2)) :
-    step machine (.running sC ⟨l, O, r⟩) = .running sD ⟨I :: l, hd0 r, r.tail⟩ := by
-  cases r <;> rfl
-
-theorem step_C1 (l r : List (Fin 2)) :
-    step machine (.running sC ⟨l, I, r⟩) = .running sA ⟨l.tail, hd0 l, I :: r⟩ := by
-  cases l <;> rfl
-
-theorem step_D0 (l r : List (Fin 2)) :
-    step machine (.running sD ⟨l, O, r⟩) = .running sB ⟨l.tail, hd0 l, I :: r⟩ := by
-  cases l <;> rfl
-
-theorem step_D1 (l r : List (Fin 2)) :
-    step machine (.running sD ⟨l, I, r⟩) = .running sD ⟨O :: l, hd0 r, r.tail⟩ := by
-  cases r <;> rfl
 
 /-! ## Words
 
@@ -1532,43 +1499,13 @@ theorem frontier (q : Fin 4) (l : List (Fin 2)) (k : Nat) :
 
 /-! ## The decider -/
 
-/-- The right half-tapes of class 0 are the blank ones. -/
-theorem blank_of_classR : ∀ R : List (Fin 2), machineClosed.classR R = 0 → R = zeros R.length
-  | [], _ => rfl
-  | x :: R, h => by
-    have hwf := Mitm.wellFormed_of_check machineClosed_check
-    obtain ⟨_, hR, _, hdR, _, _⟩ := machineClosed.wellFormed_spec 2 hwf
-    have hr : machineClosed.classR R < 5 := machineClosed.classR_lt hR hdR R
-    have key : ∀ (b : Fin 5) (x : Fin 2), machineClosed.dR b.val x.val = 0 → b.val = 0 ∧ x = O := by
-      decide +kernel
-    obtain ⟨hb, hx⟩ := key ⟨_, hr⟩ x h
-    subst hx
-    exact congrArg (O :: ·) (blank_of_classR R hb)
-
-/-- The classes `machineExempt` marks: a blank under the head, the right half-tape of
-    class 0. -/
-theorem machineExempt_spec : ∀ (a : Fin 5) (q : Fin 4) (s : Fin 2) (b : Fin 5),
-    machineExempt a.val q.val s.val b.val = true → s = O ∧ b.val = 0 := by
-  decide +kernel
-
 /-- Every configuration in a class of `machineExempt` halts or enters the closed set. -/
-theorem exempt_settles (q : Fin 4) (t : Tape 2)
-    (hin : (machineClosed.mark machineExempt).inN q t = true) :
-    Rank.Reaches machine (Rank.settled machineClosed) (.running q t) := by
-  rw [Mitm.mark_inN] at hin
-  have hwf := Mitm.wellFormed_of_check machineClosed_check
-  obtain ⟨hL, hR, hdL, hdR, _, _⟩ := machineClosed.wellFormed_spec 2 hwf
-  have hl : machineClosed.classL t.left < 5 := machineClosed.classL_lt hL hdL t.left
-  have hr : machineClosed.classR t.right < 5 := machineClosed.classR_lt hR hdR t.right
-  obtain ⟨hs, hb⟩ := machineExempt_spec ⟨_, hl⟩ q t.head ⟨_, hr⟩ hin
-  cases t with
-  | mk l hd r =>
-    have hs' : hd = O := hs
-    subst hs'
-    have e : (⟨l, O, r⟩ : Tape 2) = ⟨l, O, zeros r.length⟩ :=
-      congrArg (Tape.mk l O) (blank_of_classR r hb)
-    rw [e]
-    exact frontier q l r.length
+theorem exempt_settles : ∀ (q : Fin 4) (t : Tape 2),
+    (machineClosed.mark machineExempt).inN q t = true →
+      Rank.Reaches machine (Rank.settled machineClosed) (.running q t) :=
+  Mitm.exempt_frontierR (Mitm.wellFormed_of_check machineClosed_check) (by decide +kernel)
+    fun q l k _ => frontier q l k
+
 
 /-- Run `machine` until it halts or enters the closed set. -/
 def decider : Fin 4 → Tape 2 → Bool :=

@@ -1,5 +1,4 @@
-import Utmost.Exempt
-import Utmost.Blanks
+import Utmost.ExemptGlue
 import Utmost.Cell
 
 /-!
@@ -118,6 +117,7 @@ theorem machine_decided_of_exempt
   Utmost.machineDecidedBy_of_rank_exempt machineClosed_check machineRank_check hE
 
 open Utmost
+open Rank.Reaches (stepL stepR)
 
 abbrev Sym := Fin 2
 
@@ -133,81 +133,37 @@ theorem sym_cases (x : Sym) : x = 0 ∨ x = 1 := by
 def G (q : Fin 4) (t : Tape 2) : Prop :=
   Rank.Reaches machine (Rank.settled machineClosed) (.running q t)
 
-/-- One step back. -/
-theorem hs {q q' : Fin 4} {t t' : Tape 2} (hst : step machine (.running q t) = .running q' t')
-    (h : G q' t') : G q t := by
-  obtain ⟨k, hk⟩ := h
-  refine ⟨k + 1, ?_⟩
-  show Rank.settled machineClosed (run machine k (step machine (.running q t))) = true
-  rw [hst]
-  exact hk
-
-theorem g_marked {q : Fin 4} {t : Tape 2} (h : machineClosed.inN q t = true) : G q t := ⟨0, h⟩
-
-/-- Tapes that hold the same cells. -/
-theorem g_same {q : Fin 4} {t t' : Tape 2} (h : t.Same t') (h' : G q t') : G q t :=
-  (Rank.reaches_settled_congr (Mitm.wellFormed_of_check machineClosed_check) machine
-    (c := .running q t) (c' := .running q t') ⟨rfl, h⟩).2 h'
-
 theorem g_right {q : Fin 4} {l : List Sym} {s : Sym} {r r' : List Sym} (h : SameCells r r')
     (h' : G q ⟨l, s, r'⟩) : G q ⟨l, s, r⟩ :=
-  g_same (t := ⟨l, s, r⟩) (t' := ⟨l, s, r'⟩) ⟨rfl, SameCells.refl _, h⟩ h'
-
-theorem step_A0 (l r : List Sym) :
-    step machine (.running 0 ⟨l, 0, r⟩) = .running 0 ⟨l.tail, hd0 l, 0 :: r⟩ := by
-  cases l <;> rfl
-
-theorem step_A1 (l r : List Sym) :
-    step machine (.running 0 ⟨l, 1, r⟩) = .running 1 ⟨l.tail, hd0 l, 1 :: r⟩ := by
-  cases l <;> rfl
-
-theorem step_B0 (l r : List Sym) :
-    step machine (.running 1 ⟨l, 0, r⟩) = .running 2 ⟨1 :: l, hd0 r, r.tail⟩ := by
-  cases r <;> rfl
-
-theorem step_B1 (l r : List Sym) :
-    step machine (.running 1 ⟨l, 1, r⟩) = .running 0 ⟨l.tail, hd0 l, 0 :: r⟩ := by
-  cases l <;> rfl
-
-theorem step_C0 (l r : List Sym) :
-    step machine (.running 2 ⟨l, 0, r⟩) = .running 0 ⟨l.tail, hd0 l, 0 :: r⟩ := by
-  cases l <;> rfl
-
-theorem step_C1 (l r : List Sym) :
-    step machine (.running 2 ⟨l, 1, r⟩) = .running 3 ⟨0 :: l, hd0 r, r.tail⟩ := by
-  cases r <;> rfl
-
-theorem step_D0 (l r : List Sym) :
-    step machine (.running 3 ⟨l, 0, r⟩) = .running 1 ⟨1 :: l, hd0 r, r.tail⟩ := by
-  cases r <;> rfl
+  Rank.Reaches.same machineClosed_check (t' := ⟨l, s, r'⟩) ⟨rfl, SameCells.refl _, h⟩ h'
 
 theorem g_D1 (l r : List Sym) : G 3 ⟨l, 1, r⟩ := ⟨1, rfl⟩
 
 /-! Moves, read backwards: each says that a configuration settles if the next one does. -/
 
 theorem mA0 {x : Sym} {l r : List Sym} (h : G 0 ⟨l, x, 0 :: r⟩) : G 0 ⟨x :: l, 0, r⟩ :=
-  hs (step_A0 (x :: l) r) h
+  stepL rfl h
 theorem mA1 {x : Sym} {l r : List Sym} (h : G 1 ⟨l, x, 1 :: r⟩) : G 0 ⟨x :: l, 1, r⟩ :=
-  hs (step_A1 (x :: l) r) h
+  stepL rfl h
 theorem mB0 {x : Sym} {l r : List Sym} (h : G 2 ⟨1 :: l, x, r⟩) : G 1 ⟨l, 0, x :: r⟩ :=
-  hs (step_B0 l (x :: r)) h
+  stepR rfl h
 theorem mB1 {x : Sym} {l r : List Sym} (h : G 0 ⟨l, x, 0 :: r⟩) : G 1 ⟨x :: l, 1, r⟩ :=
-  hs (step_B1 (x :: l) r) h
+  stepL rfl h
 theorem mC0 {x : Sym} {l r : List Sym} (h : G 0 ⟨l, x, 0 :: r⟩) : G 2 ⟨x :: l, 0, r⟩ :=
-  hs (step_C0 (x :: l) r) h
+  stepL rfl h
 theorem mC1 {x : Sym} {l r : List Sym} (h : G 3 ⟨0 :: l, x, r⟩) : G 2 ⟨l, 1, x :: r⟩ :=
-  hs (step_C1 l (x :: r)) h
+  stepR rfl h
 theorem mD0 {x : Sym} {l r : List Sym} (h : G 1 ⟨1 :: l, x, r⟩) : G 3 ⟨l, 0, x :: r⟩ :=
-  hs (step_D0 l (x :: r)) h
+  stepR rfl h
 
 /-- The same moves onto the blank right end. -/
-theorem mB0e {l : List Sym} (h : G 2 ⟨1 :: l, 0, []⟩) : G 1 ⟨l, 0, []⟩ := hs (step_B0 l []) h
-theorem mC1e {l : List Sym} (h : G 3 ⟨0 :: l, 0, []⟩) : G 2 ⟨l, 1, []⟩ := hs (step_C1 l []) h
-theorem mD0e {l : List Sym} (h : G 1 ⟨1 :: l, 0, []⟩) : G 3 ⟨l, 0, []⟩ := hs (step_D0 l []) h
+theorem mB0e {l : List Sym} (h : G 2 ⟨1 :: l, 0, []⟩) : G 1 ⟨l, 0, []⟩ := stepR rfl h
+theorem mC1e {l : List Sym} (h : G 3 ⟨0 :: l, 0, []⟩) : G 2 ⟨l, 1, []⟩ := stepR rfl h
+theorem mD0e {l : List Sym} (h : G 1 ⟨1 :: l, 0, []⟩) : G 3 ⟨l, 0, []⟩ := stepR rfl h
 
 /-- `B` on a 1 with anything to its left: `A` one cell left. -/
 theorem mB1' {l r : List Sym} (h : G 0 ⟨l.tail, hd0 l, 0 :: r⟩) : G 1 ⟨l, 1, r⟩ :=
-  hs (step_B1 l r) h
+  stepL rfl h
 
 /-! ## Gaps -/
 
@@ -633,11 +589,11 @@ theorem classR_lt13 (r : List Sym) : machineClosed.classR r < 13 := by
 
 /-- `A` at the frontier is in the closed set. -/
 theorem af (r : List Sym) : G 0 ⟨[], 0, r⟩ :=
-  g_marked (nonhalt_AC ⟨_, classR_lt13 r⟩).1
+  ⟨0, (nonhalt_AC ⟨_, classR_lt13 r⟩).1⟩
 
 /-- `C` at the frontier is in the closed set. -/
 theorem cf (r : List Sym) : G 2 ⟨[], 0, r⟩ :=
-  g_marked (nonhalt_AC ⟨_, classR_lt13 r⟩).2
+  ⟨0, (nonhalt_AC ⟨_, classR_lt13 r⟩).2⟩
 
 theorem dR_zero : ∀ b : Fin 2, machineClosed.dR b.val 0 = 0 := by decide
 
@@ -660,7 +616,7 @@ theorem classR_tow : ∀ g : List Nat, cnt0 g = 0 → machineClosed.classR (tow 
     rfl
 
 theorem bf_marked (g : List Nat) (h : cnt0 g = 0) : Bf (tow g) := by
-  apply g_marked
+  refine ⟨0, ?_⟩
   show machineClosed.nonhalt 0 1 0 (machineClosed.classR (tow g)) = true
   rw [classR_tow g h]
   rfl
@@ -671,7 +627,7 @@ theorem bf_step (g : List Nat) (h : ∀ g', BR g (some (true, g')) → Bf (tow g
   apply vb (g.length + 1) g (Nat.lt_succ_self _) []
   · intro g' hg
     show G 0 ⟨[], 1, (tow g').tail⟩
-    apply hs (step_A1 [] (tow g').tail)
+    refine stepL rfl ?_
     show Bf (1 :: (tow g').tail)
     rw [← tow_eq]
     exact h g' hg
@@ -748,18 +704,18 @@ theorem bf (r : List Sym) : Bf r := by
   | nil =>
     show G 1 ⟨[], 0, []⟩
     apply mB0e; apply mC0
-    exact hs (step_A1 [] [0]) (bf_one [0])
+    exact stepL rfl (bf_one [0])
   | cons x r =>
     rcases sym_cases x with rfl | rfl
     · show G 1 ⟨[], 0, 0 :: r⟩
       apply mB0; apply mC0
-      exact hs (step_A1 [] (0 :: r)) (bf_one (0 :: r))
+      exact stepL rfl (bf_one (0 :: r))
     · exact bf_one r
 
 /-- `D` at the frontier: `B` at the frontier, `A` at the frontier, or `B` on a 0 one cell in,
     whose two returns are `A` at the frontier and `B` at the frontier. -/
 theorem df (r : List Sym) : G 3 ⟨[], 0, r⟩ := by
-  apply hs (step_D0 [] r)
+  refine stepR rfl ?_
   -- `B` one cell right of the frontier, the 1 that `D` wrote behind it
   have hB0z : ∀ r' : List Sym, hd0 r' = 0 → G 1 ⟨[1], 0, r'⟩ := by
     intro r' h0
@@ -791,59 +747,22 @@ theorem df (r : List Sym) : G 3 ⟨[], 0, r⟩ := by
             exact af _
           · intro g' _
             show G 0 ⟨[], 1, 0 :: tow g'⟩
-            exact hs (step_A1 [] (0 :: tow g')) (bf _)
+            exact stepL rfl (bf _)
     · show G 1 ⟨[1], 1, r⟩
       apply mB1
-      exact hs (step_A1 [] (0 :: r)) (bf _)
+      exact stepL rfl (bf _)
 
 /-! ## The exempt classes, and the machine -/
 
-/-- The left half-tapes of class 0 are the blank ones. -/
-theorem blank_of_classL : ∀ L : List Sym, machineClosed.classL L = 0 →
-    L = List.replicate L.length 0
-  | [], _ => rfl
-  | x :: L, h => by
-    have hwf := Mitm.wellFormed_of_check machineClosed_check
-    obtain ⟨hL, _, hdL, _, _, _⟩ := machineClosed.wellFormed_spec 2 hwf
-    have hl : machineClosed.classL L < 35 := machineClosed.classL_lt hL hdL L
-    have key : ∀ (a : Fin 35) (x : Fin 2), machineClosed.dL a.val x.val = 0 →
-        a.val = 0 ∧ x = 0 := by
-      decide +kernel
-    obtain ⟨ha, hx⟩ := key ⟨_, hl⟩ x h
-    subst hx
-    exact congrArg (0 :: ·) (blank_of_classL L ha)
-
-theorem machineExempt_spec : ∀ (a : Fin 35) (q : Fin 4) (s : Fin 2) (b : Fin 13),
-    machineExempt a.val q.val s.val b.val = true → a.val = 0 ∧ s = 0 := by
-  decide +kernel
-
 /-- Every configuration in an exempt class halts or enters the closed set. -/
-theorem exempt_reaches (q : Fin 4) (t : Tape 2)
-    (hin : (machineClosed.mark machineExempt).inN q t = true) :
-    Rank.Reaches machine (Rank.settled machineClosed) (.running q t) := by
-  rw [Mitm.mark_inN] at hin
-  have hwf := Mitm.wellFormed_of_check machineClosed_check
-  obtain ⟨hL, hR, hdL, hdR, _, _⟩ := machineClosed.wellFormed_spec 2 hwf
-  have hl : machineClosed.classL t.left < 35 := machineClosed.classL_lt hL hdL t.left
-  have hr : machineClosed.classR t.right < 13 := machineClosed.classR_lt hR hdR t.right
-  obtain ⟨ha, hs0⟩ := machineExempt_spec ⟨_, hl⟩ q t.head ⟨_, hr⟩ hin
-  cases t with
-  | mk l hd r =>
-    have hs' : hd = 0 := hs0
-    subst hs'
-    have hl0 : l = List.replicate l.length 0 := blank_of_classL l ha
-    have e : SameCells l [] := by
-      rw [hl0]
-      exact sameCells_append_replicate [] l.length
-    show G q ⟨l, 0, r⟩
-    apply g_same (t := ⟨l, 0, r⟩) (t' := ⟨[], 0, r⟩) ⟨rfl, e, SameCells.refl _⟩
-    obtain ⟨v, hv⟩ := q
-    match v, hv with
-    | 0, _ => exact af r
-    | 1, _ => exact bf r
-    | 2, _ => exact cf r
-    | 3, _ => exact df r
-    | k + 4, h => exact absurd h (by omega)
+theorem exempt_reaches : ∀ (q : Fin 4) (t : Tape 2),
+    (machineClosed.mark machineExempt).inN q t = true → G q t :=
+  Rank.exempt_frontierL machineClosed_check (by decide +kernel) fun q r _ =>
+    match q with
+    | 0 => af r
+    | 1 => bf r
+    | 2 => cf r
+    | 3 => df r
 
 /-- Run `machine` until it halts or enters the closed set. -/
 def decider : Fin 4 → Tape 2 → Bool :=

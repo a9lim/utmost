@@ -21,8 +21,7 @@ structure Left (l : Bits) : Prop where
   c : ∀ w, Settles (C w l)
 
 theorem leftNil : Left [] :=
-  ⟨fun _ => ⟨1, rfl⟩, fun _ => walkers sB _ (by decide),
-    fun _ => walkers sB _ (by decide), fun _ => ⟨2, rfl⟩⟩
+  ⟨fun _ => ⟨1, rfl⟩, fun _ => walkB _, fun _ => walkB _, fun _ => ⟨2, rfl⟩⟩
 
 theorem Left.scan {l} (h : Left l) (w) : Settles (D w (O :: l)) := by
   rcases (total w).1 with d | ⟨z, a⟩ | ⟨z, a⟩ | ⟨z, a⟩

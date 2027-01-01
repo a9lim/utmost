@@ -1,5 +1,4 @@
-import Utmost.Exempt
-import Utmost.Blanks
+import Utmost.Steps
 import Utmost.Cell
 
 /-!
@@ -89,6 +88,7 @@ theorem machine_decided_of_exempt
   Utmost.machineDecidedBy_of_rank_exempt machineClosed_check machineRank_check hE
 
 open Utmost
+open Rank.Reaches (stepL stepR)
 
 abbrev Sym := Fin 2
 
@@ -104,52 +104,8 @@ theorem sym_cases (x : Sym) : x = 0 ∨ x = 1 := by
 def G (q : Fin 4) (t : Tape 2) : Prop :=
   Rank.Reaches machine (Rank.settled machineClosed) (.running q t)
 
-/-- One step back. -/
-theorem hs {q q' : Fin 4} {t t' : Tape 2} (hst : step machine (.running q t) = .running q' t')
-    (h : G q' t') : G q t := by
-  obtain ⟨k, hk⟩ := h
-  refine ⟨k + 1, ?_⟩
-  show Rank.settled machineClosed (run machine k (step machine (.running q t))) = true
-  rw [hst]
-  exact hk
-
-theorem g_marked {q : Fin 4} {t : Tape 2} (h : machineClosed.inN q t = true) : G q t := ⟨0, h⟩
-
-/-- Tapes that hold the same cells. -/
-theorem g_same {q : Fin 4} {t t' : Tape 2} (h : t.Same t') (h' : G q t') : G q t :=
-  (Rank.reaches_settled_congr (Mitm.wellFormed_of_check machineClosed_check) machine
-    (c := .running q t) (c' := .running q t') ⟨rfl, h⟩).2 h'
-
-theorem step_A0 (l r : List Sym) :
-    step machine (.running 0 ⟨l, 0, r⟩) = .running 0 ⟨l.tail, hd0 l, 1 :: r⟩ := by
-  cases l <;> rfl
-
-theorem step_A1 (l r : List Sym) :
-    step machine (.running 0 ⟨l, 1, r⟩) = .running 1 ⟨0 :: l, hd0 r, r.tail⟩ := by
-  cases r <;> rfl
-
-theorem step_B0 (l r : List Sym) :
-    step machine (.running 1 ⟨l, 0, r⟩) = .running 2 ⟨l.tail, hd0 l, 1 :: r⟩ := by
-  cases l <;> rfl
-
-theorem step_B1 (l r : List Sym) :
-    step machine (.running 1 ⟨l, 1, r⟩) = .running 0 ⟨1 :: l, hd0 r, r.tail⟩ := by
-  cases r <;> rfl
-
-theorem step_C0 (l r : List Sym) :
-    step machine (.running 2 ⟨l, 0, r⟩) = .running 3 ⟨l.tail, hd0 l, 0 :: r⟩ := by
-  cases l <;> rfl
-
 /-- `C` on a 1 halts. -/
 theorem g_C1 (l r : List Sym) : G 2 ⟨l, 1, r⟩ := ⟨1, rfl⟩
-
-theorem step_D0 (l r : List Sym) :
-    step machine (.running 3 ⟨l, 0, r⟩) = .running 0 ⟨0 :: l, hd0 r, r.tail⟩ := by
-  cases r <;> rfl
-
-theorem step_D1 (l r : List Sym) :
-    step machine (.running 3 ⟨l, 1, r⟩) = .running 2 ⟨l.tail, hd0 l, 0 :: r⟩ := by
-  cases l <;> rfl
 
 /-! ## Passes
 
@@ -163,23 +119,23 @@ def Ar (l R : List Sym) : Prop := G 0 ⟨l, hd0 R, R.tail⟩
 
 theorem cl1 (u R : List Sym) : Cl (1 :: u) R := g_C1 u R
 theorem cl01 (u R : List Sym) (h : Cl u (0 :: 0 :: R)) : Cl (0 :: 1 :: u) R :=
-  hs (step_C0 (1 :: u) R) (hs (step_D1 u (0 :: R)) h)
+  stepL rfl (stepL rfl h)
 /-- W: at `0 0`, `D` steps back right and `A` writes 1 on both cells: the F pass. -/
 theorem cl00 (u R : List Sym) (h : Al u (1 :: 1 :: R)) : Cl (0 :: 0 :: u) R :=
-  hs (step_C0 (0 :: u) R) (hs (step_D0 u (0 :: R)) (hs (step_A0 (0 :: u) R)
-    (hs (step_A0 u (1 :: R)) h)))
-theorem al0 (u R : List Sym) (h : Al u (1 :: R)) : Al (0 :: u) R := hs (step_A0 u R) h
-theorem al1 (u R : List Sym) (h : Br (0 :: u) R) : Al (1 :: u) R := hs (step_A1 u R) h
+  stepL rfl (stepR rfl (stepL rfl
+    (stepL rfl h)))
+theorem al0 (u R : List Sym) (h : Al u (1 :: R)) : Al (0 :: u) R := stepL rfl h
+theorem al1 (u R : List Sym) (h : Br (0 :: u) R) : Al (1 :: u) R := stepR rfl h
 theorem br11 (l R : List Sym) (h : Br (0 :: 1 :: l) R) : Br l (1 :: 1 :: R) :=
-  hs (step_B1 l (1 :: R)) (hs (step_A1 (1 :: l) R) h)
-theorem br0 (l R : List Sym) (h : Cl l (1 :: R)) : Br l (0 :: R) := hs (step_B0 l R) h
+  stepR rfl (stepR rfl h)
+theorem br0 (l R : List Sym) (h : Cl l (1 :: R)) : Br l (0 :: R) := stepL rfl h
 theorem br10 (l R : List Sym) (h : Ar (1 :: 0 :: l) R) : Br l (1 :: 0 :: R) :=
-  hs (step_B1 l (0 :: R)) (hs (step_A0 (1 :: l) R) (hs (step_A1 l (1 :: R))
-    (hs (step_B1 (0 :: l) R) h)))
+  stepR rfl (stepL rfl (stepR rfl
+    (stepR rfl h)))
 theorem ar0 (l R : List Sym) (h : Ar (1 :: 0 :: l) R) : Ar (1 :: l) (0 :: R) :=
-  hs (step_A0 (1 :: l) R) (hs (step_A1 l (1 :: R)) (hs (step_B1 (0 :: l) R) h))
+  stepL rfl (stepR rfl (stepR rfl h))
 theorem ar1 (l R : List Sym) (h : Br (0 :: 1 :: l) R) : Ar (1 :: l) (1 :: R) :=
-  hs (step_A1 (1 :: l) R) h
+  stepR rfl h
 
 /-! ## Runs of passes -/
 
@@ -253,13 +209,13 @@ theorem classR_lt11 (r : List Sym) : machineClosed.classR r < 11 := by
 /-- The left cycler. -/
 theorem g_left (R : List Sym) : G 0 ⟨[], 0, R⟩ := by
   have key : ∀ b : Fin 11, machineClosed.nonhalt 0 0 0 b.val = true := by decide +kernel
-  exact g_marked (key ⟨_, classR_lt11 R⟩)
+  exact ⟨0, key ⟨_, classR_lt11 R⟩⟩
 
 /-- The right glider. -/
 theorem g_glider (l : List Sym) : G 0 ⟨1 :: l, 0, []⟩ := by
   have key : ∀ a : Fin 15, machineClosed.nonhalt (machineClosed.dL a.val 1) 0 0 0 = true := by
     decide +kernel
-  exact g_marked (key ⟨_, classL_lt15 l⟩)
+  exact ⟨0, key ⟨_, classL_lt15 l⟩⟩
 
 /-- `C` in `1 000 1 [0] 1` at the right end: the wall cycler (period 19, one cell a period). -/
 theorem g_cyc (α : List Sym) : G 2 ⟨1 :: (zs 3 ++ 1 :: α), 0, [1]⟩ := by
@@ -267,14 +223,14 @@ theorem g_cyc (α : List Sym) : G 2 ⟨1 :: (zs 3 ++ 1 :: α), 0, [1]⟩ := by
       (machineClosed.dL (machineClosed.dL (machineClosed.dL a.val 1) 0) 0) 0) 1) 2 0
       (machineClosed.dR 0 1) = true := by
     decide +kernel
-  exact g_marked (key ⟨_, classL_lt15 α⟩)
+  exact ⟨0, key ⟨_, classL_lt15 α⟩⟩
 
 theorem cl_nil (R : List Sym) : Cl [] R :=
-  hs (step_C0 [] R) (hs (step_D0 [] (0 :: R)) (hs (step_A0 [0] R) (g_left _)))
+  stepL rfl (stepR rfl (stepL rfl (g_left _)))
 
 theorem br_glider (j : Nat) (l : List Sym) : Br l (1 :: zs j) := by
   cases j with
-  | zero => exact hs (step_B1 l []) (g_glider l)
+  | zero => exact stepR rfl (g_glider l)
   | succ j =>
     show Br l (1 :: 0 :: zs j)
     apply br10 l (zs j)
@@ -425,7 +381,7 @@ theorem exempt_reaches_of (hM : MacroE) (q : Fin 4) (t : Tape 2)
     subst hq; subst hs0
     obtain ⟨k, rfl⟩ := one_of_classR r hb
     have hG : G 2 ⟨1 :: 0 :: α, 0, [1]⟩ := mc_sound (hM α)
-    exact g_same (t := ⟨l, 0, 1 :: List.replicate k 0⟩) (t' := ⟨1 :: 0 :: α, 0, [1]⟩)
+    exact Rank.Reaches.same machineClosed_check (t := ⟨l, 0, 1 :: List.replicate k 0⟩) (t' := ⟨1 :: 0 :: α, 0, [1]⟩)
       ⟨rfl, hl, sameCells_append_replicate (n := 2) [1] k⟩ hG
 
 /-- `machine` is the table of code 3,854,597,411, the hole's code in

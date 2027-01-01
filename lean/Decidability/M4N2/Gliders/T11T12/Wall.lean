@@ -1,6 +1,7 @@
 import Decidability.M4N2.Gliders.T11T12.Count
 import Decidability.M4N2.Gliders.T11T12.Data
 import Decidability.M4N2.Gliders.T11T12.Pass
+import Utmost.Orbit
 
 /-!
 # Deciding a visit to the right frontier
@@ -135,18 +136,8 @@ def perpetual (q : Fin 4) (t : Tape 2) : Bool :=
 
 abbrev Settles (d k) := Rank.Reaches (machine d) (stopAt perpetual) k
 
-theorem drift_runs (d) (k : Nat) (x) :
-    (run (machine d) k (out b x [])).isHalted = false := by
-  induction k generalizing x with
-  | zero => rfl
-  | succ k ih =>
-    have h := ih (Y x)
-    cases e : run (machine d) (k+1) (out b x []) with
-    | running => rfl
-    | halted =>
-      rw [← show run (machine d) 6 (out b x []) = out b (Y x) [] from rfl, ← run_add,
-        show 6 + k = k + 1 + 5 by omega, run_add, e, run_halted] at h
-      contradiction
+theorem drift_runs (d) : ∀ (k : Nat) (x), (run (machine d) k (out b x [])).isHalted = false :=
+  not_halted_of_period (fun x => out b x []) Y 6 (by decide) (fun _ => rfl) (fun _ => rfl)
 
 theorem perpetual_sound (d q t) (h : perpetual q t = true) : ¬ HaltsFrom (machine d) q t := by
   obtain ⟨l, i, r⟩ := t

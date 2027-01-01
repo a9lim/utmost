@@ -476,7 +476,7 @@ closed` returns an empty set for #44). No rank.
   `reaches_left_walk` holds for any `p ≤ P` (last time at `≤ P` before `i`, the step after it
   moved right, the run from there comes back). So for holes whose excursions come back on
   every word, the wall lemma is all there is; for holes with a region language it needs the
-  invariant threaded in (heavy5's `Utmost/WallReturn.lean` takes a list beyond the wall).
+  invariant threaded in (heavy5's `Utmost/WallReturn.lean` took a list beyond the wall; removed on 2026-12-31).
 - `H44`: `Ret X u s u'` (`X` on `u`'s first cell, any left half `l`, comes back to `p - 1` in
   `s` with `u'`), `Hlt X u`; composition lemmas `ret_L`, `ret_RL`, `ret_RRL`, `hlt_*`; the
   tokens `tokH`, `tokZ`, `tokO`; `Adv N r o` (N excursions in `C`, or a halt among them) with
@@ -514,7 +514,8 @@ constant depth (heavy4), so a danger-machine closed set may do it mechanically.
   no-`00` and grow by at most 1 (`B`) or 2 (`A`, `D`) cells (to 14 cells); on other words they
   can grow more. A length measure almost works; the nested `E_D` call can see one cell more than
   its caller. Those three need the region invariant, so they would go through heavy5's
-  `Utmost/WallReturn.lean` rather than `Wall.lean`.
+  `Utmost/WallReturn.lean` rather than `Wall.lean` (that module was removed on 2026-12-31 with no
+  user left; git history has it).
 - **#63** (§8.2): never halts in an excursion on any word to 16 cells, so it needs no language
   either, but its `E_D(111v) = 11·c·E_D(E_C(v))` composition grows words by up to 10 cells at
   15; open.
@@ -579,7 +580,8 @@ off the machine.
 The frontier-side step potential (§9.1) caps the steps an excursion takes while it stays within
 `z` cells (`HeavyReturn.stops_right`). So "every excursion halts or comes back" follows from
 "every excursion keeps within some depth", a statement about where the head goes with no claim
-that the run ends (`lean/Decidability/M4N2/Heavy/Depth.lean`, `exc_of_depth`, 10 lines). Since
+that the run ends (`lean/Decidability/M4N2/Heavy/Depth.lean`, `exc_of_depth`, 10 lines; removed
+on 2026-12-31 with the `Depth` routes below, once no constant depth held and scans closed #29). Since
 heavy3's `Heavy/Wall.lean` takes excursions on *any* tape, a constant depth on every word is all a
 hole needs.
 
@@ -600,8 +602,9 @@ to 22 cells, `p29far.py`); the other four grow, #33 and #42 about linearly. From
 configuration (any state, any head cell, `overall.py`) the depth grows on all six (#21: 5 at 3 to
 8 cells, 6 at 9 to 12), so the constant bound is a property of excursions entered from the wall.
 
-**In Lean** (`HeavyBatch`, built, axioms `[propext, Quot.sound]`): `Heavy/H21.lean` and
-`Heavy/H29.lean` decide the holes given `Depth` (`decided_of_depth : Depth → MachineDecidedBy
+**In Lean** (`HeavyBatch`, built, axioms `[propext, Quot.sound]`; this route was removed on
+2026-12-31, and `Heavy/H21.lean`, `Heavy/H29.lean` now hold only the tables and `code_eq`):
+`Heavy/H21.lean` and `Heavy/H29.lean` decided the holes given `Depth` (`decided_of_depth : Depth → MachineDecidedBy
 (TM.ofCode 4 2 69977620) …`, and 69940772 for #29; `code_eq` by `decide +kernel` on the reflected
 table turned back). Each works with the reflected table (frontier on the right), so H44's route
 applies: `LowCell.Cond`, the walkers `B`/`C` writing leftward for ever as a two-class closed set,
@@ -704,6 +707,9 @@ enters only through the region word, which is in the language.
 
 ### 10.3 The bridge: `Utmost/WallReturn.lean` [lean]
 
+Removed on 2026-12-31: its one user was §10.4's conditional route for #7, which §11 closed another
+way. The description below is of the module as it was; git history before that date has it.
+
 The bookkeeping of §7.7, done once for every hole of this shape (on main since 0e1bbc06, in the
 default build). The lemma per excursion is stated on zippers, the way macro moves are proved:
 
@@ -723,6 +729,9 @@ default build). The lemma per excursion is stated on zippers, the way macro move
   contains heavy3's `Heavy/Wall.lean` `hret_of_exc` and adds the settled outcome.
 
 ### 10.4 #7 through the bridge [lean, open]
+
+Removed on 2026-12-31 with §10.3 (`Wall`, `Wall000`, `certR`, `validR`, and `Returns` of §7);
+`Heavy/H7.lean` now holds `hwf`, `walkB` and `code_eq` for §11's proof.
 
 `Heavy/H7.lean` now also has `Wall := WallR machine machineClosed (fun _ => True)` and
 `decided_of_wall : Wall → MachineDecidedBy machine …` (through `reaches_left_wall`, no rank, no

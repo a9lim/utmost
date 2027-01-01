@@ -122,6 +122,9 @@ refute `Wall000`.
 `∃ z, … ≤ z`, which is what `Depth.exc_of_depth` takes. The constant is gone and the docstrings
 say why. `decided_of_depth` keeps its name and shape.
 
+(2026-12-31: the `Depth` routes, `decided_of_depth` and `Heavy/Depth.lean` were removed. #29 is
+decided by scans, #21 is reduced by scans to `H21/Rounds.lean`; git history has the old route.)
+
 ## 7. Where this leaves #21 and #29 [synthesis]
 
 `Depth`, in its `∃ z` form, now says just that every excursion stays bounded. With the frontier

@@ -1,4 +1,4 @@
-import Utmost.Exempt
+import Utmost.ExemptGlue
 import Utmost.Cell
 
 /-!
@@ -122,21 +122,12 @@ abbrev Settles (c : Config 4 2) : Prop := Rank.Reaches machine (Rank.settled mac
 theorem settles_of_rch {c c' : Config 4 2} (h : Rch c c') (h' : Settles c') : Settles c :=
   Rank.reaches_of_reaches h h'
 
-theorem settles_run {c c' : Config 4 2} (k : Nat) (h : run machine k c = c') (h' : Settles c') :
-    Settles c :=
-  settles_of_rch (rch_run k h) h'
-
 /-- A run that halts after `k` steps settles. -/
 theorem settles_halt {c : Config 4 2} (k : Nat) (t : Tape 2) (h : run machine k c = .halted t) :
     Settles c :=
   ⟨k, by rw [h]; rfl⟩
 
 theorem hwf : machineClosed.wellFormed 2 = true := Mitm.wellFormed_of_check machineClosed_check
-
-theorem settles_same {q : Fin 4} {t t' : Tape 2} (h : t.Same t')
-    (h' : Settles (.running q t')) : Settles (.running q t) :=
-  (Rank.reaches_settled_congr hwf machine (c := .running q t) (c' := .running q t')
-    ⟨rfl, h⟩).2 h'
 
 /-- `C` on a blank with nothing to its right (`C:.*[0]`). -/
 theorem closed_C (l : List (Fin 2)) : Settles (.running sC ⟨l, O, []⟩) := by
@@ -203,7 +194,7 @@ theorem pass : ∀ (W : List (Fin 2)) (s : Option Nat) (L : List (Fin 2)),
       have h1 : run machine 1 (cfg none (O :: r) L) = cfg (some 0) r L := by cases r <;> rfl
       have hps : ps none (O :: r) = ps (some 0) r := rfl
       rw [hps]
-      exact ⟨fun h => settles_run 1 h1 (ih.1 h), fun z h => rch_trans (rch_run 1 h1) (ih.2 z h)⟩
+      exact ⟨fun h => Rank.Reaches.runs 1 h1 (ih.1 h), fun z h => rch_trans (rch_run 1 h1) (ih.2 z h)⟩
     · rcases r with _ | ⟨y, R⟩
       · refine ⟨fun h => by simp [ps] at h, fun z h => ?_⟩
         have hz : z = [O, I] := by simp [ps] at h; exact h.symm
@@ -225,7 +216,7 @@ theorem pass : ∀ (W : List (Fin 2)) (s : Option Nat) (L : List (Fin 2)),
       rw [hps]
       refine ⟨fun h => ?_, fun z h => ?_⟩
       · cases hz : ps none r with
-        | none => exact settles_run 1 h1 (ih.1 hz)
+        | none => exact Rank.Reaches.runs 1 h1 (ih.1 hz)
         | some _ => rw [hz] at h; simp at h
       · cases hz : ps none r with
         | none => rw [hz] at h; simp at h
@@ -240,7 +231,7 @@ theorem pass : ∀ (W : List (Fin 2)) (s : Option Nat) (L : List (Fin 2)),
       have ih := pass r (some (a + 1)) L
       have hps : ps (some a) (I :: r) = ps (some (a + 1)) r := rfl
       rw [hps]
-      exact ⟨fun h => settles_run 1 h1 (ih.1 h), fun z h => rch_trans (rch_run 1 h1) (ih.2 z h)⟩
+      exact ⟨fun h => Rank.Reaches.runs 1 h1 (ih.1 h), fun z h => rch_trans (rch_run 1 h1) (ih.2 z h)⟩
 
 /-! ## Visits -/
 
@@ -254,7 +245,7 @@ theorem visit (W : List (Fin 2)) :
   have hp := pass (O :: I :: O :: W) none [O]
   have hps : ps none (O :: I :: O :: W) = (ps none W).map (fun z => I :: O :: O :: z) := rfl
   rw [hps] at hp
-  refine ⟨fun h => settles_run 3 h3 (hp.1 (by rw [h]; rfl)), fun z h => ?_⟩
+  refine ⟨fun h => Rank.Reaches.runs 3 h3 (hp.1 (by rw [h]; rfl)), fun z h => ?_⟩
   refine rch_trans (rch_run 3 h3) (rch_trans (hp.2 (I :: O :: O :: z) (by rw [h]; rfl)) ?_)
   exact rch_run 1 rfl
 
@@ -495,84 +486,12 @@ theorem visits : ∀ (N : Nat) (W : List (Fin 2)), mu W < N → Settles (V W)
 
 /-! ## The exempt classes -/
 
-theorem machineExempt_spec : ∀ (a : Fin 2) (q : Fin 4) (s : Fin 2) (b : Fin 5),
-    machineExempt a.val q.val s.val b.val = true →
-      a.val = 0 ∧ q = sB ∧ s = O ∧ b.val = 2 := by
-  decide +kernel
-
-/-- Left class `0` is the blank half-tape. -/
-theorem blank_of_classL : ∀ l : List (Fin 2), machineClosed.classL l = 0 → SameCells l []
-  | [], _ => SameCells.refl _
-  | x :: l, h => by
-    obtain ⟨hL, _, hdL, _, _, _⟩ := machineClosed.wellFormed_spec 2 hwf
-    have hl : machineClosed.classL l < 2 := machineClosed.classL_lt hL hdL l
-    have key : ∀ (a : Fin 2) (x : Fin 2), machineClosed.dL a.val x.val = 0 →
-        a.val = 0 ∧ x = O := by
-      decide +kernel
-    obtain ⟨ha, hx⟩ := key ⟨_, hl⟩ x h
-    subst hx
-    exact SameCells.blank_cons (blank_of_classL l ha)
-
-/-- Right class `0` is the blank half-tape. -/
-theorem blank_of_classR : ∀ r : List (Fin 2), machineClosed.classR r = 0 → SameCells r []
-  | [], _ => SameCells.refl _
-  | x :: r, h => by
-    obtain ⟨_, hR, _, hdR, _, _⟩ := machineClosed.wellFormed_spec 2 hwf
-    have hr : machineClosed.classR r < 5 := machineClosed.classR_lt hR hdR r
-    have key : ∀ (b : Fin 5) (x : Fin 2), machineClosed.dR b.val x.val = 0 →
-        b.val = 0 ∧ x = O := by
-      decide +kernel
-    obtain ⟨hb, hx⟩ := key ⟨_, hr⟩ x h
-    subst hx
-    exact SameCells.blank_cons (blank_of_classR r hb)
-
-/-- The exempt right class is the half-tapes `0 1 0 …`, nearest first. -/
-theorem right_of_class (r : List (Fin 2)) (h : machineClosed.classR r = 2) :
-    ∃ W, SameCells r (O :: I :: O :: W) := by
-  obtain ⟨_, hR, _, hdR, _, _⟩ := machineClosed.wellFormed_spec 2 hwf
-  have key2 : ∀ (b : Fin 5) (x1 x2 : Fin 2),
-      machineClosed.dR (machineClosed.dR b.val x2.val) x1.val = 2 →
-        x1 = O ∧ x2 = I ∧ (b.val = 0 ∨ b.val = 2 ∨ b.val = 4) := by
-    decide +kernel
-  have key1 : ∀ x1 : Fin 2, machineClosed.dR 0 x1.val ≠ 2 := by decide +kernel
-  have key3 : ∀ (b : Fin 5) (x : Fin 2),
-      (machineClosed.dR b.val x.val = 2 ∨ machineClosed.dR b.val x.val = 4) → x = O := by
-    decide +kernel
-  rcases r with _ | ⟨x1, _ | ⟨x2, r2⟩⟩
-  · exact absurd h (by decide)
-  · exact absurd h (key1 x1)
-  · have hb : machineClosed.classR r2 < 5 := machineClosed.classR_lt hR hdR r2
-    obtain ⟨rfl, rfl, h3⟩ := key2 ⟨_, hb⟩ x1 x2 h
-    rcases h3 with h0 | h24
-    · refine ⟨[], ?_⟩
-      exact SameCells.cons _ (SameCells.cons _
-        ((blank_of_classR r2 h0).trans (SameCells.blank_cons (SameCells.refl [])).symm))
-    · rcases r2 with _ | ⟨x3, r3⟩
-      · change machineClosed.classR ([] : List (Fin 2)) = 2 ∨
-          machineClosed.classR ([] : List (Fin 2)) = 4 at h24
-        rcases h24 with h' | h' <;> exact absurd h' (by decide)
-      · have hb3 : machineClosed.classR r3 < 5 := machineClosed.classR_lt hR hdR r3
-        have hx := key3 ⟨_, hb3⟩ x3 h24
-        subst hx
-        exact ⟨r3, SameCells.refl _⟩
-
-/-- Every configuration in a class of `machineExempt` halts or enters the closed set. -/
-theorem exempt_settles (q : Fin 4) (t : Tape 2)
-    (h : (machineClosed.mark machineExempt).inN q t = true) : Settles (.running q t) := by
-  rw [Mitm.mark_inN] at h
-  obtain ⟨hL, hR, hdL, hdR, _, _⟩ := machineClosed.wellFormed_spec 2 hwf
-  have hl : machineClosed.classL t.left < 2 := machineClosed.classL_lt hL hdL t.left
-  have hr : machineClosed.classR t.right < 5 := machineClosed.classR_lt hR hdR t.right
-  obtain ⟨ha, hq, hs, hb⟩ := machineExempt_spec ⟨_, hl⟩ q t.head ⟨_, hr⟩ h
-  subst hq
-  cases t with
-  | mk l hd r =>
-    have hs' : hd = O := hs
-    subst hs'
-    have hl' : SameCells l [] := blank_of_classL l ha
-    obtain ⟨W, hW⟩ := right_of_class r hb
-    exact settles_same (t' := ⟨[], O, O :: I :: O :: W⟩) ⟨rfl, hl', hW⟩
-      (visits (mu W + 1) W (Nat.lt_succ_self _))
+/-- Every configuration in a class of `machineExempt` (`B:[0]010.*`) halts or enters the closed
+    set. -/
+theorem exempt_settles : ∀ (q : Fin 4) (t : Tape 2),
+    (machineClosed.mark machineExempt).inN q t = true → Settles (.running q t) :=
+  Rank.exempt_frontierL_at sB [O, I, O] machineClosed_check (by decide +kernel)
+    fun W => visits (mu W + 1) W (Nat.lt_succ_self _)
 
 /-! ## The result -/
 

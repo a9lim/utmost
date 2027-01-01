@@ -47,6 +47,15 @@ non-default targets in `lakefile.toml`.
   `check_of_pieces`), lexicographic weighted-automaton ranks (`Rank.check`,
   `machineDecidedBy_of_rank`), exempt sets (`machineDecidedBy_of_rank_exempt`),
   finite-state descent, and general local stop predicates.
+- `Steps.lean`, `ExemptGlue.lean`, `Orbit.lean` — the kit the hand proofs share.
+  `Steps`: one step back for `Rank.Reaches` and `Halts` (`stepL`/`stepR`, whose
+  transition entry `rfl` reads off the table) and `Rank.Reaches.same` for tapes
+  with the same cells. `ExemptGlue`: an exempt set at a frontier (the head on a
+  blank, the far side blank, and optionally a fixed prefix next to the head)
+  reduced to its frontier configurations, with every shape fact one
+  `decide +kernel` over the automaton (`Rank.exempt_frontierR`/`L`, `_at`).
+  `Orbit`: a family of configurations the run keeps returning to never halts
+  (`not_halted_of_orbit`, `not_halted_of_period`, `not_halts_of_orbit'`).
 - `Family.lean`, `Route.lean`, `Cell.lean`, `CellRoute.lean`, `Reduce.lean`, `Enumerate.lean` —
   Structural families, proof-free routes (keeping decider axioms clean of
   family-proof `Classical.choice`), digit-tree symmetry-pruned class tables
@@ -119,19 +128,24 @@ non-default targets in `lakefile.toml`.
   `bound C (P - z)` of its steps are at `≤ P`. `reaches_left_walk` /
   `reaches_right_walk` replace the confinement by "walkers off the tape's
   heavy end settle", leaving `hE` as a statement about positions only.
-  Worked case: #7 of `(4, 2)` in `HeavyBatch`. Notes:
+  Worked cases: #18, #40 and #44 of `(4, 2)` in `HeavyBatch`, through
+  `Heavy/Wall.lean`'s `hret_of_exc`. Notes:
   `decidability/targets/4x2-steppot.md` §7.
 - `Calls.lean` — a scan's rules as data. `Prog` is a tree of reads, calls
   (with a context cell list), jumps (restarts on the same left tape),
-  returns, stops and unreachable leaves; `Ev` is its meaning on words.
-  `check` walks it with a weighted automaton and a signed credit table by
-  (phase, input state, answer state): `bound` says every return respects the
-  table, and `total` (strict) says every word has an outcome, by induction on
-  the cost plus a bonus for the state of the whole word. `link` replays
-  each rule on the machine with `Macro.microN`, and `settles_or_returns`
-  turns outcomes into `Reaches`. Each check is one `decide +kernel`. Worked
-  case: #17 of `(4, 2)` in `Few6Batch`. Inference and the ranking search:
-  `decidability/docket4x2/calls/`. Notes: `decidability/targets/4x2-calls.md`.
+  returns, stops and unreachable leaves, over several frames (start points)
+  that call each other; `Ev` is its meaning on words. `check` walks it with
+  a weighted automaton and, per frame, a signed credit table by (phase,
+  input state, answer state), an entry set and an offset: `bound` says
+  every return respects the table, and `total` (strict) says every word has
+  an outcome, by induction on the cost plus a bonus for the state of the
+  whole word. `link` replays each rule on the machine with `Macro.microN`,
+  and `settles_or_returns` turns outcomes into `Reaches`. `settles_left`
+  does the left continuation: each crossing of a left cell from a return
+  point is another `Prog`, checked by `link`, and the blank end is a
+  hypothesis. Each check is one `decide +kernel`. Worked cases: #17 of
+  `(4, 2)` in `Few6Batch` and #31 in `Narrow2Batch`. Inference and the
+  ranking search: `decidability/docket4x2/calls/`. Notes: `decidability/targets/4x2-calls.md`.
 
 ### Universality bridges (`Utmost/`)
 
