@@ -1141,3 +1141,69 @@ second family b = 0 forces a third odd run and the exclusion
 of 1000 gives the exception above. See `Raise.lean` and
 `Narrow.lean` for `Level.next`, `narrow_iff` and
 `decided_of_narrow`. The two accessibility claims remain open.
+
+## 27. Testing both M7 families on strictly shorter words
+
+Write d(w) = n when n ordinary returns from w reach a word
+with an odd number of leading zeros followed by a one. This
+is a partial function. For example d is undefined on a glider.
+Testing d(w) = n requires only n calls of the scan. Use P for
+prepending 00.
+
+**Predicting J powers.** Suppose J^k(Pw) admits another return.
+Assume that any odd-leading R(w) has the level 0 shape of §26,
+as holds for all frames and for all results of R. Then
+`predict` in `M7/Predict.lean` gives exactly two possibilities.
+
+* The output is P R^(2k)(w).
+* For k > 0, d(w) = 2k−1. If this last word is
+  0^(2a+1) E(b) D(i) D(j) t, the output of the power is
+  W(0,a,b,i,D(j) t), which is covered.
+
+Indeed J(Pw) = 0 J(R(w)) when R(w) exists. If R(w) begins
+with an even number of zeros, this is P R²(w). If R(w) begins
+with an odd number of zeros, the odd rule gives the second
+case. It must come last since a further J on a covered word
+would produce an odd leading zero count, which J preserves.
+Both formulas also work in reverse (`Prediction.power`).
+When the output admits **two** further returns the first
+case forces d(w) = 2k+2 by stripping P as in §25.
+
+**Single.** Set
+
+    v = J(J(001 x))
+    s = 0^(2i) J(00 v).
+
+The length of s is the length of single(a,i,x) minus 2a+2.
+Its return formula is J^a(0 J(s)). For positive a, keep only
+inputs where s exists and d(s) is **2a or 2a+3**. Indeed an
+odd-leading s would make 0 J(s) covered, ruling out a further
+return after the power. Otherwise apply the prediction to
+J^a(P R(s)). This test leaves a = 0 unrestricted.
+
+**Triple.** Set
+
+    w = 0^(2i) E(1) D(j) D(0) 1^(2m) 0 x.
+
+The length of w is the length of triple(a,i,j,m,x) minus
+2a+3. The return is J^(a+1)(Pw). Keep only d(w) = **2a+4**.
+The second case of the prediction leads into a covered streak.
+On leaving any such streak the two-ones rule of §25 must have
+been used, so the new first run has four ones. At level 3
+only single needs checking from there (`after_covered`).
+
+Keep the exception of §26. Unless m = 0 and x starts in 1,
+add the restrictions i = 1, j ≠ 3 and, when m > 0, j ≠ 1.
+In fact the suffix after D(0) must then start in an even
+number of zeros followed by a one. For i = 0, Pw is already
+covered. For i ≥ 2, w cannot return twice by `strip_blocked`.
+At i = 1 the case j = 3 reaches a glider in three returns,
+and j = 1 with positive m is a glider already.
+
+`M7/Tests.lean` proves that accessibility outside the glider on
+these restricted families is equivalent to the original
+termination condition (`tested_iff`). This remains open.
+The tests also agreed with direct machine simulation on 2,160
+single and 11,934 triple inputs and 529 further single inputs
+with positive a selected from long traces. Build with
+`cd lean && lake build GlidersBatch`.

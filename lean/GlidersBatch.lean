@@ -1,6 +1,6 @@
 import Decidability.M4N2.Gliders.M3.Example
 import Decidability.M4N2.Gliders.M6.Cut
-import Decidability.M4N2.Gliders.M7.Narrow
+import Decidability.M4N2.Gliders.M7.Tests
 import Decidability.M4N2.Gliders.Scan.T19Tests
 import Decidability.M4N2.Gliders.T2.Decided
 import Decidability.M4N2.Gliders.T9.Decided
@@ -22,7 +22,8 @@ edge, including the two-parameter drifts of M6. The underlying
 scan also proves a reduction for #33 (§24). M7 now reduces to two
 kinds of words after a sharp bound of seven returns through a
 family with four variable runs (§25). Four initial returns force
-further restrictions on both kinds (§26).
+further restrictions on both kinds (§26). Iterations on shorter
+words now filter both families (§27).
 
 T2 is decided by four left scan modes and a nine-state weight
 for the return to a blank right edge (§22).
@@ -143,3 +144,13 @@ includes a second translated cycle for #14, with 438 steps per period.
 #print axioms Decidability.M4N2.Gliders.M7.Level.next
 #print axioms Decidability.M4N2.Gliders.M7.narrow_iff
 #print axioms Decidability.M4N2.Gliders.M7.decided_of_narrow
+#print axioms Decidability.M4N2.Gliders.M7.Ends.unique
+#print axioms Decidability.M4N2.Gliders.M7.predict
+#print axioms Decidability.M4N2.Gliders.M7.Prediction.power
+#print axioms Decidability.M4N2.Gliders.M7.count_cases
+#print axioms Decidability.M4N2.Gliders.M7.after_covered
+#print axioms Decidability.M4N2.Gliders.M7.core_count
+#print axioms Decidability.M4N2.Gliders.M7.allowed_core
+#print axioms Decidability.M4N2.Gliders.M7.single_count
+#print axioms Decidability.M4N2.Gliders.M7.tested_iff
+#print axioms Decidability.M4N2.Gliders.M7.decided_of_tested
