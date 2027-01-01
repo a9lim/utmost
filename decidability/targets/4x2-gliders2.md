@@ -721,6 +721,36 @@ d(101001111000000101000000101) before a drift. No uniform cap is
 known. `lake build GlidersBatch` checked the reduction, including
 `decided_of_digits`, using only `propext` and `Quot.sound`.
 
+**Two pending pairs.** Write P = 00 in the digit alphabet. Call a
+word anchored if it lies in `(1|00)*11.*`. The suffix after 11 is
+arbitrary. The [scan invariant](../../lean/Decidability/M4N2/Gliders/T24/Anchor.lean)
+proves that two successive T's, starting at *any* exit, return an
+anchored word whenever both succeed. Here is the induction.
+
+* L on an anchored word, or any word starting in 1, can only return
+  d. Indeed L skips each initial P at the cost of a T on d.
+* The first T returns d on an anchored word or a word starting in 1,
+  or b on an anchored word or one starting in P or 1PP. A second T
+  from any of these alternatives returns an anchored word. To check
+  the b case, put Z(x) = T L(0x), so T b(x) = S Z(x).
+* Z(x) is anchored with one possible exception, d(1PPw). If x is
+  anchored or starts in P or 1PP, the exception drops out. Indeed
+  Z(Pw) = T Z(w), and the extra T handles the exception too.
+  Z(1w) = T V L(w) gives an anchored word if L(w) returns d, since
+  T b(Pu) = S T Z(u). If L(w) returns b(u) we get d(1PPu).
+  For anchored 1w, L(w) can only return d. For w starting in PP,
+  L(w) itself uses two T's, so u is anchored. The Lean proof
+  packages the clauses in one induction on the scan derivation.
+
+It suffices to handle anchored words. One return from d gives V
+of some exit, hence b(Px) or d(PPx), both anchored after one more
+return. From b we have the Z clause above. Finally, anchored d
+returns to b(Px), and b(Px) returns to T Z(x). Anchored b(1w)
+has L(w) = d(x) if it succeeds, so it returns to S T Z(x).
+Thus [`Pending`](../../lean/Decidability/M4N2/Gliders/T24/Pending.lean)
+asks for accessibility only of T Z(x) and S T Z(x). Both are
+anchored by the two-T result.
+
 ### 22. T2 by a nine-state weight on the return [Lean decided]
 
 T2 `---0LB_1RC0LC_1LA0RD_1LB1RD` (code 69870271) has a long
