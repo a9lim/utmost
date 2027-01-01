@@ -42,8 +42,18 @@ python3 decidability/docket4x2/classrun/foldin.py decidability/data/4x2-holes.ts
   $R/foldin-proved.tsv $R/foldin-mods.txt
 mods=$(sed 's/^/+/' $R/foldin-mods.txt | tr '\n' ' ')
 
-stamp families
-(cd lean && $T lake build $mods 2>&1 | grep -v "^✔" | tail -8)
+# The emitted families take some 3 GB a module, so 12 at once outgrew a 35 GB
+# cap on the first try (2026-12-31 21:43, one lean ended by the kernel); FB,
+# 6 by default, then narrower. Lake keeps what finished.
+ok=0
+for w in ${FB:-6} 3 1; do
+  stamp "families at width $w"
+  if (cd lean && LEAN_NUM_THREADS=$w $T lake build $mods > ../$R/familiesF-$w.log 2>&1); then
+    tail -2 $R/familiesF-$w.log; ok=1; break
+  fi
+  grep -v "^✔" $R/familiesF-$w.log | grep -E "error|✖" | head -5 || true
+done
+[ $ok = 1 ] || { stamp "families failed"; exit 1; }
 
 W="certs=$CERTS trail=$R/trail4.tsv walk=$R/walk4b.tsv"
 P="decidability/data/4x2-proved.tsv,$R/walkw-proved-holes.tsv,$R/extent-proved-holes.tsv,$R/run-proved-holes.tsv,$R/lex-proved-holes.tsv,$R/lp-proved-holes.tsv,$R/foldin-proved.tsv"
