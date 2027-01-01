@@ -253,17 +253,22 @@ the 23 goes into `data/4x2-<name>-proved.tsv` the same way, for the next.
   by pairing returns and bounding the indices of successive probes
   ([proof](../decidability/targets/4x2-growing.md#37-22-by-paired-returns-and-probes-lean-decided)).
   Both `N22.decider` and `N22.decided` use only `propext` and `Quot.sound`.
+- `CrawlersBatch` also closes T17, `1LA0LB_0LC---_0RA1RD_1LD0RC`.
+  A four-state weighted automaton bounds all nested scans and decreases
+  at every continuing visit to the right end
+  ([proof](../decidability/targets/4x2-t18.md#19-t17-by-the-parity-of-frame-runs-lean-decided)).
+  Both `T17.decider` and `T17.decided` use only `propext` and `Quot.sound`.
 
-### The 22 left (`data/4x2-holes-left.tsv`)
+### The 21 left (`data/4x2-holes-left.tsv`)
 
-By group (`4x2-holes-groups.tsv`) they are N 1, AT 20, A 0 and T 1.
+By group (`4x2-holes-groups.tsv`) they are N 1, AT 20, A 0 and T 0.
 
 - **Only the frontier** ([`4x2-aside2.md`](../decidability/targets/4x2-aside2.md),
   [`4x2-flat.md`](../decidability/targets/4x2-flat.md)).
   - On 15 holes, a rank goes through over a closed set once the
     configurations at one or both ends of the tape are exempt
-    (`machineDecidedBy_of_rank_exempt`). That is 15 of the 20 A and AT
-    holes and 0 of the 2 N and T holes. Per machine: `4x2-aside-exempt.tsv`,
+    (`machineDecidedBy_of_rank_exempt`). These are all AT holes. The one N
+    hole still needs a different argument. Per machine: `4x2-aside-exempt.tsv`,
     `4x2-nt-exempt.tsv` and
     `4x2-noclosed-exempt.tsv`, with four changes from the triage, glider and
     nested lanes: M3 joins with its `00` walls exempt, M6 and M7 leave (their
@@ -1059,7 +1064,11 @@ By group (`4x2-holes-groups.tsv`) they are N 1, AT 20, A 0 and T 1.
      leaves and 4.3M random starts, with a margin that widens per growth,
      but depends on run parities far to the left, so a proof needs a
      whole-tape invariant (regular stack and tail) or the counter theory,
-     in which defects merge binary-style. Adversarial
+     in which defects merge binary-style. T17 is now closed by a
+     different argument (§19). At D with a 1 on the left, a stack of 0
+     and 01 frames supports seven scans. A four-state weighted automaton
+     tracks the parity of runs of 0 frames. Its cost falls by at least
+     two at every continuing restart at the right end. Adversarial
      probes of T4, T5, T8 and T27 (`4x2-crawlers.md` §4) show each side's
      overshoot growing with the other side's length, so the `SpanBound`
      route for them also needs a `W` that grows with the start. In the

@@ -75,7 +75,7 @@ exempt sets in `Utmost/Exempt.lean` and finite-state descent in
 
 `(4, 2)` is the one open cell in the gap with no known Collatz-like machine.
 `Decidability.M4N2.ByCore.decidedBy_of_holes` decides it in Lean except on
-23 listed tables (`data/4x2-holes.tsv`). Of these, 22 remain open
+23 listed tables (`data/4x2-holes.tsv`). Of these, 21 remain open
 (`data/4x2-holes-left.tsv`). The current state of each kind of hole is in
 [`docs/STATUS.md`](../docs/STATUS.md).
 

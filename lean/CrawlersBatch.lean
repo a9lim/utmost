@@ -3,6 +3,7 @@ import Decidability.M4N2.Crawlers.T1.Decided
 import Decidability.M4N2.Crawlers.T5.Decided
 import Decidability.M4N2.Crawlers.T27.Decided
 import Decidability.M4N2.Crawlers.T8.Decided
+import Decidability.M4N2.Crawlers.T17.Decided
 
 /-!
 # Crawlers of (4, 2)
@@ -19,6 +20,8 @@ import Decidability.M4N2.Crawlers.T8.Decided
   At the right end a repeated visit removes two copies of 11000.
 - T8, `---1LB_1RC1LD_1RD0RB_0LA0LB`. An eight-state weighted automaton bounds three leftward scans.
   Each return consumes another right cell or starts a drift.
+- T17, `1LA0LB_0LC---_0RA1RD_1LD0RC`. A four-state weighted automaton counts runs of zero frames
+  by parity. It bounds nested scans and decreases at the right frontier.
 
 See `decidability/targets/4x2-t18.md` and `decidability/targets/4x2-crawlers2.md`.
 The theorems are listed in `decidability/data/4x2-crawlers-proved.tsv`.
@@ -33,3 +36,5 @@ The theorems are listed in `decidability/data/4x2-crawlers-proved.tsv`.
 #print axioms Decidability.M4N2.Crawlers.T27.decided
 #print axioms Decidability.M4N2.Crawlers.T8.decider
 #print axioms Decidability.M4N2.Crawlers.T8.decided
+#print axioms Decidability.M4N2.Crawlers.T17.decider
+#print axioms Decidability.M4N2.Crawlers.T17.decided

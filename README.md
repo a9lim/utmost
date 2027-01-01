@@ -74,7 +74,7 @@ The marked cells:
   (Pavlotskaya 1978), re-proved in Lean (`M2N2.lean`, `lake build M3N2`).
 - `?` **`(4, 2)`**, the one open cell with no Collatz-like machine known.
   `Decidability.M4N2.ByCore.decidedBy_of_holes` decides it in Lean except on
-  23 listed tables, of which 22 remain open ([`docs/STATUS.md`](docs/STATUS.md)).
+  23 listed tables, of which 21 remain open ([`docs/STATUS.md`](docs/STATUS.md)).
 - `c` **`(5, 2)`, `(3, 3)`, `(2, 4)`**: the Collatz-like antichain (Michel
   1993/2004/2014).
 - `C✓` **`(7, 2)`, `(4, 3)`, `(3, 4)`, `(2, 7)`**: Madison's (`@madis_sins`)
