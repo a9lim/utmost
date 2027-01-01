@@ -1615,3 +1615,44 @@ an S or one of Alpha, Beta and Gamma applied to a term. On such
 tails x, R(0,Beta x) can only leave an S or two leading ones
 (`R.zeroBeta` in Two). Pairs uses this to terminate the two
 possible continuations on Beta, completing the DC argument.
+
+## 38. #42 by right scans [Lean reduction, open]
+
+`0LB---_0RC0LD_1RB0LA_1LB0LC`, code 831019673. Build
+[N42](../../lean/Decidability/M4N2/Narrow/N42/) with
+`cd lean && lake build Narrow2Batch`.
+
+**Frontier.** Start in B on 00x, scanning right. A return to
+the cell on the left in state B, D, C or A leaves 0, 1, 2 or 3
+leading zeros respectively before a payload y. Every scan either
+returns or settles by induction on the length of x. The length of
+y including the leading zeros is exactly |x| + 2. At the left end
+take the left half to be a single 1 followed by blanks. B and D
+restart on y, C restarts on 0y and A halts. Settling all such starts
+suffices by induction on the length of the left half (Decided).
+
+**Digits.** Parse 0 and 10 as digits 0 and 1 up to the first
+unpaired 1. The count of unpaired ones, including a terminal 1,
+cannot increase. At equality the projected return H is given by
+these rules, where J increments the tag in the order b, d, c, a.
+Unspecified cases have no return.
+
+    H(01x) = b 1000x
+    H(1x)  = J H(0x)
+    H(00x) = W H(x)
+    W(b y) = b 1y
+    W(d y) = J H(y)
+    W(c y) = b 0000y
+
+Conversely every digit return lifts with any suffix. Thus termination
+of the raw restarts is equivalent to termination of the digit
+restarts with the same rule for each tag (`termination_iff`).
+`decided_of_digits` gives the all-start decider conditional on the latter.
+
+**Arbitrarily many restarts.** Put A = 11, B = 0000, L = 1000,
+K(x) = H(Bx). If K(x) = b y then K(Ax) = b By and K(Bx) = b Ay.
+So K flips every A and B in a prefix. A leading B takes one restart
+to y, a leading A takes two via Lx. As K(0001x) = b AA000x,
+a nonempty string of blocks followed by 000 and n ones allows at
+least n restarts. Each round drops the first block, flips the others
+and appends two As while using up one of the n ones (Blocks).
