@@ -1,3 +1,4 @@
+import Decidability.M4N2.CDScan.Plain.Tests
 import Decidability.M4N2.Gliders.M3.Example
 import Decidability.M4N2.Gliders.M6.Cut
 import Decidability.M4N2.Gliders.M7.Tests
@@ -23,7 +24,9 @@ scan also proves a reduction for #33 (§24). M7 now reduces to two
 kinds of words after a sharp bound of seven returns through a
 family with four variable runs (§25). Four initial returns force
 further restrictions on both kinds (§26). Iterations on shorter
-words now filter both families (§27).
+words now filter both families (§27). On #33 either of two
+iterations on blocks 1, 00 and 10 suffices, with two tests on
+shorter words selecting the remaining inputs (§28).
 
 T2 is decided by four left scan modes and a nine-state weight
 for the return to a blank right edge (§22).
@@ -108,6 +111,30 @@ includes a second translated cycle for #14, with 438 steps per period.
 #print axioms Decidability.M4N2.CDScan.r_iff
 #print axioms Decidability.M4N2.CDScan.power_iff
 #print axioms Decidability.M4N2.CDScan.frames_iff
+
+#print axioms Decidability.M4N2.CDScan.Plain.up_iff
+#print axioms Decidability.M4N2.CDScan.Plain.down_iff
+#print axioms Decidability.M4N2.CDScan.Plain.disjoint
+#print axioms Decidability.M4N2.CDScan.Plain.pairs_iff
+#print axioms Decidability.M4N2.CDScan.Plain.twice_iff
+#print axioms Decidability.M4N2.CDScan.Plain.keep_pair
+#print axioms Decidability.M4N2.CDScan.Plain.double_iff
+#print axioms Decidability.M4N2.CDScan.Plain.count_iff
+#print axioms Decidability.M4N2.CDScan.Plain.test_shorter
+#print axioms Decidability.M4N2.CDScan.Plain.dual_iff
+#print axioms Decidability.M4N2.CDScan.Plain.termination_iff
+#print axioms Decidability.M4N2.CDScan.Plain.decider
+#print axioms Decidability.M4N2.CDScan.Plain.decided_of_down
+
+#print axioms Decidability.M4N2.CDScan.Plain.insert_iff
+#print axioms Decidability.M4N2.CDScan.Plain.follow_iff
+#print axioms Decidability.M4N2.CDScan.Plain.direct_iff
+#print axioms Decidability.M4N2.CDScan.Plain.odd_iff
+#print axioms Decidability.M4N2.CDScan.Plain.odd_shorter
+#print axioms Decidability.M4N2.CDScan.Plain.odd_gate
+#print axioms Decidability.M4N2.CDScan.Plain.test_iff
+#print axioms Decidability.M4N2.CDScan.Plain.tested_iff
+#print axioms Decidability.M4N2.CDScan.Plain.decided_of_tested
 
 #print axioms Decidability.M4N2.Gliders.M6.runPairs
 #print axioms Decidability.M4N2.Gliders.M6.pair_sound

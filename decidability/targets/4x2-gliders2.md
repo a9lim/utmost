@@ -1207,3 +1207,74 @@ The tests also agreed with direct machine simulation on 2,160
 single and 11,934 triple inputs and 529 further single inputs
 with positive a selected from long traces. Build with
 `cd lean && lake build GlidersBatch`.
+
+## 28. #33 by two kinds of steps
+
+[Lean reduction, open] [`CDScan/Plain/`](../../lean/Decidability/M4N2/CDScan/Plain/).
+For #33 keep the words with an even initial run of zeros
+followed by a one. Write U for the frontier return of §24
+restricted to these words and D(x) = U(1x). These are partial
+functions with disjoint domains. U adds one cell and D adds two.
+In particular the extra input one in D is part of the word
+and does not change the machine.
+
+Use P(x) = 00x, F(0^(2k) 1 x) = 1^(2k+2) 0 x.
+Here are all successful steps (`Rules.lean`, `up_iff`, `down_iff`).
+Take the rule whose right side is defined, including when both
+10x and 1x match the input.
+
+    D(10x) = 11 F(x)
+    U(1x)  = D(x)
+    D(1x)  = P U(x)
+    D(Px)  = F D(x)      if D(x) exists
+    U(Px)  = D U(x)
+    D(Px)  = P U²(x)     if U²(x) exists
+
+Thus U(P^a x) = D^a U(x). Every output has a frame
+W(a,x) = P^a 11x. On any frame v the word F(v) cannot take
+a D step. Indeed F(W(a,x)) = 1^(2a+2) 01x, and stripping 2a+2
+ones from a D input would have to leave a D input.
+Consequently D on Px can leave the initial pair only on the
+last step of a D run. Also D on a frame is either of this
+form or gives a word starting with P. So any D run of three
+or more steps has a pair before its third step.
+
+For every n, D^n(Px) = Py iff U^(2n)(x) = y (`double_iff`).
+It follows that termination on all words of **either** iteration
+is equivalent to termination of the frontier returns
+(`dual_iff`, `termination_iff`). All claims use accessibility,
+including the direction from the absence of long runs of D
+to the corresponding statement for U.
+
+### Exact two-step test
+
+Write S(n,x) = D U^n(x) and V(n,x) = insert(S(n,x)), where
+insert replaces W(b,t) by W(b,110t). In fact insert(v) =
+U(F(v)) on frames. A negative count gives no result.
+
+It suffices to take inputs W(a+1,x) and test the following
+cases. Each expression giving a result computes U² on that
+input. The other cases cannot continue for two steps.
+
+* If x has an even run of zeros before its first one,
+  take S(2a+4,x) or V(2a+1,x).
+* Otherwise x must be 0 followed by 2k zeros and 10w. Put
+  t = D F(0^(2k) 10w). Take S(2a+1,t) or V(2a−2,t).
+  Here |t| = |x|+3, still shorter than W(a+1,x).
+
+For the first rule, U(11x) = P U(x). Follow the initial pair
+through a+1 down steps. Keeping it throughout uses 2a+2 up
+steps, followed by U on a pair. Losing it on the last step
+uses 2a up steps, followed by F D and hence insert after the
+final U. In the other rule U(110v) = 11 F(v). The first down
+step produces P D(F(v)), leaving a down steps on this pair.
+These decompositions prove both directions of `test_iff`.
+
+From W(0,x), an up step either produces a pair immediately or
+gives 11 F(v), from which any further up step gives a pair.
+Thus accessibility of the outputs of the two tests implies
+accessibility everywhere (`tested_iff`, `decided_of_tested`).
+Proving it remains open. On the 16,384 inputs with 0 ≤ a ≤ 3
+and |x| = 12 the tests agreed with direct machine simulation,
+including 119 successes in the first case and 135 in the second.
+Build with `cd lean && lake build GlidersBatch`.
