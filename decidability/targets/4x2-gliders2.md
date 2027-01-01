@@ -1278,3 +1278,108 @@ Proving it remains open. On the 16,384 inputs with 0 ≤ a ≤ 3
 and |x| = 12 the tests agreed with direct machine simulation,
 including 119 successes in the first case and 135 in the second.
 Build with `cd lean && lake build GlidersBatch`.
+
+## 29. M6 by the parity of the train and two inner calls
+
+[Lean reduction, open] [`M6/`](../../lean/Decidability/M4N2/Gliders/M6/).
+Continue with R and J of §24. Use the following blocks, including
+their final zeros. A train of length r consists of r copies of T.
+
+    T = 10           D(n) = 1^(2n+1) 0
+    E(n) = 1^(2n+2) 0
+    B(n) = 1^(2n+3) 0                   A = B(0)
+    S(a,b,x) = 0^(2a+2) B(b) x
+
+Write G for the words starting in T^r E(n) or T^r B(b) E(n).
+Write Fits(n,x) if x belongs to G and, when n is positive, x
+starts in E(m) for some m. Write OddPair(x) if J²(x) exists with
+an odd number of leading zeros.
+
+`narrow_iff` reduces termination outside the drift guard to
+accessibility on the following five families. The parameters are
+arbitrary natural numbers and x is any finite word subject to the
+tests in the table.
+
+| input | test |
+|---|---|
+| S(a,b,E(n) 1 x) | Fits(n,1 x) |
+| S(a,0,T^(2s+2) E(n) x) | always |
+| S(a,0,T^(2s+1) E(n) x) | OddPair(D(n) x) |
+| S(a,0,T^(2s) B(b) E(n) x) | OddPair(D(n) x) |
+| S(a,0,T^(2s+1) B(b) E(n) x) | OddPair(E(b) E(n) x) |
+
+In rows three and four, x itself must have an odd initial run of
+zeros followed by a one (`oddPairD`). The conditional decider is
+`decided_of_narrow`.
+
+### Why these words suffice
+
+Every return on S has one of the forms below, with Fits(n,x)
+in both cases (`rich`).
+
+    0^k B(b) E(n) x
+    0^(k+3) A D(n) x
+
+Induct on the output length. The simultaneous claim is that
+when J(0t) has shape 0^j B(d) u with j odd, Fits(d,u) holds.
+The last J in R(S) acts on the previous R result, from removing
+two initial zeros. With only two zeros the previous result is
+0^(2b+2) J(0t). A positive even zero count at this last J gives
+0 followed by a shorter R result on another S. An odd count
+creates the first form, using the simultaneous claim or the
+shape of the previous result. A zero count gives the second
+form by J(B(b) E(n) x) = 0^(2b+3) A D(n) x. For the simultaneous
+claim, J(0t) either starts with ones or is 0 J(w) with w already
+a return. Apply the same cases to J(w). The zero count case now
+uses the simultaneous claim on a shorter word.
+
+When k = 0 in the first form, one more return gives S(b,0,D(n) x).
+Odd initial zero counts cannot return. This gives
+`restricted_iff` and accounts for the runs and trains in the table.
+
+### Exact formulas and the parity tests
+
+All these identities include definedness. Put H(x) = 110 x and
+V(x) = J(000 J²(x)). The three formulas in `Split.lean` are
+
+    R(S(a,b,E(n) 1 x)) = J^a(0 J^b(0^(2n+1) V(x)))
+    R(S(a,0,T^(2s) 11 x)) = J^a(00 J^(2s+2)(H(x)))
+    R(S(a,0,T^(2s+1) 1 x)) = J^a(0 J(0^(4s+3) J²(x)))
+
+For example, the last identity follows by moving the initial 1
+of the train past two J calls, then moving s pairs of 01 past
+them. Each pair adds four zeros. Direct tape simulation matched
+the last two identities on 14,336 inputs with train lengths
+0 through 6, suffix 11 followed by nine arbitrary bits, and
+a from 0 to 3. It matched the first on 15,360 inputs with
+a from 0 to 3, b from 0 to 4, n from 0 to 2 and |x| = 8.
+
+The important family for the parity tests is
+
+    L(a,r,b,n,x) = S(a,0,T^r B(b) E(n) 1 x).
+
+The even train calculation of §24 extends to arbitrary b
+(`EvenTrain.lean`). For a even, R(L(a,2s,b,n,x)) has odd
+initial zero count. For a = 2h+1 and d = s+h,
+
+    R²(L(2h+1,2s,b,n,x)) = L(b+d+1,d,0,n,T x).
+
+Thus it suffices to handle odd trains in L. Indeed the formula
+sets b to zero. A second use then gives L(d+1,d,0,n,y) with
+the new d, which is already the guarded drift if d is even.
+
+Finally, when J²(x) has even initial zero count it has shape
+0^(2k) B(j) 1 t (`twice_cases`). Hence in the odd train formula
+the word under J^a has shape 0 11 B(k+2s) E(j) 1 t. An even
+power gives an odd leading zero count. An odd power a = 2h+1,
+then one further return, gives L(h,h,k+2s,j,t). On L itself
+this reduces a strictly if h is odd, and stops if h is even.
+This proves the last row's test and handles the third row
+the same way. In the fourth row the even train formula gives
+a pair of inner calls on H(D(b) E(n) x). Moving 2b+1 ones past
+the pair gives 0^(2b+1) V(D(n) x). The same even count argument
+now works with extra pairs of zeros and extra pairs of J calls
+(`Aligned.lean`, `Short.lean`).
+
+Build with `cd lean && lake build GlidersBatch`. The axiom
+checks use at most `propext` and `Quot.sound`.

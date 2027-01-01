@@ -1,6 +1,6 @@
 import Decidability.M4N2.CDScan.Plain.Tests
 import Decidability.M4N2.Gliders.M3.Example
-import Decidability.M4N2.Gliders.M6.Cut
+import Decidability.M4N2.Gliders.M6.Narrow
 import Decidability.M4N2.Gliders.M7.Tests
 import Decidability.M4N2.Gliders.Scan.T19Tests
 import Decidability.M4N2.Gliders.T2.Decided
@@ -145,6 +145,16 @@ includes a second translated cycle for #14, with 438 steps per period.
 #print axioms Decidability.M4N2.Gliders.M6.sound
 #print axioms Decidability.M4N2.Gliders.M6.decider
 #print axioms Decidability.M4N2.Gliders.M6.decided_of_termination
+#print axioms Decidability.M4N2.Gliders.M6.rich
+#print axioms Decidability.M4N2.Gliders.M6.restricted_iff
+#print axioms Decidability.M4N2.Gliders.M6.even_iff
+#print axioms Decidability.M4N2.Gliders.M6.odd_iff
+#print axioms Decidability.M4N2.Gliders.M6.run_iff
+#print axioms Decidability.M4N2.Gliders.M6.evenEndReturn
+#print axioms Decidability.M4N2.Gliders.M6.oddEndReturn
+#print axioms Decidability.M4N2.Gliders.M6.oddPairD
+#print axioms Decidability.M4N2.Gliders.M6.narrow_iff
+#print axioms Decidability.M4N2.Gliders.M6.decided_of_narrow
 
 #print axioms Decidability.M4N2.Gliders.M7.returns
 #print axioms Decidability.M4N2.Gliders.M7.drift
