@@ -1084,3 +1084,60 @@ an odd final zero run, at least four initial zeros and exactly
 two ones in the first run. `Cases.lean` proves `residual_iff`
 and `decided_of_residual`. Accessibility on these two forms
 remains open. Build with `cd lean && lake build GlidersBatch`.
+
+## 26. One extra zero or a third odd run on M7
+
+The two families of §25 shrink further. It suffices to prove
+accessibility of Cross on the following words, with arbitrary
+nonnegative parameters and arbitrary finite x subject to the
+indicated exception.
+
+    single(a,i,x)     = W(a,1,i,0,01 x)
+    triple(a,i,j,m,x) = W(a+1,0,i,j,D(m) x)    exclude m=0 with x starting in 00
+
+Here is the invariant. Allow the leading zero count of W to be
+any positive number h and say the tail t is *third* if it starts
+with D(m) for some m. Each level includes all earlier levels.
+
+* Level 0 requires a third run if b = 0.
+* Level 1 requires a third run unless b = 1, j = 0 and h ≥ 2.
+  When b = 1 and i = 0 the tail cannot start in 100.
+* Level 2 excludes 1000 at the start of t when b = 0.
+* Level 3 excludes 000 at the start of t when b = 1 and j = 0.
+
+A return on a frame (a positive even number of zeros followed
+by E(b) and any word) gives level 0. For the new condition b = 0,
+peel the first two zeros as in §25. In the odd case a single
+leading zero on the intermediate word is necessary to produce
+E(0). This is impossible for R on E(b) followed by any word.
+If the inner input is itself a frame, its output has the two
+odd runs of §25 and J adds one. The even case recurses. The
+intermediate word of any two returns starting on 00 also has
+level 0 (`Third.lean`, `Level.lean`).
+
+Both R and J increase the level by one, up to 3. Induct on the
+size of the output. For J on an odd h, the new first odd run
+is the old E(b) with its first one removed. The old second
+odd run becomes the new third. For even h use J(w) = 0 R(w).
+For R on h ≥ 4, peel 00 and apply R and J in succession. For
+h = 2 and a covered input use the three explicit rules of §25.
+In particular, the four-ones rule transfers the exclusion of
+100 to that of 1000, and the two-ones rule transfers the latter
+to that of 000.
+
+The remaining case is h = 2 with t = 0^(2m+1) 1 x. Here b > 0.
+In the factorization of §25, J(0t) starts with at least two
+zeros, an even run and an odd run. Then J(0^(2j) J(0t)) has
+level 0. If its argument has an odd leading zero count, the
+new even run has length at least four. Otherwise use the frame
+result. Applying J to 00 followed by a level 0 word gives level 2
+directly in the odd case and by two inner returns in the even
+case. The remaining b operations reach level 3.
+
+Thus four initial returns suffice to reach level 3, which
+persists through covered streaks. In the first family of §25
+the odd extra zero count must be one and b = 1, j = 0. In the
+second family b = 0 forces a third odd run and the exclusion
+of 1000 gives the exception above. See `Raise.lean` and
+`Narrow.lean` for `Level.next`, `narrow_iff` and
+`decided_of_narrow`. The two accessibility claims remain open.
