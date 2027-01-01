@@ -644,7 +644,7 @@ in `R`), and `L(s, t, r)` the walker in state `s` just right of `t`'s top with `
 
 ```
 R(t, 0000w) -> R(tS, 0w)        stride: 000 -> 101, B three cells on (3 steps)
-R(t, 0001w) -> R(tM, 000w)      merge: the 1 is eaten, B one cell on (6 steps)
+R(t, 0001w) -> R(tM, 000w)      merge: the 1 is eaten, B one cell on (5 steps)
 R(t, 001w)  -> halt
 R(t, 010w)  -> L(A, t, 001w)    turn: the 1 moves one cell right
 R(t, 011w)  -> L(B, t, 000w)    turn: both 1s erased
@@ -1718,3 +1718,75 @@ number of untouched commands. The proof splits off the shortest
 prefix giving each growth, using `Next.append` for the common
 suffix. `code_decided_of_floor` takes just this claim. The claim
 itself remains open.
+
+## #5 on right blocks [Lean reduction, open]
+
+There is a second reduction, in `Few/F5/East*.lean` and namespace
+`F5.East`. Here X = 00 and Y = 010 on the **right** of B on zero,
+nearest cell first. Only two kinds of return require further work.
+The earlier reduction in `F5.Runs` uses different blocks on the left.
+
+**One scan.** On an arbitrary bit string w right of the head, write
+a(x) for a return to the left in A with 0x to its right, b(x) for
+a return in B with x to its right. The S and M tokens of the two-stack
+description above act on returns by N and M respectively. In raw bits,
+
+    M(a(x)) = b(00x)             M(b(x)) = a(x)
+    N(a(x)) = M(scan(00x))       N(b(x)) = b(010x)
+    scan(10w) = a(01w)           scan(11w) = b(000w)
+    scan(001w) = M(scan(00w))    scan(000w) = N(scan(w))
+
+These are rules for successful scans. Every such scan of w gives
+a(x) with |x| = |w| or b(x) with |x| = |w| + 1. In particular
+the extra call to scan(00x) under N is shorter than 000w. The
+single final one needs a padding zero, so we handle it separately.
+The exceptional recursive call on that one would be from 0001,
+already in the checked closed set. `Scan.total` and `entry_of_away`
+cover these boundaries. Induct on the length of the initial left
+tape for both A and B. The only possible unbounded chain remaining
+is a succession of b returns at the blank left frontier.
+
+**Block rules.** Write G(Xⁱ Y w) = Xⁱ⁺¹ Y XX w. Then
+
+    m(a(x)) = b(Xx)              m(b(x)) = a(x)
+    N(a(x)) = m(F(Xx))           N(b(x)) = b(Yx)
+    F(XYw)  = b(G(w))
+    F(XXXw) = N(N(F(w)))
+    F(XXYw) = N(m(N(F(w))))
+
+The base rule comes from the glider. The bit pattern 00010w
+reduces to M applied to the scan of 0001w. Two such moves add X,
+and the collision 00011w returns b(010000w).
+
+**Partial blocks.** For any decomposition of a finite bit string
+into blocks p and a remaining tail r, a b return either acts by
+F(p) leaving r untouched, or has a decomposition with smaller
+tail cost. The cost is twice the length plus the first bit (zero
+for the empty tail). In a collision against a leading one of r,
+the new tail may have the same length and start with zero.
+`Scan.project` proves this dichotomy, including the cases when
+the complete blocks end with X or XX. Induction on the cost and
+then on accessibility for the block iteration proves sufficiency.
+Conversely `F.scan` realizes every block return with any bit tail.
+Thus `termination_iff` equates termination on arbitrary bit words
+with termination on complete blocks.
+
+**What remains.** A leading Y cannot return, and at most two
+consecutive returns can use the glide rule. Expanding the other
+rules, every b result starting in X is b(Xz) in one of two cases
+(`Live`), with arbitrary w and intermediate words x and y.
+
+    F(w) = a(x), F(Xx) = b(y), F(Xy)  = a(z)    [XXX]
+    F(w) = a(x), F(Xx) = a(y), F(XXy) = a(z)    [XXY]
+
+`code_decided_of_live` requires only accessibility of Xz under
+the b iteration in these cases. The first case occurs. For
+every common block suffix the following return holds.
+
+    XXXXXYXXYXYXXYYYYXXXXYXYXYYY
+      → XXYXXYYYXXXXXYXXXXXYXXYYXXXYXX
+
+The result starts XXY XXY Y, which precludes a further scan.
+`Example.live`, `Example.step` and `Example.stop` verify this
+family. The reduction and the example use only `propext` and
+`Quot.sound`.
