@@ -132,6 +132,26 @@ machine computes, not a rank.
 3 digits, 2 at 5, 3 at 11, 4 at 14–16. So chain length alone sets no obstruction at these
 sizes.
 
+## 8. Extensions (2026-12-31, after the unification survey) [lean]
+
+`4x2-unify.md` maps what else `Calls` would need. Four pieces are now in `Utmost/Calls.lean`,
+and #17 still builds on them (`F17.decided` on `[propext, Quot.sound]`):
+
+- **Signed credits.** `Table` entries are `Int`, and `ok` carries an `Int` budget. A
+  non-strict `check` no longer constrains calls.
+- **`Prog.jump pre k`.** A restart on `pre ++ x` with the same left tape, whose outcome is the
+  caller's. `ok` checks that every callee bound `d1` gives a caller entry `d` with
+  `d ≤ d1 + D − cost pre`. `link` checks that the machine reaches the frame's start on the
+  new word.
+- **`Auto.bonus`.** `total` now inducts on `cost + bonus (state of the whole word)`, and calls
+  and jumps must lower that (`lower`).
+- **`Prog.none`.** `link` accepts it, `check` rejects it, and `Ev` has no rule for it.
+
+Porting #31 on these stopped at the frame. Its hand proof synchronizes at A on a 1 before a
+word starting with 0, and at B on a 0 otherwise. After `I O` the caller enters the callee's run
+in the middle, so no single `Frame` start lies on every call path of that decomposition. Either
+several frames, or inlining those rules plus a product automaton, would carry it.
+
 ## Where this leaves the lane
 
 `Utmost.Calls` makes the scan layer mechanical: infer the grammar, check it against the machine

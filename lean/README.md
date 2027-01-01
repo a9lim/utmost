@@ -122,10 +122,12 @@ non-default targets in `lakefile.toml`.
   Worked case: #7 of `(4, 2)` in `HeavyBatch`. Notes:
   `decidability/targets/4x2-steppot.md` §7.
 - `Calls.lean` — a scan's rules as data. `Prog` is a tree of reads, calls
-  (with a context cell list), returns and stops; `Ev` is its meaning on
-  words. `check` walks it with a weighted automaton and a credit table by
+  (with a context cell list), jumps (restarts on the same left tape),
+  returns, stops and unreachable leaves; `Ev` is its meaning on words.
+  `check` walks it with a weighted automaton and a signed credit table by
   (phase, input state, answer state): `bound` says every return respects the
-  table, and `total` (strict) says every word has an outcome. `link` replays
+  table, and `total` (strict) says every word has an outcome, by induction on
+  the cost plus a bonus for the state of the whole word. `link` replays
   each rule on the machine with `Macro.microN`, and `settles_or_returns`
   turns outcomes into `Reaches`. Each check is one `decide +kernel`. Worked
   case: #17 of `(4, 2)` in `Few6Batch`. Inference and the ranking search:

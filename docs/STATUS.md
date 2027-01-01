@@ -422,6 +422,9 @@ By group (`4x2-holes-groups.tsv`) they are N 1, AT 21, A 0 and T 1.
     the generic `Utmost.Calls` ([`4x2-calls.md`](../decidability/targets/4x2-calls.md)).
     Its inference closes a scan grammar on all 23 open holes, but no
     window or counter automaton ranks the restarts of #21 or #38.
+    [`4x2-unify.md`](../decidability/targets/4x2-unify.md) maps how much
+    of the 79k lines of hand proofs general theorems would carry (about a
+    third, by estimate) and what clean-up needs no new theory.
   - Of the growing tier, #37 `---0LB_1RB0RC_1LD1RC_0LB0LA` is closed in
     `Narrow2Batch` ([`4x2-growing.md`](../decidability/targets/4x2-growing.md)).
     Its step between visits on the list of 1-runs is closed-form (by the

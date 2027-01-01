@@ -17,14 +17,17 @@ This module makes the skeleton data.
 
 - `Prog` is a scan's rules as a tree: `read` a cell of the current word, `call` a scan on a
   fixed word followed by the current word and continue by its phase with its answer as the
-  current word, `ret` a phase with a fixed word prefixed to the current word, or `stop`. `Ev`
-  is its meaning on words, with no machine in it.
+  current word, `jump` to a scan of such a word whose outcome is this one's (a restart on the
+  same left tape), `ret` a phase with a fixed word prefixed to the current word, `stop`, or
+  `none` where no word arrives. `Ev` is its meaning on words, with no machine in it.
 - `check` is a *weighted automaton* ranking: an automaton reads a word from its far end, each
   cell costs a weight that depends on the automaton's state, and a table gives for each phase,
-  input state and answer state either `none` (that triple never happens) or a lower bound on
-  the fall in cost from input to answer. The check is a finite walk over the tree with automaton
-  states in place of words. `bound` says returns respect the table and `total` that with strict
-  falls at calls every word has an outcome.
+  input state and answer state either `none` (that triple never happens) or a bound `d` with
+  `cost answer + d ≤ cost input`. A negative `d` lets an answer cost more than its input. The
+  check is a finite walk over the tree with automaton states in place of words. `bound` says
+  returns respect the table, and `total` that every word has an outcome when calls and jumps
+  are on words of smaller *measure*, the cost plus a bonus for the automaton's state of the
+  whole word.
 - `link` replays each rule on the machine with `Macro`'s symbolic executor, the current word
   and the caller's left tape as free tails. `link_sound` turns an outcome into a run: a return
   reaches the caller's `back`, a stop reaches `S` (a halt, or one of the configurations `E` the
@@ -56,6 +59,10 @@ inductive Prog (p n : Nat) where
   /-- Scan `pre ++ x` with `ctx` between the callee's `lam` and the caller's left tape, then
       continue by the callee's phase with its answer as the current word. -/
   | call (pre ctx : List (Fin n)) (k : Nat) (next : Fin p → Prog p n)
+  /-- Scan `pre ++ x` on the same left tape; its outcome is this one's. -/
+  | jump (pre : List (Fin n)) (k : Nat)
+  /-- No word reaches this point (a continuation for a phase the call never returns). -/
+  | none
 
 /-- What a scan does: settle, or return a phase and an answer. -/
 inductive Out (p n : Nat) where
@@ -73,15 +80,18 @@ inductive Ev (G : Prog p n) : Prog p n → List (Fin n) → Out p n → Prop whe
   | callStop {pre ctx k next x} : Ev G G (pre ++ x) .stop → Ev G (.call pre ctx k next) x .stop
   | callRet {pre ctx k next x q y o} : Ev G G (pre ++ x) (.ret q y) → Ev G (next q) y o →
       Ev G (.call pre ctx k next) x o
+  | jump {pre k x o} : Ev G G (pre ++ x) o → Ev G (.jump pre k) x o
 
 /-! ## Weighted automata -/
 
-/-- An automaton read from the far end of a word, from `z0`, and the cost of each cell by the
-    state of the part beyond it. -/
+/-- An automaton read from the far end of a word, from `z0`, the cost of each cell by the
+    state of the part beyond it, and a bonus by the state of the whole word (in the measure
+    that calls and jumps must lower, not in the cost the table bounds). -/
 structure Auto (n a : Nat) where
   z0 : Fin a
   δ : Fin n → Fin a → Fin a
   wt : Fin n → Fin a → Nat
+  bonus : Fin a → Nat := fun _ => 0
 
 namespace Auto
 
@@ -119,31 +129,45 @@ theorem cost_append (u x : List (Fin n)) :
 
 end Auto
 
-/-- For each phase, input state and answer state: `none` if it never happens, or a lower
-    bound on the fall in cost. -/
-abbrev Table (p a : Nat) := Fin p → Fin a → Fin a → Option Nat
+/-- For each phase, input state and answer state: `none` if it never happens, or a bound `d`
+    with `cost answer + d ≤ cost input`. -/
+abbrev Table (p a : Nat) := Fin p → Fin a → Fin a → Option Int
+
+/-- A call or jump on `pre ++ x` from the current word `x` of state `c`, in a scan whose input
+    has state `ci`, lowers the measure. -/
+def lower (A : Auto n a) (ci : Fin a) (pre : List (Fin n)) (c : Fin a) (D : Int) : Bool :=
+  decide ((A.costOf pre c : Int) + A.bonus (A.colorOf pre c) < D + A.bonus ci)
 
 /-- The walk over the rules with automaton states for words. `ci` is the state of the
     scan's input, `c` that of the current word, and `D` a lower bound on how much less the
-    current word costs than the input. Calls must cost less than the input (`strict`) or no
-    more. -/
+    current word costs than the input. With `strict`, calls and jumps lower the measure. -/
 def ok (A : Auto n a) (T : Table p a) (strict : Bool) (ci : Fin a) :
-    Prog p n → Fin a → Nat → Bool
+    Prog p n → Fin a → Int → Bool
   | .read f e, c, D =>
     ((c != A.z0) || ok A T strict ci e c D) &&
       allFin n fun i => allFin a fun c' =>
         (A.δ i c' != c) || ok A T strict ci (f i) c' (D + A.wt i c')
   | .ret q pre _, c, D =>
     match T q ci (A.colorOf pre c) with
-    | some d => decide (A.costOf pre c + d ≤ D)
+    | some d => decide ((A.costOf pre c : Int) + d ≤ D)
     | none => false
   | .stop _, _, _ => true
+  | .none, _, _ => false
   | .call pre _ _ next, c, D =>
-    (if strict then decide (A.costOf pre c < D) else decide (A.costOf pre c ≤ D)) &&
+    (!strict || lower A ci pre c D) &&
       allFin p fun q => allFin a fun cy =>
         match T q (A.colorOf pre c) cy with
         | none => true
         | some d => ok A T strict ci (next q) cy (D - A.costOf pre c + d)
+  | .jump pre _, c, D =>
+    (!strict || lower A ci pre c D) &&
+      allFin p fun q => allFin a fun cy =>
+        match T q (A.colorOf pre c) cy with
+        | none => true
+        | some d1 =>
+          match T q ci cy with
+          | some d => decide (d ≤ d1 + D - A.costOf pre c)
+          | none => false
 
 /-- The ranking of `G`: the walk passes from every input state. -/
 def check (A : Auto n a) (T : Table p a) (strict : Bool) (G : Prog p n) : Bool :=
@@ -154,9 +178,9 @@ section Rank
 variable {A : Auto n a} {T : Table p a} {strict : Bool} {G : Prog p n}
 
 theorem bound_aux (hG : check A T strict G = true) :
-    ∀ {pr x o}, Ev G pr x o → ∀ ci D W, ok A T strict ci pr (A.color x) D = true →
-      A.cost x + D ≤ W → ∀ q y, o = .ret q y →
-      ∃ d, T q ci (A.color y) = some d ∧ A.cost y + d ≤ W := by
+    ∀ {pr x o}, Ev G pr x o → ∀ ci (D W : Int), ok A T strict ci pr (A.color x) D = true →
+      (A.cost x : Int) + D ≤ W → ∀ q y, o = .ret q y →
+      ∃ d, T q ci (A.color y) = some d ∧ (A.cost y : Int) + d ≤ W := by
   have root : ∀ c, ok A T strict c G c 0 = true := allFin_eq_true_iff.mp hG
   intro pr x o h
   induction h with
@@ -184,25 +208,36 @@ theorem bound_aux (hG : check A T strict G = true) :
   | callStop => intro _ _ _ _ _ _ _ e; cases e
   | @callRet pre ctx k next x q y o _ _ ih1 ih2 =>
     intro ci D W hok hW q' y' e
-    obtain ⟨d1, hd1, hle1⟩ := ih1 (A.color (pre ++ x)) 0 _ (root _) (Nat.le_refl _) q y rfl
+    obtain ⟨d1, hd1, hle1⟩ := ih1 (A.color (pre ++ x)) 0 (A.cost (pre ++ x)) (root _) (by simp) q y rfl
     simp only [ok, Bool.and_eq_true] at hok
-    have hpre : A.costOf pre (A.color x) ≤ D := by
-      cases strict <;> simp only [if_true, if_false, Bool.false_eq_true, decide_eq_true_eq]
-        at hok <;> omega
     have hn := allFin_eq_true_iff.mp (allFin_eq_true_iff.mp hok.2 q) (A.color y)
     rw [← Auto.color_append, hd1] at hn
     rw [Auto.cost_append] at hle1
     exact ih2 ci _ W hn (by omega) q' y' e
+  | @jump pre k x o _ ih =>
+    intro ci D W hok hW q y e
+    obtain ⟨d1, hd1, hle1⟩ := ih (A.color (pre ++ x)) 0 (A.cost (pre ++ x)) (root _) (by simp) q y e
+    simp only [ok, Bool.and_eq_true] at hok
+    have hn := allFin_eq_true_iff.mp (allFin_eq_true_iff.mp hok.2 q) (A.color y)
+    rw [← Auto.color_append, hd1] at hn
+    simp only at hn
+    rw [Auto.cost_append] at hle1
+    split at hn
+    · rename_i d hd
+      exact ⟨d, hd, by simp only [decide_eq_true_eq] at hn; omega⟩
+    · exact absurd hn (by simp)
 
 /-- Every return respects the table. -/
 theorem bound (hG : check A T strict G = true) {w : List (Fin n)} {q : Fin p}
     {y : List (Fin n)} (h : Ev G G w (.ret q y)) :
-    ∃ d, T q (A.color w) (A.color y) = some d ∧ A.cost y + d ≤ A.cost w :=
-  bound_aux hG h _ 0 _ (allFin_eq_true_iff.mp hG _) (Nat.le_refl _) q y rfl
+    ∃ d, T q (A.color w) (A.color y) = some d ∧ (A.cost y : Int) + d ≤ A.cost w :=
+  bound_aux hG h _ 0 _ (allFin_eq_true_iff.mp hG _) (by simp) q y rfl
 
 theorem total_aux (hG : check A T true G = true) :
-    ∀ pr x ci D W, ok A T true ci pr (A.color x) D = true → A.cost x + D ≤ W →
-      (∀ v, A.cost v < W → ∃ o, Ev G G v o) → ∃ o, Ev G pr x o := by
+    ∀ pr x ci (D : Int) (W : Nat), ok A T true ci pr (A.color x) D = true →
+      (A.cost x : Int) + D ≤ W →
+      (∀ v, A.cost v + A.bonus (A.color v) < W + A.bonus ci → ∃ o, Ev G G v o) →
+      ∃ o, Ev G pr x o := by
   intro pr
   induction pr with
   | read f e ihf ihe =>
@@ -219,10 +254,12 @@ theorem total_aux (hG : check A T true G = true) :
       exact ⟨o, .cons h⟩
   | ret q pre k => intro x _ _ _ _ _ _; exact ⟨_, .ret⟩
   | stop k => intro x _ _ _ _ _ _; exact ⟨_, .stop⟩
+  | none => intro x ci D W hok; simp [ok] at hok
   | call pre ctx k next ih =>
     intro x ci D W hok hW hv
-    simp only [ok, Bool.and_eq_true, if_true, decide_eq_true_eq] at hok
-    obtain ⟨o1, h1⟩ := hv (pre ++ x) (by rw [Auto.cost_append]; omega)
+    simp only [ok, lower, Bool.and_eq_true, Bool.not_true, Bool.false_or,
+      decide_eq_true_eq] at hok
+    obtain ⟨o1, h1⟩ := hv (pre ++ x) (by rw [Auto.cost_append, Auto.color_append]; omega)
     match o1, h1 with
     | .stop, h1 => exact ⟨_, .callStop h1⟩
     | .ret q y, h1 =>
@@ -232,13 +269,19 @@ theorem total_aux (hG : check A T true G = true) :
       rw [Auto.cost_append] at hle1
       obtain ⟨o, h2⟩ := ih q y ci _ W hn (by omega) hv
       exact ⟨o, .callRet h1 h2⟩
+  | jump pre k =>
+    intro x ci D W hok hW hv
+    simp only [ok, lower, Bool.and_eq_true, Bool.not_true, Bool.false_or,
+      decide_eq_true_eq] at hok
+    obtain ⟨o, h⟩ := hv (pre ++ x) (by rw [Auto.cost_append, Auto.color_append]; omega)
+    exact ⟨o, .jump h⟩
 
-/-- With strict falls at calls, every word has an outcome. -/
+/-- With strict falls of the measure at calls and jumps, every word has an outcome. -/
 theorem total (hG : check A T true G = true) (w : List (Fin n)) : ∃ o, Ev G G w o := by
-  generalize he : A.cost w = N
+  generalize he : A.cost w + A.bonus (A.color w) = N
   induction N using Nat.strongRecOn generalizing w with
   | _ N ih =>
-    exact total_aux hG G w (A.color w) 0 N (allFin_eq_true_iff.mp hG _) (by omega)
+    exact total_aux hG G w (A.color w) 0 (A.cost w) (allFin_eq_true_iff.mp hG _) (by simp)
       fun v hv => ih _ (he ▸ hv) v rfl
 
 end Rank
@@ -346,7 +389,8 @@ def callOK (M : TM m n) (F : Frame m n p) (c : SCfg m n) (k : Nat) (pre ctx : Li
   | _ => false
 
 /-- Every rule of `pr` replayed on the machine from `c`. After a call the caller's first
-    context cell is under the head and the callee's `rho` and answer are to its right. -/
+    context cell is under the head and the callee's `rho` and answer are to its right. A jump
+    reaches the start of a scan on the same left tape. -/
 def link (M : TM m n) (F : Frame m n p) (E : List (SCfg m n)) : Prog p n → SCfg m n → Bool
   | .read f e, c =>
     if c.R.free then
@@ -355,6 +399,8 @@ def link (M : TM m n) (F : Frame m n p) (E : List (SCfg m n)) : Prog p n → SCf
     else link M F E e c
   | .ret q pre k, c => retOK M F c k q pre
   | .stop k, c => stopOK M E c k
+  | .none, _ => true
+  | .jump pre k, c => callOK M F c k pre []
   | .call pre ctx k next, c =>
     match ctx with
     | [] => false
@@ -498,6 +544,20 @@ theorem link_sound (hG : link M F E G F.root = true) (hS : ∀ t, S (.halted t) 
         exact ⟨fun eo => rank_of_reaches hm (rank_of_reaches r1 (r2.1 eo)),
           fun q' y' eo => Reaches.trans hm (Reaches.trans r1 (r2.2 q' y' eo))⟩
       · exact absurd hl.1 (by simp)
+  | @jump pre k x o _ ih =>
+    intro c hl hx l
+    simp only [link, callOK] at hl
+    have hm := microN_good M ν₀ l x k c
+    split at hl
+    · rename_i c' hc'
+      rw [hc'] at hm
+      simp only [Res.Good] at hm
+      have e := SCfg.denote_beq hl ν₀ l x
+      rw [e, pt_denote, denote_tail c hx, List.append_nil] at hm
+      have r := ih F.root hG (fun h => absurd h (by simp [Frame.root, pt])) l
+      rw [Frame.root_denote] at r
+      exact ⟨fun eo => rank_of_reaches hm (r.1 eo), fun q y eo => Reaches.trans hm (r.2 q y eo)⟩
+    · exact absurd hl (by simp)
 
 /-- A scan that ends: it settles, or returns at `back`, for every left tape. -/
 theorem settles_or_returns (hG : link M F E G F.root = true) (hS : ∀ t, S (.halted t) = true)
