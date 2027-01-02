@@ -1,4 +1,4 @@
-import Upstream.M7N3.Fields
+import Upstream.Parity.Fields
 
 /-!
 # One control probe per slot
@@ -9,7 +9,12 @@ a drain, and does it change for the spare packet at the end of a train?
 Only the latter probes need distinct positions within a slot.
 -/
 
-namespace Upstream.M7N3
+-- The compiler selects the queue locally. See Encoding.lean.
+set_option linter.concreteInstances false
+
+namespace Upstream.Parity
+
+variable [fmt : Mode]
 
 open UTMs.Binary13 (Cell Face Rule plain)
 
@@ -24,7 +29,7 @@ theorem space : 3*S.pump+2*S.r < 3*S.last := by
   have := S.wide
   have := S.room
   unfold pump last front back u
-  omega
+  rcases rates with h | h <;> rw [h] <;> omega
 
 theorem gap : S.pump < S.last := by have := S.space; omega
 
@@ -72,13 +77,15 @@ def flip (q : Query S) := q.base K ^^ q.out K (plain .pad)
 def down (q : Query S) := q.base K ^^ q.out K .drain
 
 def tag (q : Query S) :=
-  if q.flip K then (if q.back then 193 else 1) + q.j%192 else 0
+  if q.flip K then (if q.back then 257 else 1) + q.j%batch else 0
 
-def pos (q : Query S) := S.w + q.tag K + (if q.down K then 512 else 0)
+def pos (q : Query S) := S.w + q.tag K + (if q.down K then 1024 else 0)
 
-theorem tag_bound (q : Query S) : q.tag K ≤ 384 := by unfold tag; split_ifs <;> omega
+theorem tag_bound (q : Query S) : q.tag K ≤ 512 := by
+  unfold tag
+  rcases batches with h | h <;> rw [h] <;> split_ifs <;> omega
 
-theorem bounds (q : Query S) : S.w ≤ q.pos K ∧ q.pos K ≤ S.w+896 := by
+theorem bounds (q : Query S) : S.w ≤ q.pos K ∧ q.pos K ≤ S.w+1536 := by
   have := q.tag_bound K
   unfold pos
   split <;> omega
@@ -88,7 +95,7 @@ theorem zone (q : Query S) : S.Zone (q.pos K) := by
   have := S.wide
   exact .inl ⟨by omega,by omega⟩
 
-set_option maxRecDepth 8192 in
+set_option maxRecDepth 16384 in
 theorem stamp (q : Query S) : S.stamp (q.pos K) = both (q.down K) := by
   have := q.tag_bound K
   have := S.wide
@@ -97,10 +104,10 @@ theorem stamp (q : Query S) : S.stamp (q.pos K) = both (q.down K) := by
   · apply decide_eq_false; simp only [Bool.false_eq_true,↓reduceIte]; omega
   · apply decide_eq_true; simp only [↓reduceIte]; omega
 
-set_option maxRecDepth 8192 in
+set_option maxRecDepth 16384 in
 theorem interval (q : Query S) (h : q.flip K = true) :
-    let a := if q.back then S.u+2048 else 2048
-    192*a ≤ q.j ∧ q.j < 192*a+192 := by
+    let a := if q.back then S.u+4096 else 4096
+    batch*a ≤ q.j ∧ q.j < batch*a+batch := by
   have hn : q.base K ≠ q.out K (plain .pad) := by
     intro he
     rw [flip,he,Bool.xor_self] at h
@@ -110,10 +117,10 @@ theorem interval (q : Query S) (h : q.flip K = true) :
   simp only [base,out,Address.answerAt,plain] at hn
   cases hs : q.back
   · simp only [hs,Bool.false_eq_true,↓reduceIte,Address.pre,K.blank,K.pad] at hn
-    exact change (a := 2048) long_shape (by omega) hn
+    exact change (a := 4096) long_shape (by omega) hn
   · simp only [hs,↓reduceIte,Address.post,Address.shrink,K.blank,K.pad,K.zero,
       Nat.add_zero,Nat.sub_zero] at hn
-    exact change (a := S.u+2048) short_shape (by omega) hn
+    exact change (a := S.u+4096) short_shape (by omega) hn
 
 theorem special (q t : Query S) (h : q.flip K = true) (e : q.pos K = t.pos K) : q = t := by
   have := q.tag_bound K
@@ -130,8 +137,8 @@ theorem special (q t : Query S) (h : q.flip K = true) (e : q.pos K = t.pos K) : 
     have := t.interval K hf
     apply unique
     unfold slot
-    split_ifs at * <;> omega
+    rcases batches with hb | hb <;> simp only [hb] at * <;> split_ifs at * <;> omega
 
 end Query
 
-end Upstream.M7N3
+end Upstream.Parity

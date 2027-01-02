@@ -23,7 +23,7 @@ roots = ["Utmost.TM", "Utmost.Halting", "Utmost.Universality", "Utmost.Simulatio
 [[lean_lib]]
 name = "Universality"
 srcDir = "../lean"
-roots = ["Universality.M5N4", "Universality.M7N3", "Universality.M3N7"]
+roots = ["Universality.M5N4", "Universality.M7N3", "Universality.M3N7", "Universality.M12N2"]
 
 [[lean_lib]]
 name = "Upstream"

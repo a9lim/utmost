@@ -115,6 +115,29 @@ mod tests {
     }
 
     #[test]
+    fn twelve_state_parity_queue() {
+        let m = Machine::parse_standard(
+            "1RC1RB_0RF0RA_1RE1RD_1RB1RC_0LK0RH_0RG0LK_---1LE_0RI1RH_0RJ1RI_0RL1RH_0LL1LK_0RA1LK",
+        )
+        .unwrap();
+        assert_eq!((m.states, m.symbols), (12, 2));
+        // Q followed by 15 deletes. All 24 entries are visited on 110101.
+        for (data, halt) in [("110101", 1623), ("1101", 1105)] {
+            let tape: Vec<u8> = "0101111111111111111111111111111100"
+                .bytes()
+                .chain(data.bytes())
+                .map(|b| b - b'0')
+                .collect();
+            for fuel in [halt - 1, halt, halt + 1] {
+                let fast = machine::run(&m, 0, &tape, fuel);
+                assert_eq!(fast, reference::run(&m, 0, &tape, fuel));
+                assert_eq!(fast.halted(), fuel >= halt);
+                assert_eq!(fast.steps(), fuel.min(halt));
+            }
+        }
+    }
+
+    #[test]
     fn seven_state_parity_queue() {
         let m = Machine::parse_standard(
             "1RC1RA1RB_2RD2RB2RA_1LF0RB0RB_1RC0LG0LG_---1LE2LF_0LG2LE1LF_0RA1LG2LG",

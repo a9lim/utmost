@@ -1,4 +1,4 @@
-import Upstream.M7N3.Timer
+import Upstream.Parity.Timer
 import UTMs.Binary13.Complete
 
 /-!
@@ -10,7 +10,12 @@ retains every fourth candidate until a single selection remains.
 The last scan writes a new record and broadcasts the new head bit.
 -/
 
-namespace Upstream.M7N3.Stacks
+-- The compiler selects the queue locally. See Encoding.lean.
+set_option linter.concreteInstances false
+
+namespace Upstream.Parity.Stacks
+
+variable [fmt : Mode]
 
 open List UTMs
 open UTMs.Binary13 (Controller)
@@ -99,4 +104,4 @@ theorem step {c : Binary.Config Q} {us : Memory} (hu : Stores c us)
   rw [Binary13.Stack.records,Poly.direction,ha]
   exact h.then_do hc
 
-end Upstream.M7N3.Stacks
+end Upstream.Parity.Stacks

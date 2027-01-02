@@ -1,4 +1,4 @@
-import Upstream.M7N3.Execute
+import Upstream.Parity.Execute
 
 /-!
 # Halting the row
@@ -8,7 +8,12 @@ unlabelled packets, including spares. Endpoints also enter the stop
 stage, leaving only drains after the second pass.
 -/
 
-namespace Upstream.M7N3.Board
+-- The compiler selects the queue locally. See Encoding.lean.
+set_option linter.concreteInstances false
+
+namespace Upstream.Parity.Board
+
+variable [fmt : Mode]
 
 open List UTMs Utmost
 open UTMs.Binary13 (Cell Face Rule plain Plan Job)
@@ -102,4 +107,4 @@ theorem stop {s : σ} (ho : P.order s = .halt) (bs : List Bool) (xs : List α) :
   rw [hh,Ready,Ready,D.write_rep] at h₂
   exact Opt.halts_of_reaches (h₁.trans h₂).to_reaches (D.stop _ _)
 
-end Upstream.M7N3.Board
+end Upstream.Parity.Board

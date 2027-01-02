@@ -1,4 +1,4 @@
-import Upstream.M7N3.Program
+import Upstream.M7N3.Trace
 
 /-!
 # Thirty-two bits carrying two independent answers

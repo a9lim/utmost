@@ -1,4 +1,4 @@
-import Upstream.M7N3.Control
+import Upstream.Parity.Control
 
 /-!
 # Scanning the records
@@ -9,7 +9,12 @@ the r blanks. The right copy removes its own signal from the parity it
 observes, so the two copies agree on the updated letter.
 -/
 
-namespace Upstream.M7N3.Board
+-- The compiler selects the queue locally. See Encoding.lean.
+set_option linter.concreteInstances false
+
+namespace Upstream.Parity.Board
+
+variable [fmt : Mode]
 
 open List UTMs
 open UTMs.Binary13 (Cell Face Rule plain Plan Job)
@@ -32,6 +37,7 @@ def rack (r : ℕ) (s : σ) (xs : Storage α) : Line σ α :=
 def row (r : ℕ) (s : σ) (bs : List Bool) (xs : Storage α) : Line σ α :=
   [put s .gate] ++ train r ++ buffer bs ++ [put s .endcap] ++ rack r s xs ++ [put s .tail]
 
+omit fmt in
 theorem row_ne (r : ℕ) (s : σ) (bs : List Bool) (xs : Storage α) : row r s bs xs ≠ [] :=
   by simp [row]
 
@@ -105,4 +111,4 @@ theorem scan_rack {s : σ} (ho : P.order s = .scan) (xs : Storage α) (i t : Boo
     simp only [values,map_cons,scan,Plan.result] at hy ⊢
     rw [hy]
 
-end Upstream.M7N3.Board
+end Upstream.Parity.Board

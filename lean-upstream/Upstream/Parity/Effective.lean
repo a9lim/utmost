@@ -1,4 +1,4 @@
-import Upstream.M7N3.Universal
+import Upstream.Parity.Universal
 
 /-!
 # Effective input translation
@@ -10,7 +10,12 @@ to use. Thus even a fixed choice of layout gives a primitive recursive
 translation of the varying finite input.
 -/
 
-namespace Upstream.M7N3.Stacks
+-- The compiler selects the queue locally. See Encoding.lean.
+set_option linter.concreteInstances false
+
+namespace Upstream.Parity.Stacks
+
+variable [fmt : Mode]
 
 open List UTMs Primrec Board
 open UTMs.Binary13 (Controller)
@@ -87,4 +92,4 @@ theorem payload_primrec : Primrec fun w => payload D (Binary.input q w) := by
   rw [layout_eq]
   cases w.headD false <;> rfl
 
-end Upstream.M7N3.Stacks
+end Upstream.Parity.Stacks

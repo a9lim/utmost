@@ -1,4 +1,4 @@
-import Upstream.M7N3.Answer
+import Upstream.Parity.Answer
 
 /-!
 # Answers along a growing or shrinking row
@@ -8,7 +8,12 @@ just when it reads slot s+1 of a packet. In a row of drains every slot
 answers alike.
 -/
 
-namespace Upstream.M7N3
+-- The compiler selects the queue locally. See Encoding.lean.
+set_option linter.concreteInstances false
+
+namespace Upstream.Parity
+
+variable [fmt : Mode]
 
 open List Utmost.M7N3
 open UTMs.Binary13 (Cell Rule plain slot_le)
@@ -42,7 +47,7 @@ theorem grow_at {s t : ℕ} (hs : s < S.r+1) (ht : t < S.u)
   omega
 
 theorem drain_at {s t : ℕ} {z : Mark} (hs : s < S.r-1) (ht : S.Zone t)
-    (hm : K.mark f s (t-1024) = z) (hg : S.stamp t = z) :
+    (hm : K.mark f s (t-2048) = z) (hg : S.stamp t = z) :
     At (K.packet f .drain) (s*S.u+t) z := by
   have := S.wide
   have hl := ht.lower
@@ -60,7 +65,7 @@ theorem drain_at {s t : ℕ} {z : Mark} (hs : s < S.r-1) (ht : S.Zone t)
     rw [Nat.succ_mul] at this
     omega
   rw [← hm]
-  apply (K.inside f .drain (show 1 ≤ s by omega) (by omega) (show t-1024 < S.u by omega)).cast
+  apply (K.inside f .drain (show 1 ≤ s by omega) (by omega) (show t-2048 < S.u by omega)).cast
   rw [start,Nat.sub_mul,one_mul]
   have := slot_le (U := S.u) (show 1 ≤ s by omega)
   rw [one_mul] at this
@@ -88,8 +93,8 @@ theorem grow (p : Bool) (a : Site S) {s : ℕ} (hs : s < S.r+1) :
       (s*S.u+a.pos K) a := by
   cases a with
   | copy j hj =>
-    have hh := S.sub_bound (j/48)
-    have h := K.clean f s (show 3*S.w ≤ S.sub (j/48) by omega)
+    have hh := S.sub_bound (j/(2*rate))
+    have h := K.clean f s (show 3*S.w ≤ S.sub (j/(2*rate)) by omega)
     have g := K.grow_at f hs hh.2 (fun _ => h)
     rw [h] at g
     exact g
@@ -99,7 +104,7 @@ theorem grow (p : Bool) (a : Site S) {s : ℕ} (hs : s < S.r+1) :
       have := q.range
       have hh (p : Bool) : (K.mark f s (q.pos K)).get p = false := by
         rw [K.on_grow f s q p,ite_eq_right (by omega)]
-      exact Mark.mk.injEq _ _ _ _ |>.mpr ⟨hh false,hh true⟩
+      exact congrArg₂ Upstream.M7N3.Mark.mk (hh false) (hh true)
     refine ⟨_,K.grow_at f hs (q.zone K).upper g,?_⟩
     rw [pos,K.on_grow]
     simp only [slot,Query.flip,Query.base]
@@ -110,13 +115,13 @@ theorem drain (p : Bool) (a : Site S) {s : ℕ} (hs : s < S.r-1) :
   cases a with
   | copy j hj =>
     have := S.wide
-    have hh := S.sub_bound (j/48)
-    exact K.drain_at f (t := S.sub (j/48)) hs (.inr hh) (K.clean f _ (by omega)) (Layout.off (by omega))
+    have hh := S.sub_bound (j/(2*rate))
+    exact K.drain_at f (t := S.sub (j/(2*rate))) hs (.inr hh) (K.clean f _ (by omega)) (Layout.off (by omega))
   | field q =>
-    have eq : K.mark f s (q.pos K-1024) = both (q.down K) :=
-      Mark.mk.injEq _ _ _ _ |>.mpr ⟨K.on_drain f s q false,K.on_drain f s q true⟩
+    have eq : K.mark f s (q.pos K-2048) = both (q.down K) :=
+      congrArg₂ Upstream.M7N3.Mark.mk (K.on_drain f s q false) (K.on_drain f s q true)
     exact ⟨_,K.drain_at f hs (q.zone K) eq (q.stamp K),by cases p <;> rfl⟩
 
 end Site
 
-end Upstream.M7N3
+end Upstream.Parity

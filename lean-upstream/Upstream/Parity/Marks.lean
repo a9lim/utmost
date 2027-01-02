@@ -1,15 +1,20 @@
-import Upstream.M7N3.Query
+import Upstream.Parity.Query
 
 /-!
 # Three uses of the same table
 
 The shift of an ordinary packet selects one of the finite rule's entries.
 A grower has shift zero. Its special marks become visible together only
-in the last read of a train. The drain has shift 1024 and sees the same
+in the last read of a train. The drain has shift 2048 and sees the same
 mask in every slot. The three address ranges are disjoint.
 -/
 
-namespace Upstream.M7N3
+-- The compiler selects the queue locally. See Encoding.lean.
+set_option linter.concreteInstances false
+
+namespace Upstream.Parity
+
+variable [fmt : Mode]
 
 namespace Query
 
@@ -64,7 +69,7 @@ def entry (p : Bool) (t : ℕ) (q : Query S) :=
   decide (t+K.delta v.1 v.2 = q.pos K) && (q.base K ^^ q.out K (f v.1 p v.2))
 
 @[irreducible] def flag (p : Bool) (s t : ℕ) :=
-  (S.stamp (t+1024)).get p ||
+  (S.stamp (t+2048)).get p ||
   Query.check s 1 (fun q => decide (t = q.pos K) && q.flip K) ||
   Query.check s 0 (K.entry f p t)
 
@@ -73,7 +78,7 @@ def mark (s t : ℕ) : Mark := ⟨K.flag f false s t, K.flag f true s t⟩
 variable {p : Bool} {s t : ℕ}
 
 theorem bit : (K.mark f s t).get p = true ↔
-    (S.stamp (t+1024)).get p = true ∨ K.release s t ∨ K.table f p s t := by
+    (S.stamp (t+2048)).get p = true ∨ K.release s t ∨ K.table f p s t := by
   have he : (K.mark f s t).get p = K.flag f p s t := by cases p <;> rfl
   rw [he,flag,Bool.or_eq_true,Bool.or_eq_true,or_assoc,Query.check_iff,Query.check_iff]
   simp only [release, Bool.and_eq_true,decide_eq_true_iff,Nat.add_zero]
@@ -87,19 +92,19 @@ theorem bit : (K.mark f s t).get p = true ↔
     have hi : q.pos K-t = K.base x+K.fine e := by unfold delta at h; omega
     simp only [entry,hi,K.recover,h,decide_true,Bool.true_and,hb]
 
-theorem table_range (h : K.table f p s t) : t+1024 < S.w := by
+theorem table_range (h : K.table f p s t) : t+2048 < S.w := by
   obtain ⟨q,x,e,_,he,_⟩ := h
   have := q.bounds K
   have := K.low x
   unfold delta at *
   omega
 
-theorem release_range (h : K.release s t) : S.w ≤ t ∧ t ≤ S.w+896 := by
+theorem release_range (h : K.release s t) : S.w ≤ t ∧ t ≤ S.w+1536 := by
   obtain ⟨q,_,rfl,_⟩ := h
   exact q.bounds K
 
-theorem mask_range (h : (S.stamp (t+1024)).get p = true) : S.w ≤ t+1024 ∧ t < S.w := by
-  have h' : (decide (S.w+512 ≤ t+1024 ∧ t+1024 ≤ S.w+896)) = true := by
+theorem mask_range (h : (S.stamp (t+2048)).get p = true) : S.w ≤ t+2048 ∧ t < S.w := by
+  have h' : (decide (S.w+1024 ≤ t+2048 ∧ t+2048 ≤ S.w+1536)) = true := by
     cases p <;> exact h
   have := of_decide_eq_true h'
   omega
@@ -115,14 +120,14 @@ theorem clean (s : ℕ) (h : 3*S.w ≤ t) : K.mark f s t = clear := by
       omega
     · have := K.table_range f ht
       omega
-  exact Mark.mk.injEq _ _ _ _ |>.mpr ⟨hc false, hc true⟩
+  exact congrArg₂ Upstream.M7N3.Mark.mk (hc false) (hc true)
 
 theorem on_normal (q : Query S) (x : Face A) (p : Bool) (e : Option E) :
     (K.mark f q.slot (q.pos K-K.delta x e)).get p =
       (q.base K ^^ q.out K (f x p e)) := by
   have := q.bounds K
   have := S.wide
-  have : 2048 ≤ K.delta x e := by unfold delta; have := K.low x; omega
+  have : 4096 ≤ K.delta x e := by unfold delta; have := K.low x; omega
   have : 4*K.delta x e ≤ S.w := K.high x e
   have he := Nat.sub_add_cancel (by omega : K.delta x e ≤ q.pos K)
   rw [Bool.eq_iff_iff, K.bit f]
@@ -137,10 +142,10 @@ theorem on_normal (q : Query S) (x : Face A) (p : Bool) (e : Option E) :
   · exact fun h => .inr (.inr ⟨q,x,e,rfl,he,h⟩)
 
 theorem on_drain (s : ℕ) (q : Query S) (p : Bool) :
-    (K.mark f s (q.pos K-1024)).get p = q.down K := by
+    (K.mark f s (q.pos K-2048)).get p = q.down K := by
   have := q.bounds K
   have := S.wide
-  rw [Bool.eq_iff_iff,K.bit f, Nat.sub_add_cancel (by omega : 1024 ≤ q.pos K),q.stamp K]
+  rw [Bool.eq_iff_iff,K.bit f, Nat.sub_add_cancel (by omega : 2048 ≤ q.pos K),q.stamp K]
   have hg (b : Bool) : (both b).get p = b := by cases p <;> rfl
   rw [hg]
   refine ⟨?_,fun h => .inl h⟩
@@ -165,4 +170,4 @@ theorem on_grow (s : ℕ) (q : Query S) (p : Bool) :
     · intro h; contradiction
 
 end Address
-end Upstream.M7N3
+end Upstream.Parity

@@ -1,4 +1,4 @@
-import Upstream.M7N3.Window
+import Upstream.Parity.Window
 
 /-!
 # Realizing any finite rule
@@ -8,7 +8,10 @@ make a last read, which prints a spare. A drain instead shortens the
 queue by one slot in every surviving read.
 -/
 
-namespace Upstream.M7N3
+-- The compiler selects the queue locally. See Encoding.lean.
+set_option linter.concreteInstances false
+
+namespace Upstream.Parity
 
 open List Utmost Utmost.M7N3
 open UTMs.Binary13 (Cell Face Rule plain copies copies_succ wrap)
@@ -27,6 +30,8 @@ theorem by_add (b : Bool) (n m : ℕ) : advanceBy b (n+m) = advanceBy (advanceBy
 
 theorem by_even (b : Bool) {n : ℕ} (h : n%2 = 0) : advanceBy b n = b := by
   simp [advanceBy,h]
+
+variable [fmt : Mode]
 
 namespace Address
 
@@ -125,8 +130,7 @@ theorem stop (p : Bool) (n : ℕ) : Opt.Halts tick ((Site.program K f).start p
       induction k generalizing p with
       | zero =>
         rw [Ends,Aligned.rest_zero,Program.start]
-        cases (Site.program K f).part p ++ (Site.program K f).part (!p) <;>
-          exact Opt.halts_now rfl
+        exact empty_halts (Site.probes K f p) S.positive (Site.starts K f p _) _
       | succ k ih => exact K.drain_step f p 0 k hk (ih (!p) (by omega))
     | succ n ih =>
       induction k generalizing p with
@@ -141,14 +145,15 @@ def build : Hardware f where
   program := Site.program K f
   r := S.r
   evenR := S.even
-  fine e := 64*K.fine e
+  fine e := width*K.fine e
   zero := by rw [K.zero,mul_zero]
   word x := raw (K.packet f x)
   even := K.even f
   nonempty := K.positive f
   normal := by
     intro p x e i o e' h
-    exact Site.normal K f p x e i o e' (by omega)
+    apply Site.normal K f p x e i o e'
+    rcases widths with hh | hh <;> rw [hh] at h <;> omega
   train := K.train f
   stop := K.stop f
 
@@ -158,4 +163,4 @@ def compile {A E : Type} [Listing A] [Listing E] [DecidableEq A] [DecidableEq E]
     (f : Rule A E) : Hardware f :=
   (Address.choose A E).2.build f
 
-end Upstream.M7N3
+end Upstream.Parity

@@ -1,4 +1,4 @@
-import Upstream.M7N3.Four
+import Upstream.Parity.Four
 import UTMs.Binary13.Records
 
 /-!
@@ -10,7 +10,12 @@ compares the new readings with the old ones. An insertion uses the
 same four passes to charge, grow and label one new packet.
 -/
 
-namespace Upstream.M7N3
+-- The compiler selects the queue locally. See Encoding.lean.
+set_option linter.concreteInstances false
+
+namespace Upstream.Parity
+
+variable [fmt : Mode]
 
 open List UTMs
 open UTMs.Binary13 (Cell Face Rule plain Plan Job)
@@ -121,4 +126,4 @@ abbrev Kit := Hardware (rule P)
 
 end Board
 
-end Upstream.M7N3
+end Upstream.Parity

@@ -1,4 +1,4 @@
-import Upstream.M7N3.Scan
+import Upstream.Parity.Scan
 
 /-!
 # Executing a plan
@@ -7,7 +7,12 @@ The interface between instructions hides all spare counts. A complete
 scan preserves the starting phase for the next instruction.
 -/
 
-namespace Upstream.M7N3.Board
+-- The compiler selects the queue locally. See Encoding.lean.
+set_option linter.concreteInstances false
+
+namespace Upstream.Parity.Board
+
+variable [fmt : Mode]
 
 open List UTMs Utmost
 open UTMs.Binary13 (Cell Face Rule plain Plan Job)
@@ -70,4 +75,4 @@ theorem execute {s : σ} (ho : P.order s = .scan) (bs : List Bool) (xs : List α
   have ht := point D ho .tail t t
   exact ⟨vs,t,hv,(((((hg.append hb).append hw).append he).append h).append ht)⟩
 
-end Upstream.M7N3.Board
+end Upstream.Parity.Board

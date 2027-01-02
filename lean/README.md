@@ -13,11 +13,11 @@ cd lean && lake build
 ```
 
 The default targets `Utmost`, `Decidability` and `Universality` take
-213 jobs.
+214 jobs.
 
 The separate package [`../lean-upstream`](../lean-upstream/README.md)
 builds the author's proof of `(13, 2)` with Mathlib. For `(5, 4)`,
-`(7, 3)` and `(3, 7)`, this package proves the physical queue simulations and
+`(7, 3)`, `(3, 7)` and `(12, 2)`, this package proves the physical queue simulations and
 `lean-upstream` completes the universality proofs. It compiles the shared
 sources under its own toolchain and leaves this build alone.
 
@@ -236,6 +236,10 @@ standalone witnesses use `propext` and `Quot.sound`.
   (`U★`). `halts_iff` simulates the cyclic parity queue for any power-of-two
   command period. `Upstream.M7N3.uniformWitness` and the fixed-program
   RE-completeness theorem are in `lean-upstream/`.
+- [`M12N2.lean`](Universality/M12N2.lean) — Our [`(12, 2)`](../universality/12x2-utm.md)
+  (`U★`). `lift` turns a guarded simulation through a binary queue into
+  a simulation on the table. The packet compiler and fixed-prefix
+  RE-completeness proof are in `lean-upstream/`.
 - `M5N4.lean` — Our `(5, 4)` (`U★`, PQ54): `halts_iff`, the simulation of the
   fused parity queue on the integrate-then-difference register. Its
   `uniformWitness` is in `lean-upstream/` (`Upstream.M5N4`), joined to

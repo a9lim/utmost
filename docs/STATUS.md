@@ -10,24 +10,24 @@ Last updated: 2027-01-02.
 
 ## At a glance (`[2, 14]²`)
 
-- **Open: 26 cells.**
+- **Open: 25 cells.**
   - `?` (no Collatz-like machine known): `(4, 2)` alone.
   - `c`: the Collatz-like antichain `(5, 2)`, `(3, 3)`, `(2, 4)` (Michel
     1993/2004/2014), with `(6, 2)`, `(2, 5)` and `(2, 6)` above it.
   - `C✓`: Madison's halting `3x+1` machines at `(7, 2)`, `(4, 3)`,
-    `(3, 4)` and `(2, 7)`, proved in Lean here, with 15 `C` cells above
+    `(3, 4)` and `(2, 7)`, proved in Lean here, with 14 `C` cells above
     them.
 - **Decidable antichain:** `(1, n)` for every `n`, `(2, 3)` (`D★`),
   `(3, 2)`, and `(m, 1)` for every `m`, with `(2, 2)` below them. All are
   Lean-verified.
-- **Standard universal antichain:** `(13, 2)` `U✓`, `(7, 3)` `U★`, `(5, 4)`
-  `U★`, `(4, 5)` `U✓`, `(3, 7)` `U★`, `(2, 13)` `U✓`. All 140 universal
+- **Standard universal antichain:** `(12, 2)` `U★`, `(7, 3)` `U★`, `(5, 4)`
+  `U★`, `(4, 5)` `U✓`, `(3, 7)` `U★`, `(2, 13)` `U✓`. All 141 universal
   cells of the square are Lean-verified or implied by one.
 - **Builds:**
-  - `cd lean && lake build`: 213 jobs, no Mathlib, no `sorry`.
-  - `cd lean-upstream && lake exe cache get && lake build`: 2,763 jobs with
+  - `cd lean && lake build`: 214 jobs, no Mathlib, no `sorry`.
+  - `cd lean-upstream && lake exe cache get && lake build`: 2,773 jobs with
     Mathlib. This checks `(13, 2)` by its author's proof, joins `(5, 4)`
-    to that proof and compiles binary machines for `(7, 3)` and `(3, 7)`.
+    to that proof and compiles binary machines for `(12, 2)`, `(7, 3)` and `(3, 7)`.
 
 ## Decidable antichain (every start state, every finite tape)
 
@@ -50,7 +50,22 @@ recursive reductions. `(5, 4)` is proved in `lean/` to simulate the same
 queue and joined to that proof, with the same split. The `(7, 3)` proof
 also uses the upstream controller. Its compiler numbers a list of symbols
 explicitly, so the uniform witness is executable. Its proofs use the usual
-Mathlib axioms. The `(3, 7)` machine uses the same compiler.
+Mathlib axioms. The `(3, 7)` machine uses the same compiler. The
+`(12, 2)` machine shares its packet layout and stack simulation and
+has a separate sampling theorem in `Upstream.M12N2.Trace`.
+
+- **`(12, 2)`, `U★` (here)**
+  `1RC1RB_0RF0RA_1RE1RD_1RB1RC_0LK0RH_0RG0LK_---1LE_0RI1RH_0RJ1RI_0RL1RH_0LL1LK_0RA1LK`
+  (23 moves and a halt, start in A on the leading 0).
+  - The program grows one cell at each end. Every command consumes a bit
+    of data. Sampling only between two ones keeps the return walk clear.
+    The appendants are `0111111` and `011111111`.
+  - `Utmost.M12N2.lift` transfers a guarded queue simulation to the table.
+    `Upstream.M12N2.uniformWitness` is executable and
+    `Upstream.M12N2.fixed_prefix_complete` gives RE-completeness with
+    a literal fixed prefix and variable binary suffix.
+  - [Proof and examples](../universality/12x2-utm.md). A 40-bit input
+    exercises the whole table in 1,623 steps.
 
 - **`(13, 2)`, `U✓` (`haskallcurry/UTMs`):**
   `0RB1RA_0RE1RB_1RF1RC_0RJ0LC_1RH1RA_0RI0LG_0LH1LG_1LD1LG_---1LG_0RA1RK_0RJ1RL_0RC1RM_1RL0RJ`
@@ -1222,7 +1237,7 @@ By group (`4x2-holes-groups.tsv`) they are N 1, AT 20, A 0 and T 0.
 
 ## Open: universality below the antichain
 
-The targets are `(12, 2)`, `(6, 3)`, `(4, 4)`, `(3, 6)` and `(2, 12)`.
+The targets are `(11, 2)`, `(6, 3)`, `(4, 4)`, `(3, 6)` and `(2, 12)`.
 
 ### Queue machines
 
@@ -1231,7 +1246,11 @@ The targets are `(12, 2)`, `(6, 3)`, `(4, 4)`, `(3, 6)` and `(2, 12)`.
   register and data. A pair of leftward states restores the data, and a
   separate state returns across the register.
 
-- **`(12, 2)`** ([`12x2.md`](../universality/12x2.md),
+- **`(11, 2)`**. The [binary machine](../universality/12x2-utm.md)
+  uses all 24 entries. Four states read the register, three consume a
+  queue bit and detect the empty queue, three count zeros and two return.
+
+- **Earlier `(12, 2)` approaches** ([`12x2.md`](../universality/12x2.md),
   [`12x2-2x12-ideas.md`](../universality/12x2-2x12-ideas.md),
   [`12x2-2x12-design.md`](../universality/12x2-2x12-design.md),
   [`cheap-queue.md`](../universality/cheap-queue.md)).
@@ -1240,12 +1259,13 @@ The targets are `(12, 2)`, `(6, 3)`, `(4, 4)`, `(3, 6)` and `(2, 12)`.
   - Every halt that fits makes halting decidable: equal-length tokens are
     affine over GF(2), and a pop that keeps the front `1` is one counter.
   - By job the family costs 25 entries and a halt, so a table at `(12, 2)`
-    has to break one of those lines.
+    has to break one of those lines. The new machine grows the register
+    into the vacated space and samples only at selected positions.
   - `T12a`, with 12 states and 23 instructions + halt, runs a new queue CQ.
     CQ's read integrates and it pushes like a fair coin, so it is very
     probably not universal.
   - A reader that exits without `0 0` frees `F` only if the marker's
-    double zero goes too, and that costs an entry on every layout tried. So
+    double zero goes too, and that cost an entry on the layouts below. So
     the reader would need eight entries. None of four states exists under
     the bare walk (all right-moving tables, and one or two left moves,
     searched to the end); the cheapest clean reader has nine, which brings
@@ -1424,8 +1444,8 @@ can't see.
   - `R110D122` at `(12, 2)`:
     `1LK1RB_0RA1RE_1RA1RG_1RA0RF_1RA1RC_1RA1RD_1RH1RD_1LI1LJ_0LH1LI_---1LK_0LL1LK_0RB1LK`.
     Each cell is written as a marker `1` and its value.
-  - So one theorem, `R110.Universal eventD`, would make `(12, 2)`, `(6, 3)`
-    and `(3, 6)` universal.
+  - The same hypothesis `R110.Universal eventD` would settle `(6, 3)` and
+    `(3, 6)` and give another proof at `(12, 2)`.
 - **Whether `Universal eventD` holds is open**
   ([`rule110-eventd.md`](../universality/rule110-eventd.md)).
   - The halt half works in isolation. A dark wall with a parked `C1` fires

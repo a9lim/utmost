@@ -17,6 +17,8 @@ namespace Upstream.M3N7
 open UTMs Utmost.M3N7 Primrec
 open M7N3.Stacks (Kit commands)
 
+local instance : Parity.Mode := .short
+
 theorem transfer {cs : Word} {d : ℕ} (h : cs.length = 2^d) (w : Word) :
     Utmost.HaltsFrom machine 0 (Utmost.Tape.ofList (input cs w)) ↔
     Utmost.HaltsFrom Utmost.M7N3.machine 0 (Utmost.Tape.ofList (Utmost.M7N3.input cs w)) := by

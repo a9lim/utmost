@@ -214,9 +214,9 @@ fn frontier_mark(m: u8, n: u8) -> &'static str {
     const DECIDED_BY_2009: &[(u8, u8)] = &[(2, 2), (3, 2)];
     // Standard universal, kernel-checked in `lean/`: found here, found elsewhere since
     // 2009, and found by 2009 (Kudlek and Rogozhin's `(3, 9)`, Neary and Woods's
-    // `(5, 5)`). `(13, 2)`, `(5, 4)`, `(7, 3)` and `(3, 7)` use Mathlib and the
-    // upstream stack simulation in `lean-upstream/`.
-    const UTM_FIRST: &[(u8, u8)] = &[(3, 7), (3, 8), (5, 4), (7, 3), (8, 3)];
+    // `(5, 5)`). `(13, 2)`, `(12, 2)`, `(5, 4)`, `(7, 3)` and `(3, 7)` use Mathlib
+    // and the upstream stack simulation in `lean-upstream/`.
+    const UTM_FIRST: &[(u8, u8)] = &[(3, 7), (3, 8), (5, 4), (7, 3), (8, 3), (12, 2)];
     const UTM_SINCE_2009: &[(u8, u8)] = &[(2, 13), (2, 14), (4, 5), (13, 2), (14, 2)];
     const UTM_BY_2009: &[(u8, u8)] = &[(3, 9), (5, 5)];
     // Claims not yet verified here: none at present.

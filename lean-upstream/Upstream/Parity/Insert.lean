@@ -1,4 +1,4 @@
-import Upstream.M7N3.Execute
+import Upstream.Parity.Execute
 
 /-!
 # Insertion at the front of the rack
@@ -9,7 +9,12 @@ endcap on the left of the waiting row and converts the old endcap
 to the right endpoint of the new record.
 -/
 
-namespace Upstream.M7N3.Board
+-- The compiler selects the queue locally. See Encoding.lean.
+set_option linter.concreteInstances false
+
+namespace Upstream.Parity.Board
+
+variable [fmt : Mode]
 
 open List UTMs
 open UTMs.Binary13 (Cell Face Rule plain Plan Job)
@@ -107,4 +112,4 @@ theorem seal_record {x : α} (ho : P.order s = .make (.seal x) t) (xs : List α)
   simpa only [row,rack,flatMap_cons,buffer,map_cons,map_nil,map_replicate,record,spares,
     replicate_zero,train,append_assoc,cons_append,nil_append,close,new,enterGate,exitGate] using h
 
-end Upstream.M7N3.Board
+end Upstream.Parity.Board

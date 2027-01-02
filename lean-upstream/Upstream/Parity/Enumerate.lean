@@ -1,4 +1,4 @@
-import Upstream.M7N3.Stacks
+import Upstream.Parity.Stacks
 
 /-!
 # Explicit finite alphabets for the compiler
@@ -8,7 +8,7 @@ these under the constructors of the scan, stack and packet controllers.
 This fixes the order of the addresses without choosing a bijection.
 -/
 
-namespace Upstream.M7N3
+namespace Upstream.Parity
 
 open UTMs.Binary13 (Controller Job)
 open UTMs.Binary13.Plan (Role Pulse)
@@ -64,4 +64,4 @@ instance : Listing (Label T U) where
   mem x := by cases x <;> simp [List.mem_flatMap,mem]
 
 end Listing
-end Upstream.M7N3
+end Upstream.Parity

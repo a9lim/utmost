@@ -52,7 +52,7 @@ machines only need a simulation proof against an intermediate model:
 | `(4, 5)` | 20 | `U✓` | `haskallcurry/UTMs`, gated bit queue via `WordQueueWitness` (`4x5-machine.md`) | **`(4, 4)`, `(3, 5)`** — all 20 entries used; `(4, 4)` see `(5, 4)`'s row; at `(3, 5)` nothing known fits (`4x4-3x5.md`) |
 | `(5, 4)` | 20 | `U★` | Found & proved here, `haskallcurry`'s parity queue fused on an integrate-then-difference register (`5x4-architectures.md`); joined to the `(13, 2)` proof in `lean-upstream/` | **`(4, 4)`** — all 20 entries used; every register-driven queue table there runs `IPQ44`'s system, whose universality is open and looks very unlikely (`4x4-design.md`, `ipq44-core.md`) |
 | `(7, 3)` | 21 | `U★` | Found & proved here, parity queue with tokens `10` and `110` ([`7x3.md`](7x3.md)) | **`(6, 3)`** — all 21 entries used. The Rule 110 route at `(6, 3)` depends on `R110.Universal eventD`. |
-| `(13, 2)` | 26 | `U✓` | `haskallcurry/UTMs`, parity-based bit queue, verified via upstream Lean + Mathlib in `lean-upstream/` (`13x2.md`) | **`(12, 2)`** — all 26 entries used; 22 halt-free 24-instr tables run the parity queue, and every halt that fits is decidable (`12x2.md`, `12x2-2x12-ideas.md`); `R110D122` is universal if `R110.Universal eventD` holds (`rule110-ends.md`) |
+| `(12, 2)` | 24 | `U★` | Found & proved here, a paired register and a queue sampled between two ones ([`12x2-utm.md`](12x2-utm.md)) | **`(11, 2)`** — the binary table uses all 24 entries including the explicit halt. |
 
 ## Current walls and paradigm leads
 
@@ -81,10 +81,15 @@ machines only need a simulation proof against an intermediate model:
   systems (given Madison's compact unary `3x+1` machines at `(7, 2)`,
   `(4, 3)`, `(3, 4)`, `(2, 7)`), binary tag systems (Halava & Salo
   `arXiv:2612.09469`; costed and retired in `binary-tag.md`).
+- **Binary parity queue (`(12, 2)`).** A command frees one data cell.
+  The register gains that cell and a blank at its other end. The program
+  selects only safe samples, so two states suffice for the return. The
+  packet compiler is shared with the short parity queue.
 - **Rule 110 on finite rows:** detectors at `(12, 2)`, `(6, 3)` and `(3, 6)`
   halt exactly when a `D` glider reaches the ether's wall (`R110D122`,
-  `R110D63`, `R110D36`, in Lean), so `R110.Universal eventD` would move all
-  three; whether it holds is open (`rule110-eventd.md`).
+  `R110D63`, `R110D36`, in Lean), so `R110.Universal eventD` would move
+  `(6, 3)` and `(3, 6)` and give a second proof at `(12, 2)`. Whether it
+  holds is open (`rule110-eventd.md`).
 
 Fuzz-testing candidate machines and encoders against hundreds of random
 systems via `utmost` or Python scripts under `scripts/` before formalizing
@@ -99,6 +104,8 @@ catches encoding edge cases early.
 - [`5x4-architectures.md`](5x4-architectures.md) — Our `(5, 4)` machine
   (`PQ54`, the integrate-then-difference register), its Lean proof and join,
   and the `(4, 4)` account (`IPQ44`).
+- [`12x2-utm.md`](12x2-utm.md) — The binary machine, its moving program,
+  the two output words and the proof of safe sampling.
 - [`13x2.md`](13x2.md) — `haskallcurry`'s `(13, 2)` parity-queue machine,
   upstream proof size, and parity-queue tests at `(7, 3)` and `(3, 7)`.
 - [`8x3.md`](8x3.md) — Our `(8, 3)` machine (`INV`, reversed register + inverted queue).

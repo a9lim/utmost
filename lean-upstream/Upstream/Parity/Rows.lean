@@ -1,4 +1,4 @@
-import Upstream.M7N3.Build
+import Upstream.Parity.Build
 
 /-!
 # Reading a row of packets
@@ -8,7 +8,10 @@ on how many packets were printed. We use `Pass` for fragments of one
 read, including fragments with open displacements at their ends.
 -/
 
-namespace Upstream.M7N3
+-- The compiler selects the queue locally. See Encoding.lean.
+set_option linter.concreteInstances false
+
+namespace Upstream.Parity
 
 open List Utmost
 open UTMs.Binary13 (Cell Face Rule plain copies)
@@ -27,6 +30,7 @@ theorem by_base (p : Bool) (n : ℕ) : advanceBy p n = (p ^^ advanceBy false n) 
   unfold advanceBy
   split <;> cases p <;> rfl
 
+variable [fmt : Mode]
 variable {A E : Type} {f : Rule A E} (D : Hardware f)
 
 abbrev Row (A E : Type) := List (Cell A E)
@@ -87,4 +91,4 @@ theorem run (h : Pass D p none x none y) (hn : x ≠ []) :
 
 end Pass
 
-end Upstream.M7N3
+end Upstream.Parity

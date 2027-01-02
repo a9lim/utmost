@@ -1,4 +1,4 @@
-import Upstream.M7N3.Trace
+import Upstream.Parity.Encoding
 import UTMs.Binary13.Device
 
 /-!
@@ -9,7 +9,12 @@ the program about to run is a bit of information available to the decoder.
 Every extra packet printed by a train toggles this bit downstream.
 -/
 
-namespace Upstream.M7N3
+-- The compiler selects the queue locally. See Encoding.lean.
+set_option linter.concreteInstances false
+
+namespace Upstream.Parity
+
+variable [fmt : Mode]
 
 open List UTMs.Binary13 Utmost
 open Utmost.M7N3 (parity)
@@ -25,6 +30,7 @@ variable (P : Program)
 
 def start (b : Bool) (x : Word) : Utmost.M7N3.Queue := (P.part b ++ P.part (!b), x)
 
+omit fmt in
 theorem power (b : Bool) : (P.part b ++ P.part (!b)).length = 2^(P.d+1) := by
   rw [length_append, P.size, P.size, Nat.pow_succ, Nat.mul_two]
 
@@ -134,4 +140,4 @@ theorem positive {xs} (h : xs ≠ []) : D.write xs ≠ [] := by
 
 end Hardware
 
-end Upstream.M7N3
+end Upstream.Parity

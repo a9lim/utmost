@@ -1,5 +1,5 @@
-import Upstream.M7N3.Insert
-import Upstream.M7N3.Shutdown
+import Upstream.Parity.Insert
+import Upstream.Parity.Shutdown
 import UTMs.Binary13.Modulo
 
 /-!
@@ -12,7 +12,12 @@ chosen before r. The timer acts as a prefix XOR register by the upstream
 restores the timer.
 -/
 
-namespace Upstream.M7N3.Timer
+-- The compiler selects the queue locally. See Encoding.lean.
+set_option linter.concreteInstances false
+
+namespace Upstream.Parity.Timer
+
+variable [fmt : Mode]
 
 open List UTMs
 open UTMs.Binary13 (Controller)
@@ -109,4 +114,4 @@ theorem halt (s : σ) (xs : List α) (hs : C.stop s = true) :
     Stops D (.run s) [] (data xs (clock D.r)) :=
   stop D (by simp [Controller.plan,Controller.order,hs]) [] _
 
-end Upstream.M7N3.Timer
+end Upstream.Parity.Timer

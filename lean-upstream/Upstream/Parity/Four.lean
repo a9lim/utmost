@@ -1,4 +1,4 @@
-import Upstream.M7N3.Rows
+import Upstream.Parity.Rows
 
 /-!
 # Four consecutive passes through a row
@@ -15,7 +15,12 @@ original phase. The proofs below compose rectangles of this diagram
 horizontally before running a full row vertically.
 -/
 
-namespace Upstream.M7N3
+-- The compiler selects the queue locally. See Encoding.lean.
+set_option linter.concreteInstances false
+
+namespace Upstream.Parity
+
+variable [fmt : Mode]
 
 open List Utmost
 open UTMs.Binary13 (Cell Face Rule plain)
@@ -119,4 +124,4 @@ theorem complete (h : Four D t false t idle idle x y) (hx : x â‰  []) (hy : y â‰
 
 end Four
 
-end Upstream.M7N3
+end Upstream.Parity

@@ -1,4 +1,4 @@
-import Upstream.M7N3.Effective
+import Upstream.Parity.Effective
 
 /-!
 # A standard universal Turing machine with seven states and three symbols
@@ -11,7 +11,9 @@ register for which varying the data alone gives an RE-complete halting
 problem under primitive recursive reductions.
 
 The physical simulation is in `Universality.M7N3`. The two programs,
-packet compiler and four-pass scan are in `Upstream.M7N3` submodules.
+packet compiler and four-pass scan are shared with the twelve-state
+machine in `Upstream.Parity`. The sampling rule and the tile schedules
+are in `Upstream.M7N3.Trace` and `Upstream.M7N3.Tile`.
 The source stack controller and the computability definitions come from
 the pinned `haskallcurry/UTMs` package.
 -/
@@ -19,6 +21,41 @@ the pinned `haskallcurry/UTMs` package.
 namespace Upstream.M7N3
 
 open UTMs Utmost.M7N3 Primrec
+
+local instance : Parity.Mode := .short
+
+abbrev kit {Q : Type} [DecidableEq Q] (M : Binary.Machine Q) := Parity.kit M
+
+namespace Stacks
+
+abbrev Kit {Q : Type} (M : Binary.Machine Q) := Parity.Stacks.Kit M
+
+variable {Q : Type} {M : Binary.Machine Q} (D : Kit M)
+
+abbrev commands := Parity.Stacks.commands D
+abbrev payload := Parity.Stacks.payload D
+
+theorem payload_primrec (q : Q) : Primrec fun w => payload D (Binary.input q w) :=
+  Parity.Stacks.payload_primrec D q
+
+def word (c : Binary.Config Q) := input (commands D) (payload D c)
+
+theorem correct (c : Binary.Config Q) :
+    Utmost.HaltsFrom machine 0 (Utmost.Tape.ofList (word D c)) ↔ UTMs.Halts M.step c :=
+  (Utmost.M7N3.halts_iff (D.program.power false) (payload D c)).trans
+    (((Parity.Stacks.simulates D).halts_iff (Parity.Stacks.initial D c)).trans halts_opt.symm)
+
+end Stacks
+
+theorem universal {Q : Type} [DecidableEq Q] (M : Binary.Machine Q) (c : Binary.Config Q) :
+    Utmost.HaltsFrom machine 0
+      (Utmost.Tape.ofList (Stacks.word (kit M) c)) ↔ UTMs.Halts M.step c :=
+  Stacks.correct _ _
+
+def uniformWitness : Utmost.UniformUTMWitness machine where
+  startState := 0
+  encodeTape M q t := Utmost.Tape.ofList (Stacks.word (kit (toBinary M)) ⟨q,untape t⟩)
+  correct M q t := (universal (toBinary M) ⟨q,untape t⟩).trans (halts_toBinary M q t)
 
 theorem input_primrec (cs : Word) : Primrec (input cs) :=
   list_append.comp (const (bits (Register.encode cs))) (list_cons.comp (const 0)
