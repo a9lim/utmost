@@ -1,0 +1,171 @@
+import Upstream.M7N3.Strip
+import UTMs.Binary13.Scale
+
+/-!
+# Dimensions and addresses of packets
+
+A slot holds 64w units. One of the two programs consumes r slots and
+prints the token count of r+1 slots. The tape length of that output
+depends on how many of the tokens are short. Taking w and r to be
+powers of two suffices for the cyclic command encoder.
+
+A normal packet shifts the start of the common lookup table by its
+letter address. The displacement on arrival adds a second address.
+-/
+
+namespace Upstream.M7N3
+
+open UTMs.Binary13 (Face Cell Rule plain)
+
+structure Layout where
+  w : ℕ
+  r : ℕ
+  d : ℕ
+  wide : 100000 ≤ w
+  room : 1000000*w < r
+  even : r%2 = 0
+  power : r*(64*(64*w)) = 2^d
+
+namespace Layout
+
+variable (S : Layout)
+
+def u := 64*S.w
+def size := 64*S.u
+def span := S.r*S.size
+def slots := S.r-131
+def front := 24*S.u
+def middle := 24*(S.slots*S.u)
+def back := 24*(131*S.u)
+def count := 24*((S.r+1)*S.u)
+
+theorem large : 200 < S.r := by have := S.wide; have := S.room; omega
+theorem pos : 0 < S.u := by unfold u; have := S.wide; omega
+theorem positive : 0 < S.count := by
+  exact Nat.mul_pos (by decide) (Nat.mul_pos (Nat.succ_pos _) S.pos)
+theorem span_eq : S.span = 2^S.d := S.power
+theorem slots_eq : S.slots + 131 = S.r := by unfold slots; have := S.large; omega
+
+theorem units : S.u+S.slots*S.u+131*S.u = (S.r+1)*S.u := by
+  have h := congrArg (· * S.u) S.slots_eq
+  rw [Nat.add_mul] at h
+  rw [Nat.succ_mul S.r]
+  omega
+
+theorem parts : S.count = S.front+S.middle+S.back := by
+  rw [count,← S.units,front,middle,back]; omega
+
+def pick (n : ℕ) : { S : Layout // n ≤ S.w } := by
+  let k := Nat.clog 2 (100000+n)
+  let w := 2^k
+  have h : 100000+n ≤ w := Nat.le_pow_clog (by decide) _
+  refine ⟨⟨w,1048576*w,k+k+32,by omega,by omega,by omega,?_⟩,show n ≤ w by omega⟩
+  rw [Nat.pow_add,Nat.pow_add,show 2^32 = 4294967296 by decide]
+  unfold w
+  ring
+
+end Layout
+
+/-- A list covering the alphabet, with no restriction on duplicates. -/
+class Listing (T : Type) where
+  elems : List T
+  mem : ∀ t : T, t ∈ elems
+
+structure Address (S : Layout) (A E : Type) where
+  base : Face A → ℕ
+  fine : Option E → ℕ
+  blank : base .blank = 2048
+  pad : base .pad = 2049
+  zero : fine none = 0
+  low : ∀ x, 2048 ≤ base x
+  high : ∀ x e, 4*(base x+fine e) ≤ S.w
+  read : ℕ → Face A × Option E
+  recover : ∀ x e, read (base x + fine e) = (x,e)
+
+namespace Address
+
+variable {S : Layout} {A E : Type} (K : Address S A E)
+
+def delta (x : Face A) (e : Option E) := K.base x + K.fine e
+
+theorem base_bound (x : Face A) : 4*K.base x ≤ S.w := by
+  simpa only [K.zero, Nat.add_zero] using K.high x none
+
+theorem fine_bound (e : Option E) : 4*K.fine e ≤ S.w := by
+  have := K.high .blank e
+  omega
+
+theorem unique (x : Face A) (e : Option E) (y : Face A) (g : Option E)
+    (h : K.base x + K.fine e = K.base y + K.fine g) : x = y ∧ e = g :=
+  Prod.mk.inj ((K.recover x e).symm.trans ((congrArg K.read h).trans (K.recover y g)))
+
+section
+open Listing
+
+private def rank (T : Type) [Listing T] [DecidableEq T] : Option T → ℕ
+  | none => 0
+  | some x => elems.idxOf x + 1
+
+private def unrank (T : Type) [Listing T] : ℕ → Option T
+  | 0 => none
+  | i+1 => elems[i]?
+
+private theorem top {T : Type} [Listing T] [DecidableEq T] (x : Option T) :
+    rank T x < (elems (T := T)).length + 1 := by
+  cases x with
+  | none => exact Nat.succ_pos _
+  | some x => exact Nat.succ_lt_succ (List.idxOf_lt_length_iff.mpr (mem x))
+
+private theorem left_inverse {T : Type} [Listing T] [DecidableEq T] (x : Option T) :
+    unrank T (rank T x) = x := by
+  cases x with
+  | none => rfl
+  | some x => exact List.getElem?_idxOf (mem x)
+
+private def value : Face A → Option A
+  | .letter x => some x
+  | _ => none
+
+private def extra : Face A → ℕ
+  | .pad => 1
+  | _ => 0
+
+private def decode (A : Type) [Listing A] (i j : ℕ) : Face A :=
+  match unrank A i with
+  | some x => .letter x
+  | none => if j = 0 then .blank else .pad
+
+/-- The low bit separates blank and pad. In the remaining bits,
+the quotient and remainder by m encode a letter and a message. -/
+def choose (A E : Type) [Listing A] [Listing E] [DecidableEq A] [DecidableEq E] :
+    Σ S : Layout, Address S A E := by
+  let m := (elems (T := E)).length+1
+  let n := (elems (T := A)).length
+  obtain ⟨S,h⟩ := Layout.pick (4*(2049+2*(m*n + m)))
+  have hb (x : Face A) : extra x ≤ 1 := by cases x <;> simp [extra]
+  refine ⟨S,⟨fun x => 2048 + 2*(m*rank A (value x)) + extra x,
+    fun e => 2*rank E e,?_,?_,rfl,?_,?_,
+    fun i => (decode A ((i-2048)/2/m) (i%2), unrank E ((i-2048)/2%m)),?_⟩⟩
+  · simp [value,rank,extra]
+  · simp [value,rank,extra]
+  · intros; omega
+  · intro x e
+    have : m*rank A (value x) ≤ m*n := Nat.mul_le_mul_left m (Nat.le_of_lt_succ (top (value x)))
+    have : rank E e < m := top _
+    have := hb x
+    omega
+  · intro x e
+    have := hb x
+    have he : rank E e < m := top _
+    let i := 2048 + 2*(m*rank A (value x)) + extra x + 2*rank E e
+    have hi : (i-2048)/2 = m*rank A (value x) + rank E e := by unfold i; omega
+    have hj : i%2 = extra x := by unfold i; omega
+    change (decode A ((i-2048)/2/m) (i%2), unrank E ((i-2048)/2%m)) = _
+    rw [hi,hj,Nat.mul_add_div (by omega),Nat.div_eq_of_lt he,Nat.add_zero,
+      Nat.mul_add_mod,Nat.mod_eq_of_lt he,left_inverse,decode,left_inverse]
+    cases x <;> rfl
+
+end
+end Address
+
+end Upstream.M7N3

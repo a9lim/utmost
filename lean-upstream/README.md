@@ -2,18 +2,15 @@
 
 A second Lake package, apart from [`../lean`](../lean/README.md). `../lean`
 is standalone Lean 4 without Mathlib, and every proof in it is written in
-this repository's definitions. This package is for a cell whose proof exists
-elsewhere in Lean and is not carried over: it requires the other repository
-at one commit, builds it with Mathlib, and proves that the machine it is
-about is the machine `Utmost.TM m n` of this repository.
-
-Two cells are checked this way: `(13, 2)` by its author's proof, and
-`(5, 4)` by a simulation proved in `../lean` joined to that proof.
+this repository's definitions. This package uses the upstream binary Turing
+machine and stack proofs with Mathlib. It joins them to the definition of
+`Utmost.TM m n` shared with the standalone package.
 
 | Cell | Source | Here |
 | --- | --- | --- |
 | `(13, 2)` | [`haskallcurry/UTMs`](https://github.com/haskallcurry/UTMs) at commit `07f5d3c9b6a13ef50f8909d20ffa34b7a13f5e09`, `UTMs/Binary13/` | `Upstream/M13N2.lean` |
 | `(5, 4)` | PQ54, found here; `Utmost.M5N4.halts_iff` in `../lean/Universality/M5N4.lean` | `Upstream/M5N4.lean` |
+| `(7, 3)` | [Short parity queue](../universality/7x3.md), found here, and the upstream stack controller | [`Upstream/M7N3.lean`](Upstream/M7N3.lean) and [`Upstream/M7N3/`](Upstream/M7N3/) |
 
 ## Building
 
@@ -27,7 +24,7 @@ Lean `v4.37.0` (`lean-toolchain`) and Mathlib `v4.37.0`, both fixed by
 `lake-manifest.json` with the revisions of Mathlib's own dependencies. On an
 M5 Max, with Mathlib from the cache, the 287 modules of the source that the
 `(13, 2)` theorems need (of its 380) take 52 seconds of wall time, and the
-files here a few seconds more: 2,699 jobs in all. The package
+full build including `(7, 3)` has 2,759 jobs. The package
 directory `.lake/` comes to 7.9 GB, nearly all of it Mathlib, and is not in
 git.
 
@@ -99,18 +96,38 @@ both, and for their `universal` and `words_complete`.
 witness is `noncomputable` for the reason the `(13, 2)` one is, and the
 computability is in `words_complete`.
 
+## What is proved for the `(7, 3)`
+
+`Upstream.M7N3.uniformWitness` is executable. `Enumerate.lean` forms
+lists of all possible letters and messages from the finite lists in a
+source machine. `Layout.lean` assigns them addresses, and `Marks.lean`
+decodes the address at each query. The compiler constructs both the
+program and the data. Its tapes are far too large to materialize for a
+general simulation.
+
+`fixed_program_complete` gives one power-of-two command period with
+RE-complete halting as a function of its binary queue. `words_complete`
+allows any ternary word from state A, and `halting_complete` allows any
+configuration. All three use primitive recursive reductions. The axiom
+audit for these results and the uniform witness gives `propext`,
+`Classical.choice` and `Quot.sound`. The standalone simulation
+`Utmost.M7N3.halts_iff` uses only `propext` and `Quot.sound` under Lean 4.32.2.
+
+See the [construction and proof map](../universality/7x3.md).
+
 ## How the model of `../lean` gets here
 
 `lakefile.toml` declares a library `Utmost` with `srcDir = "../lean"` and
 the roots `Utmost/TM.lean`, `Halting.lean`, `Universality.lean`,
 `Simulation.lean`, `Sweep.lean` and `OptStep.lean`, and a library
-`Universality` with the one root `Universality/M5N4.lean`. The same files
+`Universality` with roots `Universality/M5N4.lean` and
+`Universality/M7N3.lean`. The same files
 are compiled a second time, by this package's Lean and into this
 package's `.lake/`. `../lean` is not a Lake dependency of this package: as
 one, a build here would rebuild `../lean/.lake/build` under another
 toolchain, the emitted tables of `(2, 3)` and `(3, 2)` with it.
 
-The three files compile under `v4.37.0` as they are. One thing to know
+The shared files compile under `v4.37.0` as they are. One thing to know
 when writing against `Utmost.step` from outside its file, in either
 toolchain: two `match` expressions that print alike and come from different
 definitions are not unfolded against each other by `rfl`, so a lemma that

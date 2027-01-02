@@ -96,6 +96,23 @@ mod tests {
     }
 
     #[test]
+    fn seven_state_parity_queue() {
+        let m = Machine::parse_standard(
+            "1RC1RA1RB_2RD2RB2RA_1LF0RB0RB_1RC0LG0LG_---1LE2LF_0LG2LE1LF_0RA1LG2LG",
+        )
+        .unwrap();
+        assert_eq!((m.states, m.symbols), (7, 3));
+        // QDDD on data 10 visits all 21 entries, including the halt on E0.
+        let tape = [2, 1, 1, 2, 0, 2, 1];
+        for fuel in [193, 194, 195] {
+            let fast = machine::run(&m, 0, &tape, fuel);
+            assert_eq!(fast, reference::run(&m, 0, &tape, fuel));
+            assert_eq!(fast.halted(), fuel >= 194);
+            assert_eq!(fast.steps(), fuel.min(194));
+        }
+    }
+
+    #[test]
     fn baseline_neary_woods_utms_parse_and_roundtrip() {
         let cases = [
             (

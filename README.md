@@ -8,9 +8,9 @@ Companion to [blam](https://github.com/a9lim/blam). `utmost` maps and compresses
 the gap between **decidable** and **standard universal** single-tape
 deterministic Turing machines (finite-support initial tape on a blank
 background, explicit halting transition), with a zero-dependency Rust engine
-and a standalone Lean 4 proof kernel (no Mathlib, no `sorry`). `(13, 2)` is
-verified by its author's own Lean + Mathlib proof, and `(5, 4)` is joined to
-it, in a separate package ([`lean-upstream/`](lean-upstream/README.md)).
+and a standalone Lean 4 proof kernel (no Mathlib, no `sorry`). The proofs of
+`(13, 2)`, `(5, 4)` and `(7, 3)` also use the Lean + Mathlib package
+[`lean-upstream/`](lean-upstream/README.md).
 
 Writeup: [**Compressing the Small Turing Machine Frontier**](https://a9l.im/blog/small-turing-machine-frontier) ([PDF](https://a9l.im/small-turing-machine-frontier.pdf), source in [`writeups/`](writeups/frontier.tex)).
 
@@ -34,7 +34,7 @@ Everything outside this square is settled: `m = 1` (Hermann 1968) and `n = 1`
 (trivial) are **decidable** (kernel-checked for all `n` and `m` in
 `lean/Decidability/OneState.lean` and `OneSymbol.lean`); `m ≥ 15, n ≥ 2`
 (dominated by `(13, 2)`) and `n ≥ 15, m ≥ 2` (dominated by `(2, 13)`) are
-**standard universal**. **28 cells** remain open.
+**standard universal**. **27 cells** remain open.
 
 | m \ n | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 |
 |------:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
@@ -43,7 +43,7 @@ Everything outside this square is settled: `m = 1` (Hermann 1968) and `n = 1`
 | **4** | ? | C✓ | C | U✓ | U | U | U | U | U | U | U | U | U |
 | **5** | c | C | U★ | U | U | U | U | U | U | U | U | U | U |
 | **6** | c | C | U | U | U | U | U | U | U | U | U | U | U |
-| **7** | C✓ | C | U | U | U | U | U | U | U | U | U | U | U |
+| **7** | C✓ | U★ | U | U | U | U | U | U | U | U | U | U | U |
 | **8** | C | U★ | U | U | U | U | U | U | U | U | U | U | U |
 | **9** | C | U | U | U | U | U | U | U | U | U | U | U | U |
 | **10** | C | U | U | U | U | U | U | U | U | U | U | U | U |
@@ -81,9 +81,13 @@ The marked cells:
   unary halting `3x+1` machines, proved here (`halts_iff_collatz` in
   `lean/Decidability/Collatz/`; [`collatz-7x2.md`](decidability/collatz-7x2.md),
   [`collatz-unary.md`](decidability/collatz-unary.md)).
-- `U★`, found and proved here (`lean/Universality/`):
+- `U★`, found and proved here
   - **`(8, 3)`**, 23 instructions + halt: reversed-register Grill Tag
     ([`8x3.md`](universality/8x3.md)).
+  - **`(7, 3)`**, 20 instructions + halt. A moving separator lets the
+    register and data share a parity scan. A fixed register suffices for
+    RE-complete halting when only the data vary
+    ([`7x3.md`](universality/7x3.md)).
   - **`(5, 4)`**, 19 instructions + halt: haskallcurry's parity queue, fused,
     on an integrate-then-difference register. `Utmost.M5N4.halts_iff` is in
     `lean/`, and [`lean-upstream/`](lean-upstream/README.md) joins it to the
@@ -96,7 +100,7 @@ The marked cells:
     Mathlib proof in [`lean-upstream/`](lean-upstream/README.md)
     ([`13x2.md`](universality/13x2.md)).
   - **`(4, 5)`** (haskallcurry), 19 instructions + halt: a gated bit queue,
-    the smallest table on the antichain ([`4x5-machine.md`](universality/4x5-machine.md)).
+    tied with `(5, 4)` for fewest entries on the antichain ([`4x5-machine.md`](universality/4x5-machine.md)).
   - **`(2, 13)`** (haskallcurry), 25 instructions + halt: Grill Tag with blank
     as a register symbol ([`2x13.md`](universality/2x13.md)).
   - Dominated: `(14, 2)` (haskallcurry 2026) and `(2, 14)` (ais523 2023).
@@ -104,7 +108,7 @@ The marked cells:
   Rogozhin 2002) and `(5, 5)` (Neary & Woods 2009) are also verified here, as
   is `(2, 17)` outside the square, which was found here.
 
-The universal antichain is **`(13, 2)`, `(8, 3)`, `(5, 4)`, `(4, 5)`,
+The universal antichain is **`(13, 2)`, `(7, 3)`, `(5, 4)`, `(4, 5)`,
 `(3, 8)`, `(2, 13)`**, and every universal cell in the square is
 Lean-verified or implied by one. One open hypothesis about Rule 110 on
 finite rows, `R110.Universal eventD`, would also move `(12, 2)`, `(6, 3)` and
@@ -116,9 +120,9 @@ finite rows, `R110.Universal eventD`, would also move `(12, 2)`, `(6, 3)` and
 - [`AGENTS.md`](AGENTS.md) — Repo orientation: canonical TM semantics, verification and build setup, codebase structure, and practical notes.
 - [`docs/STATUS.md`](docs/STATUS.md) — Authoritative summary of active antichains, verified proof boundaries, and open docket.
 - [`decidability/`](decidability/README.md) — Bottom-up work expanding the decidable staircase (`(2, 3)` and `(3, 2)` proved; `(4, 2)` active) and the `3x+1` machines of the gap.
-- [`universality/`](universality/README.md) — Top-down work shrinking the standard UTM staircase (`(13, 2)`, `(8, 3)`, `(5, 4)`, `(4, 5)`, `(3, 8)`, `(2, 13)`).
+- [`universality/`](universality/README.md) — Top-down work shrinking the standard UTM staircase (`(13, 2)`, `(7, 3)`, `(5, 4)`, `(4, 5)`, `(3, 8)`, `(2, 13)`).
 - [`lean/`](lean/README.md) — Standalone Lean 4 kernel formalization (`Utmost`, `Decidability`, `Universality`).
-- [`lean-upstream/`](lean-upstream/README.md) — Separate Lean 4 + Mathlib package building `haskallcurry/UTMs`, joining its `(13, 2)` theorem to `Utmost.TM 13 2` and `(5, 4)` to that theorem.
+- [`lean-upstream/`](lean-upstream/README.md) — Lean 4 + Mathlib proofs for `(13, 2)`, `(5, 4)` and `(7, 3)` using `haskallcurry/UTMs`.
 - [`writeups/`](writeups/frontier.tex) — LaTeX writeup and compiled PDF covering the `(3, 8)`, `(8, 3)`, `(2, 14)`, and `(2, 3)` results (with a note pointing to the live frontier).
 - [`src/`](src/) — Zero-dependency Rust simulator, bbchallenge-format parser, differential-tested reference spec, symmetry-reduced enumerator, arbitrary-input survey, closed-regular-set and rank certificate search, and Lean literal emitter (`utmost`).
 
@@ -129,6 +133,9 @@ finite rows, `R110.Universal eventD`, would also move `(12, 2)`, `(6, 3)` and
 utmost table
 utmost run 1RB1LB_1LA0LC_1RZ1LD_1RD0RA --max-steps 1000
 utmost lean 1RB1LB_1LA0LC_1RZ1LD_1RD0RA --name bb4
+
+# Exercise every entry of the (7, 3) machine in 194 steps
+utmost diff 1RC1RA1RB_2RD2RB2RA_1LF0RB0RB_1RC0LG0LG_---1LE2LF_0LG2LE1LF_0RA1LG2LG --tape 2112021 --max-steps 194
 
 # Count a class up to symmetry, and survey it on every small start configuration
 utmost enum 2 3
@@ -142,7 +149,8 @@ utmost rank 1LA0RA1LB_2RA0RB--- --lean slow1
 
 # From a git clone: run the Rust test suite and kernel-check the Lean 4 proofs
 cargo test --release
-cd lean && lake build
+(cd lean && lake build)
+(cd lean-upstream && lake exe cache get && lake build)
 ```
 
 ## License

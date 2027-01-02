@@ -1,4 +1,10 @@
-# Invariant checks for the 2-tag machines
+# Machine checks
+
+[`check_7x3.py`](check_7x3.py) runs the [seven-state ternary machine](../7x3.md)
+against an independent parity queue, compares tapes at every turn, checks
+two inputs using every entry, and verifies all four tile schedules.
+
+## Invariant checks for the 2-tag machines
 
 Small Python simulations that assert, as whole-tape equalities, the stage
 boundaries of one cycle on random 2-tag systems. They are how the stage

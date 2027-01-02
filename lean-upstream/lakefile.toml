@@ -19,12 +19,11 @@ srcDir = "../lean"
 roots = ["Utmost.TM", "Utmost.Halting", "Utmost.Universality", "Utmost.Simulation",
   "Utmost.Sweep", "Utmost.OptStep"]
 
-# The machine with 5 states and 4 symbols, whose simulation of the parity
-# queue is proved in `../lean` and joined to upstream in `Upstream/M5N4.lean`.
+# The physical queue simulations are also built in the standalone package.
 [[lean_lib]]
 name = "Universality"
 srcDir = "../lean"
-roots = ["Universality.M5N4"]
+roots = ["Universality.M5N4", "Universality.M7N3"]
 
 [[lean_lib]]
 name = "Upstream"

@@ -12,14 +12,14 @@ UTM encoders (`UniformUTMWitness`, `StandardUTMWitness`) are computable
 cd lean && lake build
 ```
 
-Builds the default targets `Utmost`, `Decidability`, and `Universality` (~184
-jobs, ~8–9 CPU-minutes from scratch on x86-64 Linux).
+The default targets `Utmost`, `Decidability` and `Universality` take
+212 jobs.
 
-One cell of the frontier table is not checked here. The `(13, 2)` machine
-is verified by its author's own proof, built with Mathlib in the separate
-package [`../lean-upstream`](../lean-upstream/README.md), which compiles
-`Utmost/TM.lean`, `Halting.lean` and `Universality.lean` a second time under
-its own toolchain and leaves this package's build alone.
+The separate package [`../lean-upstream`](../lean-upstream/README.md)
+builds the author's proof of `(13, 2)` with Mathlib. For `(5, 4)` and
+`(7, 3)`, this package proves the physical queue simulations and
+`lean-upstream` completes the universality proofs. It compiles the shared
+sources under its own toolchain and leaves this build alone.
 
 Large emitted class tables (`M2N3`, `M3N2`, `M3N2Core`) and the walk
 family's batch (`WalkBatch`) live under `lean/Generated/` (gitignored) and
@@ -212,8 +212,8 @@ deciders. Neither open machine contributes a row to a batch.
 
 ### Universal machines (`Universality/`)
 
-All imported in `Universality.lean` (default build), each providing
-`uniformWitness` and `witness` at `propext` and `Quot.sound`:
+`Universality.lean` imports these modules in the default build. The
+standalone witnesses use `propext` and `Quot.sound`.
 
 - `M4N5.lean` (`M4N5/{Machine,Reader,Queue,Runs,Blocks,Interpreter}.lean`) —
   `haskallcurry`'s `(4, 5)` (`U✓`, through `WordQueueWitness`; the bit queue
@@ -228,6 +228,10 @@ All imported in `Universality.lean` (default build), each providing
 - `M2N14.lean` (`M2N14/{Register,Machine}.lean`) — ais523's `(2, 14)` (`U✓`).
 - `M3N8.lean` (`M3N8/{Skip,Machine}.lean`) — Our `(3, 8)` (`U★`).
 - `M8N3.lean` (`M8N3/{Program,Machine}.lean`) — Our `(8, 3)` (`U★`).
+- [`M7N3.lean`](Universality/M7N3.lean) — Our [`(7, 3)`](../universality/7x3.md)
+  (`U★`). `halts_iff` simulates the cyclic parity queue for any power-of-two
+  command period. `Upstream.M7N3.uniformWitness` and the fixed-program
+  RE-completeness theorem are in `lean-upstream/`.
 - `M5N4.lean` — Our `(5, 4)` (`U★`, PQ54): `halts_iff`, the simulation of the
   fused parity queue on the integrate-then-difference register. Its
   `uniformWitness` is in `lean-upstream/` (`Upstream.M5N4`), joined to

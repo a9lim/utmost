@@ -51,7 +51,7 @@ machines only need a simulation proof against an intermediate model:
 | `(3, 8)` | 24 | `U★` | Found & proved here, spaced Grill Tag (`3x8.md`) | **`(3, 7)`** — 1 entry short (the halt) on Grill Tag, bit queue, and parity queue; a 20-instr+halt table runs strict Grill Tag, universality open (`after-14x2.md`) |
 | `(4, 5)` | 20 | `U✓` | `haskallcurry/UTMs`, gated bit queue via `WordQueueWitness` (`4x5-machine.md`) | **`(4, 4)`, `(3, 5)`** — all 20 entries used; `(4, 4)` see `(5, 4)`'s row; at `(3, 5)` nothing known fits (`4x4-3x5.md`) |
 | `(5, 4)` | 20 | `U★` | Found & proved here, `haskallcurry`'s parity queue fused on an integrate-then-difference register (`5x4-architectures.md`); joined to the `(13, 2)` proof in `lean-upstream/` | **`(4, 4)`** — all 20 entries used; every register-driven queue table there runs `IPQ44`'s system, whose universality is open and looks very unlikely (`4x4-design.md`, `ipq44-core.md`) |
-| `(8, 3)` | 24 | `U★` | Found & proved here, reversed-register Grill Tag (`8x3.md`) | **`(7, 3)`** — 1 entry short (the halt) on Grill Tag, bit queue, and parity queue (`grill/recut-7x3.md`, `13x2.md` §6); five 20-instr+halt tables run modified systems, universality open (`after-14x2.md`) |
+| `(7, 3)` | 21 | `U★` | Found & proved here, parity queue with tokens `10` and `110` ([`7x3.md`](7x3.md)) | **`(6, 3)`** — all 21 entries used. The Rule 110 route at `(6, 3)` depends on `R110.Universal eventD`. |
 | `(13, 2)` | 26 | `U✓` | `haskallcurry/UTMs`, parity-based bit queue, verified via upstream Lean + Mathlib in `lean-upstream/` (`13x2.md`) | **`(12, 2)`** — all 26 entries used; 22 halt-free 24-instr tables run the parity queue, and every halt that fits is decidable (`12x2.md`, `12x2-2x12-ideas.md`); `R110D122` is universal if `R110.Universal eventD` holds (`rule110-ends.md`) |
 
 ## Current walls and paradigm leads
@@ -72,6 +72,10 @@ machines only need a simulation proof against an intermediate model:
   parity of zeros in the queue, so the scanner carries no bit from the front
   and halts on an empty-queue pop (`13x2.md`). Its split half-push runs in 21
   entries without a halt at `(3, 7)` and `(7, 3)` (`T37PQ`, `FH73`).
+- **Shorter parity queue**. Moving the separator at every command
+  and differencing on the return pass gives `(7, 3)` with a halt. The
+  [compiler](7x3.md) uses two alternating programs and a pair of independently
+  readable bits per unit. It shares the stack controller of `(13, 2)`.
 - **Other paradigm directions:** Unary / modular-affine / FRACTRAN-like
   systems (given Madison's compact unary `3x+1` machines at `(7, 2)`,
   `(4, 3)`, `(3, 4)`, `(2, 7)`), binary tag systems (Halava & Salo
@@ -88,6 +92,8 @@ catches encoding edge cases early.
 ## Index of notes
 
 **Proved machines & baselines:**
+- [`7x3.md`](7x3.md) — The `(7, 3)` table, queue proof, packet compiler,
+  executable uniform witness and fixed-program RE-completeness.
 - [`5x4-architectures.md`](5x4-architectures.md) — Our `(5, 4)` machine
   (`PQ54`, the integrate-then-difference register), its Lean proof and join,
   and the `(4, 4)` account (`IPQ44`).
