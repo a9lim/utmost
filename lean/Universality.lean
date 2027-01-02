@@ -4,6 +4,7 @@ import Universality.M3N9
 import Universality.M5N5
 import Universality.M5N4
 import Universality.M7N3
+import Universality.M3N7
 -- Rule 110 on finite configurations: `R110F` exact, and `R110H6` a UTM at
 -- (6, 3) given `R110.Universal R110.ends101`, which fails (every finite row
 -- eventually ends `1 0 1`, universality/rule110-engine.md §1, not in Lean).

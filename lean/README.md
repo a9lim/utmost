@@ -13,11 +13,11 @@ cd lean && lake build
 ```
 
 The default targets `Utmost`, `Decidability` and `Universality` take
-212 jobs.
+213 jobs.
 
 The separate package [`../lean-upstream`](../lean-upstream/README.md)
-builds the author's proof of `(13, 2)` with Mathlib. For `(5, 4)` and
-`(7, 3)`, this package proves the physical queue simulations and
+builds the author's proof of `(13, 2)` with Mathlib. For `(5, 4)`,
+`(7, 3)` and `(3, 7)`, this package proves the physical queue simulations and
 `lean-upstream` completes the universality proofs. It compiles the shared
 sources under its own toolchain and leaves this build alone.
 
@@ -226,6 +226,10 @@ standalone witnesses use `propext` and `Quot.sound`.
 - `M2N13.lean` (`M2N13/Machine.lean`) — `haskallcurry`'s `(2, 13)` (`U✓`,
   reusing `M2N14/Register.lean`).
 - `M2N14.lean` (`M2N14/{Register,Machine}.lean`) — ais523's `(2, 14)` (`U✓`).
+- [`M3N7.lean`](Universality/M3N7.lean) — Our [`(3, 7)`](../universality/3x7.md)
+  (`U★`). `halts_iff` runs the `M7N3` queue on any nonempty command
+  period. `Upstream.M3N7.uniformWitness` and `fixed_prefix_complete`
+  are in `lean-upstream/`.
 - `M3N8.lean` (`M3N8/{Skip,Machine}.lean`) — Our `(3, 8)` (`U★`).
 - `M8N3.lean` (`M8N3/{Program,Machine}.lean`) — Our `(8, 3)` (`U★`).
 - [`M7N3.lean`](Universality/M7N3.lean) — Our [`(7, 3)`](../universality/7x3.md)

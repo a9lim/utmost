@@ -96,6 +96,25 @@ mod tests {
     }
 
     #[test]
+    fn three_state_parity_queue() {
+        let m = Machine::parse_standard(
+            "4RB3RA4RB2LB1LA6RC5LA_2LC4RB3RA1LB2LA6RB5LA_---5LA5LA---1LA6RC---",
+        )
+        .unwrap();
+        assert_eq!((m.states, m.symbols), (3, 7));
+        // Empty delete (C0) and empty sample (C6), both starting on the blank.
+        for (tape, steps) in [
+            (&[0, 5, 2, 2, 2, 2, 5, 2][..], 97),
+            (&[0, 5, 2, 2, 2, 1, 2, 5, 2][..], 107),
+        ] {
+            let fast = machine::run(&m, 0, tape, steps);
+            assert_eq!(fast, reference::run(&m, 0, tape, steps));
+            assert!(fast.halted());
+            assert_eq!(fast.steps(), steps);
+        }
+    }
+
+    #[test]
     fn seven_state_parity_queue() {
         let m = Machine::parse_standard(
             "1RC1RA1RB_2RD2RB2RA_1LF0RB0RB_1RC0LG0LG_---1LE2LF_0LG2LE1LF_0RA1LG2LG",

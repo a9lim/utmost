@@ -1,5 +1,10 @@
 # Where the integrate-then-difference register pays
 
+**Update, 2027-01-02.** [The three-state machine](3x7.md) shares the
+left turn with the longer append. This resolves the blank-entry issue in
+section 3 for the [shorter parity queue](7x3.md). The earlier search
+below used different tokens.
+
 Started 2026-12-28, the lane after `PQ54` ([`5x4-architectures.md`](5x4-architectures.md)).
 The question: does the register of `PQ54`, or the idea behind it (the sweep
 states carry the program, and the same states that rotate the program also

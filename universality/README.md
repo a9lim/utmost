@@ -48,7 +48,7 @@ machines only need a simulation proof against an intermediate model:
 | Record | `m·n` | Mark | Origin & model | Immediate next target & current wall |
 |---|---:|---|---|---|
 | `(2, 13)` | 26 | `U✓` | `haskallcurry/UTMs`, Grill Tag (`2x13.md`) | **`(2, 12)`** — all 26 entries used; Grill Tag recuts come up 1 symbol short (`grill/recut-2x12.md`); parity queue 2 symbols short, bit queue no better (`2x12-parity.md`); no Rule 110 detector fits (`rule110-ends.md`) |
-| `(3, 8)` | 24 | `U★` | Found & proved here, spaced Grill Tag (`3x8.md`) | **`(3, 7)`** — 1 entry short (the halt) on Grill Tag, bit queue, and parity queue; a 20-instr+halt table runs strict Grill Tag, universality open (`after-14x2.md`) |
+| `(3, 7)` | 21 | `U★` | Found & proved here, the same queue as `(7, 3)` with a cyclic shift register ([`3x7.md`](3x7.md)) | **`(3, 6)`** — the transfer uses 18 moves plus explicit halts. The Rule 110 route depends on `R110.Universal eventD`. |
 | `(4, 5)` | 20 | `U✓` | `haskallcurry/UTMs`, gated bit queue via `WordQueueWitness` (`4x5-machine.md`) | **`(4, 4)`, `(3, 5)`** — all 20 entries used; `(4, 4)` see `(5, 4)`'s row; at `(3, 5)` nothing known fits (`4x4-3x5.md`) |
 | `(5, 4)` | 20 | `U★` | Found & proved here, `haskallcurry`'s parity queue fused on an integrate-then-difference register (`5x4-architectures.md`); joined to the `(13, 2)` proof in `lean-upstream/` | **`(4, 4)`** — all 20 entries used; every register-driven queue table there runs `IPQ44`'s system, whose universality is open and looks very unlikely (`4x4-design.md`, `ipq44-core.md`) |
 | `(7, 3)` | 21 | `U★` | Found & proved here, parity queue with tokens `10` and `110` ([`7x3.md`](7x3.md)) | **`(6, 3)`** — all 21 entries used. The Rule 110 route at `(6, 3)` depends on `R110.Universal eventD`. |
@@ -76,6 +76,7 @@ machines only need a simulation proof against an intermediate model:
   and differencing on the return pass gives `(7, 3)` with a halt. The
   [compiler](7x3.md) uses two alternating programs and a pair of independently
   readable bits per unit. It shares the stack controller of `(13, 2)`.
+  The [three-state transfer](3x7.md) uses the left turn to extend the longer token.
 - **Other paradigm directions:** Unary / modular-affine / FRACTRAN-like
   systems (given Madison's compact unary `3x+1` machines at `(7, 2)`,
   `(4, 3)`, `(3, 4)`, `(2, 7)`), binary tag systems (Halava & Salo
@@ -92,6 +93,7 @@ catches encoding edge cases early.
 ## Index of notes
 
 **Proved machines & baselines:**
+- [`3x7.md`](3x7.md) — The `(3, 7)` transfer with 18 move instructions.
 - [`7x3.md`](7x3.md) — The `(7, 3)` table, queue proof, packet compiler,
   executable uniform witness and fixed-program RE-completeness.
 - [`5x4-architectures.md`](5x4-architectures.md) — Our `(5, 4)` machine

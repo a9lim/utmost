@@ -9,7 +9,7 @@ the gap between **decidable** and **standard universal** single-tape
 deterministic Turing machines (finite-support initial tape on a blank
 background, explicit halting transition), with a zero-dependency Rust engine
 and a standalone Lean 4 proof kernel (no Mathlib, no `sorry`). The proofs of
-`(13, 2)`, `(5, 4)` and `(7, 3)` also use the Lean + Mathlib package
+`(13, 2)`, `(5, 4)`, `(7, 3)` and `(3, 7)` also use the Lean + Mathlib package
 [`lean-upstream/`](lean-upstream/README.md).
 
 Writeup: [**Compressing the Small Turing Machine Frontier**](https://a9l.im/blog/small-turing-machine-frontier) ([PDF](https://a9l.im/small-turing-machine-frontier.pdf), source in [`writeups/`](writeups/frontier.tex)).
@@ -34,12 +34,12 @@ Everything outside this square is settled: `m = 1` (Hermann 1968) and `n = 1`
 (trivial) are **decidable** (kernel-checked for all `n` and `m` in
 `lean/Decidability/OneState.lean` and `OneSymbol.lean`); `m ≥ 15, n ≥ 2`
 (dominated by `(13, 2)`) and `n ≥ 15, m ≥ 2` (dominated by `(2, 13)`) are
-**standard universal**. **27 cells** remain open.
+**standard universal**. **26 cells** remain open.
 
 | m \ n | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 |
 |------:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 | **2** | D | D★ | c | c | c | C✓ | C | C | C | C | C | U✓ | U✓ |
-| **3** | D | c | C✓ | C | C | C | U★ | U | U | U | U | U | U |
+| **3** | D | c | C✓ | C | C | U★ | U★ | U | U | U | U | U | U |
 | **4** | ? | C✓ | C | U✓ | U | U | U | U | U | U | U | U | U |
 | **5** | c | C | U★ | U | U | U | U | U | U | U | U | U | U |
 | **6** | c | C | U | U | U | U | U | U | U | U | U | U | U |
@@ -92,6 +92,10 @@ The marked cells:
     on an integrate-then-difference register. `Utmost.M5N4.halts_iff` is in
     `lean/`, and [`lean-upstream/`](lean-upstream/README.md) joins it to the
     `(13, 2)` theorem ([`5x4-architectures.md`](universality/5x4-architectures.md)).
+  - **`(3, 7)`**, 18 move instructions and three halting entries.
+    The tape records the sweep direction, so the same two states can
+    integrate and take differences. This implements the `(7, 3)` queue
+    ([`3x7.md`](universality/3x7.md)).
   - **`(3, 8)`**, 22 instructions + halt: spaced Grill Tag
     ([`3x8.md`](universality/3x8.md)).
 - `U✓`, found elsewhere since 2009 and Lean-verified here:
@@ -109,7 +113,7 @@ The marked cells:
   is `(2, 17)` outside the square, which was found here.
 
 The universal antichain is **`(13, 2)`, `(7, 3)`, `(5, 4)`, `(4, 5)`,
-`(3, 8)`, `(2, 13)`**, and every universal cell in the square is
+`(3, 7)`, `(2, 13)`**, and every universal cell in the square is
 Lean-verified or implied by one. One open hypothesis about Rule 110 on
 finite rows, `R110.Universal eventD`, would also move `(12, 2)`, `(6, 3)` and
 `(3, 6)`: Lean-checked detectors there halt exactly on that event
@@ -120,9 +124,9 @@ finite rows, `R110.Universal eventD`, would also move `(12, 2)`, `(6, 3)` and
 - [`AGENTS.md`](AGENTS.md) — Repo orientation: canonical TM semantics, verification and build setup, codebase structure, and practical notes.
 - [`docs/STATUS.md`](docs/STATUS.md) — Authoritative summary of active antichains, verified proof boundaries, and open docket.
 - [`decidability/`](decidability/README.md) — Bottom-up work expanding the decidable staircase (`(2, 3)` and `(3, 2)` proved; `(4, 2)` active) and the `3x+1` machines of the gap.
-- [`universality/`](universality/README.md) — Top-down work shrinking the standard UTM staircase (`(13, 2)`, `(7, 3)`, `(5, 4)`, `(4, 5)`, `(3, 8)`, `(2, 13)`).
+- [`universality/`](universality/README.md) — Top-down work shrinking the standard UTM staircase (`(13, 2)`, `(7, 3)`, `(5, 4)`, `(4, 5)`, `(3, 7)`, `(2, 13)`).
 - [`lean/`](lean/README.md) — Standalone Lean 4 kernel formalization (`Utmost`, `Decidability`, `Universality`).
-- [`lean-upstream/`](lean-upstream/README.md) — Lean 4 + Mathlib proofs for `(13, 2)`, `(5, 4)` and `(7, 3)` using `haskallcurry/UTMs`.
+- [`lean-upstream/`](lean-upstream/README.md) — Lean 4 + Mathlib proofs for `(13, 2)`, `(5, 4)`, `(7, 3)` and `(3, 7)` using `haskallcurry/UTMs`.
 - [`writeups/`](writeups/frontier.tex) — LaTeX writeup and compiled PDF covering the `(3, 8)`, `(8, 3)`, `(2, 14)`, and `(2, 3)` results (with a note pointing to the live frontier).
 - [`src/`](src/) — Zero-dependency Rust simulator, bbchallenge-format parser, differential-tested reference spec, symmetry-reduced enumerator, arbitrary-input survey, closed-regular-set and rank certificate search, and Lean literal emitter (`utmost`).
 
@@ -136,6 +140,9 @@ utmost lean 1RB1LB_1LA0LC_1RZ1LD_1RD0RA --name bb4
 
 # Exercise every entry of the (7, 3) machine in 194 steps
 utmost diff 1RC1RA1RB_2RD2RB2RA_1LF0RB0RB_1RC0LG0LG_---1LE2LF_0LG2LE1LF_0RA1LG2LG --tape 2112021 --max-steps 194
+
+# Empty delete on the (3, 7) machine
+utmost diff 4RB3RA4RB2LB1LA6RC5LA_2LC4RB3RA1LB2LA6RB5LA_---5LA5LA---1LA6RC--- --tape 05222252 --max-steps 97
 
 # Count a class up to symmetry, and survey it on every small start configuration
 utmost enum 2 3

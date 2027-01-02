@@ -4,6 +4,10 @@
 against an independent parity queue, compares tapes at every turn, checks
 two inputs using every entry, and verifies all four tile schedules.
 
+[`check_3x7.py`](check_3x7.py) checks the [three-state transfer](../3x7.md)
+against the same queue with a direct cyclic program. The two example inputs
+exercise every move instruction and both kinds of empty queue.
+
 ## Invariant checks for the 2-tag machines
 
 Small Python simulations that assert, as whole-tape equalities, the stage

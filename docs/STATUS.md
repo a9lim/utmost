@@ -10,24 +10,24 @@ Last updated: 2027-01-02.
 
 ## At a glance (`[2, 14]²`)
 
-- **Open: 27 cells.**
+- **Open: 26 cells.**
   - `?` (no Collatz-like machine known): `(4, 2)` alone.
   - `c`: the Collatz-like antichain `(5, 2)`, `(3, 3)`, `(2, 4)` (Michel
     1993/2004/2014), with `(6, 2)`, `(2, 5)` and `(2, 6)` above it.
   - `C✓`: Madison's halting `3x+1` machines at `(7, 2)`, `(4, 3)`,
-    `(3, 4)` and `(2, 7)`, proved in Lean here, with 16 `C` cells above
+    `(3, 4)` and `(2, 7)`, proved in Lean here, with 15 `C` cells above
     them.
 - **Decidable antichain:** `(1, n)` for every `n`, `(2, 3)` (`D★`),
   `(3, 2)`, and `(m, 1)` for every `m`, with `(2, 2)` below them. All are
   Lean-verified.
 - **Standard universal antichain:** `(13, 2)` `U✓`, `(7, 3)` `U★`, `(5, 4)`
-  `U★`, `(4, 5)` `U✓`, `(3, 8)` `U★`, `(2, 13)` `U✓`. All 139 universal
+  `U★`, `(4, 5)` `U✓`, `(3, 7)` `U★`, `(2, 13)` `U✓`. All 140 universal
   cells of the square are Lean-verified or implied by one.
 - **Builds:**
-  - `cd lean && lake build`: 212 jobs, no Mathlib, no `sorry`.
-  - `cd lean-upstream && lake exe cache get && lake build`: 2,759 jobs with
+  - `cd lean && lake build`: 213 jobs, no Mathlib, no `sorry`.
+  - `cd lean-upstream && lake exe cache get && lake build`: 2,763 jobs with
     Mathlib. This checks `(13, 2)` by its author's proof, joins `(5, 4)`
-    to that proof and compiles binary machines for `(7, 3)`.
+    to that proof and compiles binary machines for `(7, 3)` and `(3, 7)`.
 
 ## Decidable antichain (every start state, every finite tape)
 
@@ -50,7 +50,7 @@ recursive reductions. `(5, 4)` is proved in `lean/` to simulate the same
 queue and joined to that proof, with the same split. The `(7, 3)` proof
 also uses the upstream controller. Its compiler numbers a list of symbols
 explicitly, so the uniform witness is executable. Its proofs use the usual
-Mathlib axioms.
+Mathlib axioms. The `(3, 7)` machine uses the same compiler.
 
 - **`(13, 2)`, `U✓` (`haskallcurry/UTMs`):**
   `0RB1RA_0RE1RB_1RF1RC_0RJ0LC_1RH1RA_0RI0LG_0LH1LG_1LD1LG_---1LG_0RA1RK_0RJ1RL_0RC1RM_1RL0RJ`
@@ -102,12 +102,16 @@ Mathlib axioms.
   - It runs a gated bit queue over a prefix-XOR register.
   - `Utmost.M4N5.uniformWitness` (`Universality/M4N5.lean`).
   - Notes: [`4x5-machine.md`](../universality/4x5-machine.md).
-- **`(3, 8)`, `U★`:**
-  `0RB1LA2LA5LA6LA3LA4LA---_7LA1RB2RC5RB6RB5LA4RB6RB_---2RC1RB5RC6RC5RA3RC5RB`
-  (22 instructions + halt).
-  - It runs spaced Grill Tag with power-of-two program weight.
-  - `Utmost.M3N8.uniformWitness` (`Universality/M3N8.lean`).
-  - Notes: [`3x8.md`](../universality/3x8.md).
+- **`(3, 7)`, `U★`**
+  `4RB3RA4RB2LB1LA6RC5LA_2LC4RB3RA1LB2LA6RB5LA_---5LA5LA---1LA6RC---`
+  (18 move instructions and three halts, start in `A` on a blank).
+  - It runs the same parity queue as `(7, 3)`. The left turn also writes
+    part of the long token at the other end of the tape.
+  - `Utmost.M3N7.halts_iff` proves the physical simulation. The compiler
+    transfers via `Upstream.M3N7.transfer` to an executable `uniformWitness`.
+    `fixed_prefix_complete` gives RE-completeness with just a final word
+    over digits 1 and 2 varying.
+  - [Machine, encoding and two short runs](../universality/3x7.md).
 - **`(2, 13)`, `U✓` (`haskallcurry/UTMs`, re-proved here without Mathlib):**
   `cRBaLB3LA2RA6RA7RA8LA9LA7RA6RA1LAcLAbLA_1LA7RB2LA2RB2LB2RA4LB5LB7RB6RB---0RAbRB`
   (25 instructions + halt).
@@ -119,10 +123,11 @@ Mathlib axioms.
 
 | Cell | Mark | Origin | Model | Lean module | Notes |
 |---|---|---|---|---|---|
+| `(3, 8)` | `U★` | Found here | Spaced Grill Tag | `Universality/M3N8.lean` | [`3x8.md`](../universality/3x8.md) |
 | `(8, 3)` | `U★` | Found here | Reversed-register Grill Tag | `Universality/M8N3.lean` | [`8x3.md`](../universality/8x3.md) |
 | `(14, 2)` | `U✓` | haskallcurry (2026) | Bit queue | `Universality/M14N2.lean` | [`14x2.md`](../universality/14x2.md) |
 | `(5, 5)` | `U` | Neary & Woods (2009) | Bi-tag | `Universality/M5N5.lean` | Dominated by `(4, 5)` |
-| `(3, 9)` | `U` | Kudlek & Rogozhin (2002) | 2-tag | `Universality/M3N9.lean` | Dominated by `(3, 8)` |
+| `(3, 9)` | `U` | Kudlek & Rogozhin (2002) | 2-tag | `Universality/M3N9.lean` | Dominated by `(3, 7)` |
 | `(2, 14)` | `U✓` | ais523 (2023) | Grill Tag | `Universality/M2N14.lean` | [`2x14.md`](../universality/2x14.md) |
 | `(2, 17)` | outside `[2,14]²` | Found here | 2-tag | `Universality/M2N17.lean` | [`2x17.md`](../universality/2x17.md) |
 
@@ -1217,8 +1222,7 @@ By group (`4x2-holes-groups.tsv`) they are N 1, AT 20, A 0 and T 0.
 
 ## Open: universality below the antichain
 
-The targets are `(12, 2)`, `(6, 3)`, `(4, 4)`, `(3, 7)` and `(2, 12)`. Rule
-110 also gives a conditional construction at `(3, 6)`.
+The targets are `(12, 2)`, `(6, 3)`, `(4, 4)`, `(3, 6)` and `(2, 12)`.
 
 ### Queue machines
 
@@ -1253,7 +1257,10 @@ The targets are `(12, 2)`, `(6, 3)`, `(4, 4)`, `(3, 7)` and `(2, 12)`. Rule
   - The parity queue costs more at two states: 13 symbols and 25 entries
     before a token is written.
   - Any far end with one kind of arrival is a one-counter machine.
-- **`(3, 7)` and earlier `(7, 3)` approaches**
+- **`(3, 6)`**. The [three-state machine](../universality/3x7.md)
+  uses four digit symbols, two separator symbols and a blank. A reduction
+  by one symbol must also save at least one move instruction.
+- **Earlier `(3, 7)` and `(7, 3)` approaches**
   ([`after-14x2.md`](../universality/after-14x2.md),
   [`7x3-variants.md`](../universality/7x3-variants.md),
   [`v37b-medium.md`](../universality/v37b-medium.md),
