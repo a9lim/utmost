@@ -549,6 +549,58 @@ finite evaluation. This is `Scan.Remaining`. The implication
 `Scan.decided_of_remaining` and the decider use only `propext` and
 `Quot.sound`. All three instances are still open.
 
+**T19, two odd gaps and a suffix test [Lean].** Write `H = L ∘ U`
+on live results. A pair of leading ones on a word returning `a(x)`
+changes the result to `a(H(x))`. We propagate a stop at any point.
+Use the following words, with all indices starting at zero.
+
+    O_i(t)       = 0^(2i+1) 1 t
+    B(i,m,t)     = 1^(i+2) 0^(2m+2) 1 t
+    C(n,m,t)     = B(2n+1,m,t)
+
+Every A result has the form `B`. On input of form `B` every A
+result has tail `O_i(O_j(t))`. For the induction keep one
+intermediate fact. If the gap from the first to the second one
+in the input is even, the output in A has either an odd gap in
+its tail or the form `C`. In the nested rule a further D return
+is impossible on `C`, and otherwise adds an odd gap by
+
+    H(B(2i,m,t)) = B(0,i,O_m(t)).
+
+Thus the family generated above consists of runs of ones and
+words `B` whose tails are empty, a single `O_i` on empty, or
+`O_i(O_j(t))`. The first two tails on `C` give stops by induction
+from the wall `111001`. For the last tail, suppose first that
+`U(t) = d(0^(2r) 1 v)`, i.e. the initial run of ones in `t` has
+even length. Write `T = O_i(O_j(t))`, `D = O_j(O_r(v))`.
+
+    U(C(0,0,T))   = a(C(i,1,D))
+    U(C(0,1,T))   = a(C(0,i,O_1(D)))
+    U(C(0,m+2,T)) = a(C(0,0,O_0^m(O_i(O_1(D)))))
+
+In the last two lines the output has at least three odd gaps
+after the even one. Applying the same formulas once gives an H
+result with an even initial run, so every subsequent H is explicit.
+
+It suffices to test `C(n,m,O_i(O_j(t)))` with **an odd initial
+run of ones in t**. Require H to perform any prescribed finite
+number of crossings or reach a stop. When `m = 1` also test the
+variant inserting a single leading one after the first crossing.
+To see why this suffices, induct on the number of crossings for
+`n ≤ 1` or `m = 1`. The last two formulas followed by at least
+one H give an A payload `B(2l,p,u)` with `l ≤ 1` or `p = 1`.
+Crossing this gives `C(l,p,u)`, within the induction. In the first
+formula with one extra pair (`n = 1`), the extra crossing leads to `1 H(C(i,1,D))`.
+This is the variant test if `v` starts with an odd run. Otherwise
+the second formula puts it within the induction for `i = 0`,
+or gives an even initial run for `i > 0`. Finally for arbitrary
+`n` the first formula only needs `n` crossings on `C(i,1,D)`.
+
+[`Scan/T19Tests.lean`](../../lean/Decidability/M4N2/Gliders/Scan/T19Tests.lean)
+proves `tests_iff` (equivalence with scan totality) and
+`decided_of_tests`, both with only `propext` and `Quot.sound`.
+The odd-suffix tests remain open.
+
 ### 19. T9 by right scans and an exact cycle [Lean, decided]
 
 `0LA1LB_0LC---_1LA0RD_1RC0RC`, code 656020725.
@@ -720,6 +772,36 @@ certifies eight successive returns on the digit word
 d(101001111000000101000000101) before a drift. No uniform cap is
 known. `lake build GlidersBatch` checked the reduction, including
 `decided_of_digits`, using only `propext` and `Quot.sound`.
+
+**Two pending pairs.** Write P = 00 in the digit alphabet. Call a
+word anchored if it lies in `(1|00)*11.*`. The suffix after 11 is
+arbitrary. The [scan invariant](../../lean/Decidability/M4N2/Gliders/T24/Anchor.lean)
+proves that two successive T's, starting at *any* exit, return an
+anchored word whenever both succeed. Here is the induction.
+
+* L on an anchored word, or any word starting in 1, can only return
+  d. Indeed L skips each initial P at the cost of a T on d.
+* The first T returns d on an anchored word or a word starting in 1,
+  or b on an anchored word or one starting in P or 1PP. A second T
+  from any of these alternatives returns an anchored word. To check
+  the b case, put Z(x) = T L(0x), so T b(x) = S Z(x).
+* Z(x) is anchored with one possible exception, d(1PPw). If x is
+  anchored or starts in P or 1PP, the exception drops out. Indeed
+  Z(Pw) = T Z(w), and the extra T handles the exception too.
+  Z(1w) = T V L(w) gives an anchored word if L(w) returns d, since
+  T b(Pu) = S T Z(u). If L(w) returns b(u) we get d(1PPu).
+  For anchored 1w, L(w) can only return d. For w starting in PP,
+  L(w) itself uses two T's, so u is anchored. The Lean proof
+  packages the clauses in one induction on the scan derivation.
+
+It suffices to handle anchored words. One return from d gives V
+of some exit, hence b(Px) or d(PPx), both anchored after one more
+return. From b we have the Z clause above. Finally, anchored d
+returns to b(Px), and b(Px) returns to T Z(x). Anchored b(1w)
+has L(w) = d(x) if it succeeds, so it returns to S T Z(x).
+Thus [`Pending`](../../lean/Decidability/M4N2/Gliders/T24/Pending.lean)
+asks for accessibility only of T Z(x) and S T Z(x). Both are
+anchored by the two-T result.
 
 ### 22. T2 by a nine-state weight on the return [Lean decided]
 
@@ -1002,3 +1084,302 @@ an odd final zero run, at least four initial zeros and exactly
 two ones in the first run. `Cases.lean` proves `residual_iff`
 and `decided_of_residual`. Accessibility on these two forms
 remains open. Build with `cd lean && lake build GlidersBatch`.
+
+## 26. One extra zero or a third odd run on M7
+
+The two families of §25 shrink further. It suffices to prove
+accessibility of Cross on the following words, with arbitrary
+nonnegative parameters and arbitrary finite x subject to the
+indicated exception.
+
+    single(a,i,x)     = W(a,1,i,0,01 x)
+    triple(a,i,j,m,x) = W(a+1,0,i,j,D(m) x)    exclude m=0 with x starting in 00
+
+Here is the invariant. Allow the leading zero count of W to be
+any positive number h and say the tail t is *third* if it starts
+with D(m) for some m. Each level includes all earlier levels.
+
+* Level 0 requires a third run if b = 0.
+* Level 1 requires a third run unless b = 1, j = 0 and h ≥ 2.
+  When b = 1 and i = 0 the tail cannot start in 100.
+* Level 2 excludes 1000 at the start of t when b = 0.
+* Level 3 excludes 000 at the start of t when b = 1 and j = 0.
+
+A return on a frame (a positive even number of zeros followed
+by E(b) and any word) gives level 0. For the new condition b = 0,
+peel the first two zeros as in §25. In the odd case a single
+leading zero on the intermediate word is necessary to produce
+E(0). This is impossible for R on E(b) followed by any word.
+If the inner input is itself a frame, its output has the two
+odd runs of §25 and J adds one. The even case recurses. The
+intermediate word of any two returns starting on 00 also has
+level 0 (`Third.lean`, `Level.lean`).
+
+Both R and J increase the level by one, up to 3. Induct on the
+size of the output. For J on an odd h, the new first odd run
+is the old E(b) with its first one removed. The old second
+odd run becomes the new third. For even h use J(w) = 0 R(w).
+For R on h ≥ 4, peel 00 and apply R and J in succession. For
+h = 2 and a covered input use the three explicit rules of §25.
+In particular, the four-ones rule transfers the exclusion of
+100 to that of 1000, and the two-ones rule transfers the latter
+to that of 000.
+
+The remaining case is h = 2 with t = 0^(2m+1) 1 x. Here b > 0.
+In the factorization of §25, J(0t) starts with at least two
+zeros, an even run and an odd run. Then J(0^(2j) J(0t)) has
+level 0. If its argument has an odd leading zero count, the
+new even run has length at least four. Otherwise use the frame
+result. Applying J to 00 followed by a level 0 word gives level 2
+directly in the odd case and by two inner returns in the even
+case. The remaining b operations reach level 3.
+
+Thus four initial returns suffice to reach level 3, which
+persists through covered streaks. In the first family of §25
+the odd extra zero count must be one and b = 1, j = 0. In the
+second family b = 0 forces a third odd run and the exclusion
+of 1000 gives the exception above. See `Raise.lean` and
+`Narrow.lean` for `Level.next`, `narrow_iff` and
+`decided_of_narrow`. The two accessibility claims remain open.
+
+## 27. Testing both M7 families on strictly shorter words
+
+Write d(w) = n when n ordinary returns from w reach a word
+with an odd number of leading zeros followed by a one. This
+is a partial function. For example d is undefined on a glider.
+Testing d(w) = n requires only n calls of the scan. Use P for
+prepending 00.
+
+**Predicting J powers.** Suppose J^k(Pw) admits another return.
+Assume that any odd-leading R(w) has the level 0 shape of §26,
+as holds for all frames and for all results of R. Then
+`predict` in `M7/Predict.lean` gives exactly two possibilities.
+
+* The output is P R^(2k)(w).
+* For k > 0, d(w) = 2k−1. If this last word is
+  0^(2a+1) E(b) D(i) D(j) t, the output of the power is
+  W(0,a,b,i,D(j) t), which is covered.
+
+Indeed J(Pw) = 0 J(R(w)) when R(w) exists. If R(w) begins
+with an even number of zeros, this is P R²(w). If R(w) begins
+with an odd number of zeros, the odd rule gives the second
+case. It must come last since a further J on a covered word
+would produce an odd leading zero count, which J preserves.
+Both formulas also work in reverse (`Prediction.power`).
+When the output admits **two** further returns the first
+case forces d(w) = 2k+2 by stripping P as in §25.
+
+**Single.** Set
+
+    v = J(J(001 x))
+    s = 0^(2i) J(00 v).
+
+The length of s is the length of single(a,i,x) minus 2a+2.
+Its return formula is J^a(0 J(s)). For positive a, keep only
+inputs where s exists and d(s) is **2a or 2a+3**. Indeed an
+odd-leading s would make 0 J(s) covered, ruling out a further
+return after the power. Otherwise apply the prediction to
+J^a(P R(s)). This test leaves a = 0 unrestricted.
+
+**Triple.** Set
+
+    w = 0^(2i) E(1) D(j) D(0) 1^(2m) 0 x.
+
+The length of w is the length of triple(a,i,j,m,x) minus
+2a+3. The return is J^(a+1)(Pw). Keep only d(w) = **2a+4**.
+The second case of the prediction leads into a covered streak.
+On leaving any such streak the two-ones rule of §25 must have
+been used, so the new first run has four ones. At level 3
+only single needs checking from there (`after_covered`).
+
+Keep the exception of §26. Unless m = 0 and x starts in 1,
+add the restrictions i = 1, j ≠ 3 and, when m > 0, j ≠ 1.
+In fact the suffix after D(0) must then start in an even
+number of zeros followed by a one. For i = 0, Pw is already
+covered. For i ≥ 2, w cannot return twice by `strip_blocked`.
+At i = 1 the case j = 3 reaches a glider in three returns,
+and j = 1 with positive m is a glider already.
+
+`M7/Tests.lean` proves that accessibility outside the glider on
+these restricted families is equivalent to the original
+termination condition (`tested_iff`). This remains open.
+The tests also agreed with direct machine simulation on 2,160
+single and 11,934 triple inputs and 529 further single inputs
+with positive a selected from long traces. Build with
+`cd lean && lake build GlidersBatch`.
+
+## 28. #33 by two kinds of steps
+
+[Lean reduction, open] [`CDScan/Plain/`](../../lean/Decidability/M4N2/CDScan/Plain/).
+For #33 keep the words with an even initial run of zeros
+followed by a one. Write U for the frontier return of §24
+restricted to these words and D(x) = U(1x). These are partial
+functions with disjoint domains. U adds one cell and D adds two.
+In particular the extra input one in D is part of the word
+and does not change the machine.
+
+Use P(x) = 00x, F(0^(2k) 1 x) = 1^(2k+2) 0 x.
+Here are all successful steps (`Rules.lean`, `up_iff`, `down_iff`).
+Take the rule whose right side is defined, including when both
+10x and 1x match the input.
+
+    D(10x) = 11 F(x)
+    U(1x)  = D(x)
+    D(1x)  = P U(x)
+    D(Px)  = F D(x)      if D(x) exists
+    U(Px)  = D U(x)
+    D(Px)  = P U²(x)     if U²(x) exists
+
+Thus U(P^a x) = D^a U(x). Every output has a frame
+W(a,x) = P^a 11x. On any frame v the word F(v) cannot take
+a D step. Indeed F(W(a,x)) = 1^(2a+2) 01x, and stripping 2a+2
+ones from a D input would have to leave a D input.
+Consequently D on Px can leave the initial pair only on the
+last step of a D run. Also D on a frame is either of this
+form or gives a word starting with P. So any D run of three
+or more steps has a pair before its third step.
+
+For every n, D^n(Px) = Py iff U^(2n)(x) = y (`double_iff`).
+It follows that termination on all words of **either** iteration
+is equivalent to termination of the frontier returns
+(`dual_iff`, `termination_iff`). All claims use accessibility,
+including the direction from the absence of long runs of D
+to the corresponding statement for U.
+
+### Exact two-step test
+
+Write S(n,x) = D U^n(x) and V(n,x) = insert(S(n,x)), where
+insert replaces W(b,t) by W(b,110t). In fact insert(v) =
+U(F(v)) on frames. A negative count gives no result.
+
+It suffices to take inputs W(a+1,x) and test the following
+cases. Each expression giving a result computes U² on that
+input. The other cases cannot continue for two steps.
+
+* If x has an even run of zeros before its first one,
+  take S(2a+4,x) or V(2a+1,x).
+* Otherwise x must be 0 followed by 2k zeros and 10w. Put
+  t = D F(0^(2k) 10w). Take S(2a+1,t) or V(2a−2,t).
+  Here |t| = |x|+3, still shorter than W(a+1,x).
+
+For the first rule, U(11x) = P U(x). Follow the initial pair
+through a+1 down steps. Keeping it throughout uses 2a+2 up
+steps, followed by U on a pair. Losing it on the last step
+uses 2a up steps, followed by F D and hence insert after the
+final U. In the other rule U(110v) = 11 F(v). The first down
+step produces P D(F(v)), leaving a down steps on this pair.
+These decompositions prove both directions of `test_iff`.
+
+From W(0,x), an up step either produces a pair immediately or
+gives 11 F(v), from which any further up step gives a pair.
+Thus accessibility of the outputs of the two tests implies
+accessibility everywhere (`tested_iff`, `decided_of_tested`).
+Proving it remains open. On the 16,384 inputs with 0 ≤ a ≤ 3
+and |x| = 12 the tests agreed with direct machine simulation,
+including 119 successes in the first case and 135 in the second.
+Build with `cd lean && lake build GlidersBatch`.
+
+## 29. M6 by the parity of the train and two inner calls
+
+[Lean reduction, open] [`M6/`](../../lean/Decidability/M4N2/Gliders/M6/).
+Continue with R and J of §24. Use the following blocks, including
+their final zeros. A train of length r consists of r copies of T.
+
+    T = 10           D(n) = 1^(2n+1) 0
+    E(n) = 1^(2n+2) 0
+    B(n) = 1^(2n+3) 0                   A = B(0)
+    S(a,b,x) = 0^(2a+2) B(b) x
+
+Write G for the words starting in T^r E(n) or T^r B(b) E(n).
+Write Fits(n,x) if x belongs to G and, when n is positive, x
+starts in E(m) for some m. Write OddPair(x) if J²(x) exists with
+an odd number of leading zeros.
+
+`narrow_iff` reduces termination outside the drift guard to
+accessibility on the following five families. The parameters are
+arbitrary natural numbers and x is any finite word subject to the
+tests in the table.
+
+| input | test |
+|---|---|
+| S(a,b,E(n) 1 x) | Fits(n,1 x) |
+| S(a,0,T^(2s+2) E(n) x) | always |
+| S(a,0,T^(2s+1) E(n) x) | OddPair(D(n) x) |
+| S(a,0,T^(2s) B(b) E(n) x) | OddPair(D(n) x) |
+| S(a,0,T^(2s+1) B(b) E(n) x) | OddPair(E(b) E(n) x) |
+
+In rows three and four, x itself must have an odd initial run of
+zeros followed by a one (`oddPairD`). The conditional decider is
+`decided_of_narrow`.
+
+### Why these words suffice
+
+Every return on S has one of the forms below, with Fits(n,x)
+in both cases (`rich`).
+
+    0^k B(b) E(n) x
+    0^(k+3) A D(n) x
+
+Induct on the output length. The simultaneous claim is that
+when J(0t) has shape 0^j B(d) u with j odd, Fits(d,u) holds.
+The last J in R(S) acts on the previous R result, from removing
+two initial zeros. With only two zeros the previous result is
+0^(2b+2) J(0t). A positive even zero count at this last J gives
+0 followed by a shorter R result on another S. An odd count
+creates the first form, using the simultaneous claim or the
+shape of the previous result. A zero count gives the second
+form by J(B(b) E(n) x) = 0^(2b+3) A D(n) x. For the simultaneous
+claim, J(0t) either starts with ones or is 0 J(w) with w already
+a return. Apply the same cases to J(w). The zero count case now
+uses the simultaneous claim on a shorter word.
+
+When k = 0 in the first form, one more return gives S(b,0,D(n) x).
+Odd initial zero counts cannot return. This gives
+`restricted_iff` and accounts for the runs and trains in the table.
+
+### Exact formulas and the parity tests
+
+All these identities include definedness. Put H(x) = 110 x and
+V(x) = J(000 J²(x)). The three formulas in `Split.lean` are
+
+    R(S(a,b,E(n) 1 x)) = J^a(0 J^b(0^(2n+1) V(x)))
+    R(S(a,0,T^(2s) 11 x)) = J^a(00 J^(2s+2)(H(x)))
+    R(S(a,0,T^(2s+1) 1 x)) = J^a(0 J(0^(4s+3) J²(x)))
+
+For example, the last identity follows by moving the initial 1
+of the train past two J calls, then moving s pairs of 01 past
+them. Each pair adds four zeros. Direct tape simulation matched
+the last two identities on 14,336 inputs with train lengths
+0 through 6, suffix 11 followed by nine arbitrary bits, and
+a from 0 to 3. It matched the first on 15,360 inputs with
+a from 0 to 3, b from 0 to 4, n from 0 to 2 and |x| = 8.
+
+The important family for the parity tests is
+
+    L(a,r,b,n,x) = S(a,0,T^r B(b) E(n) 1 x).
+
+The even train calculation of §24 extends to arbitrary b
+(`EvenTrain.lean`). For a even, R(L(a,2s,b,n,x)) has odd
+initial zero count. For a = 2h+1 and d = s+h,
+
+    R²(L(2h+1,2s,b,n,x)) = L(b+d+1,d,0,n,T x).
+
+Thus it suffices to handle odd trains in L. Indeed the formula
+sets b to zero. A second use then gives L(d+1,d,0,n,y) with
+the new d, which is already the guarded drift if d is even.
+
+Finally, when J²(x) has even initial zero count it has shape
+0^(2k) B(j) 1 t (`twice_cases`). Hence in the odd train formula
+the word under J^a has shape 0 11 B(k+2s) E(j) 1 t. An even
+power gives an odd leading zero count. An odd power a = 2h+1,
+then one further return, gives L(h,h,k+2s,j,t). On L itself
+this reduces a strictly if h is odd, and stops if h is even.
+This proves the last row's test and handles the third row
+the same way. In the fourth row the even train formula gives
+a pair of inner calls on H(D(b) E(n) x). Moving 2b+1 ones past
+the pair gives 0^(2b+1) V(D(n) x). The same even count argument
+now works with extra pairs of zeros and extra pairs of J calls
+(`Aligned.lean`, `Short.lean`).
+
+Build with `cd lean && lake build GlidersBatch`. The axiom
+checks use at most `propext` and `Quot.sound`.

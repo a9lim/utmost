@@ -644,7 +644,7 @@ in `R`), and `L(s, t, r)` the walker in state `s` just right of `t`'s top with `
 
 ```
 R(t, 0000w) -> R(tS, 0w)        stride: 000 -> 101, B three cells on (3 steps)
-R(t, 0001w) -> R(tM, 000w)      merge: the 1 is eaten, B one cell on (6 steps)
+R(t, 0001w) -> R(tM, 000w)      merge: the 1 is eaten, B one cell on (5 steps)
 R(t, 001w)  -> halt
 R(t, 010w)  -> L(A, t, 001w)    turn: the 1 moves one cell right
 R(t, 011w)  -> L(B, t, 000w)    turn: both 1s erased
@@ -1384,14 +1384,14 @@ growth is bounded by something like `|v| / c`), or whether some run grows withou
 
 ### What is left of the growth bound [hand, ran, open]
 
-**A bound that would still do, the floor lemma [hand].** In a run, let `h_i` be the lowest
+**The floor lemma [refuted below in Lean].** In a run, let `h_i` be the lowest
 stack height between growth `i` and growth `i + 1` (`i >= 1`, counting from the first growth
 of `G(v)`). Below `h_i` nothing is touched in that stretch, so the stack at growth `i + 1` is
 `S_i[:h_i] U` with `U` built entirely in the stretch. *Floor lemma*: if a stretch pops all the
 way down to its floor and ends in a growth, the next stretch goes below that floor before it
 can grow again; that is, `h_(i+1) < h_i` whenever stretch `i + 1` ends in a growth. Then the
 number of growths is at most `h_1 + 2 <= |S_1| + 2`, and the lexicographic measure finishes
-termination. It holds on everything run (`floor.c`: every stack to 22 frames, 400,000 random
+termination. It held on the initial tests (`floor.c`: every stack to 22 frames, 400,000 random
 stacks of 60 and 300 frames, and the 36-frame stack above, `h = 21, 0`), **but that is weak
 evidence**: runs with two further growths are so rare that the random runs contain none and the
 exhaustive ones none below 36 frames.
@@ -1403,7 +1403,7 @@ whose ends have the post-growth shape `1^J 0 1^k` (`J >= 2`). The 21-cell L1 cou
 ends `00111`, which is not of that shape, so it does not refute the lemma, but nothing rules out
 another one that is.
 
-**No context-free chains [ran].** `chain.c`: for every stack `T` to 22 frames, if
+**No context-free chains at short lengths [ran].** `chain.c`: for every stack `T` to 22 frames, if
 `(? T, B, 1101)` grows without touching `?`, the next stretch from its result touches `?` before
 growing (no chain of two). The searches for a fourth growth find nothing. Below the 36-frame
 example's return (`(?, C, w)`, `|w| = 63`) there are no growths with up to 24 unknown frames
@@ -1710,11 +1710,121 @@ grows to RTRR followed by the mass-59 output above. It has eight
 Rs between its first two Ts (`Example.nested_grow`), a shape
 missed by the early short searches.
 
-**Another sufficient condition.** `Floor` in `Floor.lean` says
+### The floor lemma fails [Lean]
+
+`Floor` in `Floor.lean` says
 that when k grows to u and dropping the last command of k
 prevents growth, u alone cannot grow. Given that claim,
 `Floor.termination` proves termination by induction on the
 number of untouched commands. The proof splits off the shortest
 prefix giving each growth, using `Next.append` for the common
-suffix. `code_decided_of_floor` takes just this claim. The claim
-itself remains open.
+suffix. The following three stacks of masses 63, 64 and 65 refute
+the claim (`FloorExample.lean`, `not_floor`).
+
+    RTTTTRTRTRTTTTRRRTTRTRTTRTTTTTRRRRTRTTTRRRTR
+    RRTRRTRTRTRTRTTRTTRRTRTRRRRRTRRTRTRRTRTTT
+    RRRRRRTRRTRTRTRTRTTRTTRTRTRRTRTRRTRTTTTTTTTT
+
+The first growth needs every command. The second leaves the last
+three Ts untouched and needs every command before them. The tape
+simulation reached the wall again at steps 621 and 2,644 and
+crossed the left boundary at step 3,241. Dropping the initial
+stack's last R gives a crossing after 223 steps. To reproduce the
+minimum heights 0 and 3 with `claimN2/floor.c`, pass `Z` and the
+first stack reversed with T written as a and R as b.
+
+The search inverted the scan rules on the output of the
+36-command example's second growth. Varying that output and
+inverting two growths produced inputs with just one untouched
+command after the first growth. Changing the end of one of
+these inputs gave the counterexample above.
+
+### A weaker condition on shortest prefixes [Lean, open]
+
+Appending a final T commutes with the scan, including exhaustion.
+For a final R that enables a previously exhausted scan, the new
+output ends in T. The base case is TR returning T. All further
+scans preserve this T, by the first property. Thus a shortest
+growth prefix is xR and its output is yT (`Next.minimal`).
+Deleting this T restores the original mass.
+
+`termination_iff_shortest` only requires termination on these y.
+Indeed, to append one command to any terminating stack, follow
+the original growths until they stop. An extra T does nothing.
+If an extra R enables another growth, it is exactly a shortest
+growth xR to yT. Now use termination on y and append the inert T.
+Induction on the number of commands suffices. This allows any
+finite number of further growths on y. The resulting conditional
+decider is `code_decided_of_shortest`.
+
+## #5 on right blocks [Lean reduction, open]
+
+There is a second reduction, in `Few/F5/East*.lean` and namespace
+`F5.East`. Here X = 00 and Y = 010 on the **right** of B on zero,
+nearest cell first. Only two kinds of return require further work.
+The earlier reduction in `F5.Runs` uses different blocks on the left.
+
+**One scan.** On an arbitrary bit string w right of the head, write
+a(x) for a return to the left in A with 0x to its right, b(x) for
+a return in B with x to its right. The S and M tokens of the two-stack
+description above act on returns by N and M respectively. In raw bits,
+
+    M(a(x)) = b(00x)             M(b(x)) = a(x)
+    N(a(x)) = M(scan(00x))       N(b(x)) = b(010x)
+    scan(10w) = a(01w)           scan(11w) = b(000w)
+    scan(001w) = M(scan(00w))    scan(000w) = N(scan(w))
+
+These are rules for successful scans. Every such scan of w gives
+a(x) with |x| = |w| or b(x) with |x| = |w| + 1. In particular
+the extra call to scan(00x) under N is shorter than 000w. The
+single final one needs a padding zero, so we handle it separately.
+The exceptional recursive call on that one would be from 0001,
+already in the checked closed set. `Scan.total` and `entry_of_away`
+cover these boundaries. Induct on the length of the initial left
+tape for both A and B. The only possible unbounded chain remaining
+is a succession of b returns at the blank left frontier.
+
+**Block rules.** Write G(Xⁱ Y w) = Xⁱ⁺¹ Y XX w. Then
+
+    m(a(x)) = b(Xx)              m(b(x)) = a(x)
+    N(a(x)) = m(F(Xx))           N(b(x)) = b(Yx)
+    F(XYw)  = b(G(w))
+    F(XXXw) = N(N(F(w)))
+    F(XXYw) = N(m(N(F(w))))
+
+The base rule comes from the glider. The bit pattern 00010w
+reduces to M applied to the scan of 0001w. Two such moves add X,
+and the collision 00011w returns b(010000w).
+
+**Partial blocks.** For any decomposition of a finite bit string
+into blocks p and a remaining tail r, a b return either acts by
+F(p) leaving r untouched, or has a decomposition with smaller
+tail cost. The cost is twice the length plus the first bit (zero
+for the empty tail). In a collision against a leading one of r,
+the new tail may have the same length and start with zero.
+`Scan.project` proves this dichotomy, including the cases when
+the complete blocks end with X or XX. Induction on the cost and
+then on accessibility for the block iteration proves sufficiency.
+Conversely `F.scan` realizes every block return with any bit tail.
+Thus `termination_iff` equates termination on arbitrary bit words
+with termination on complete blocks.
+
+**What remains.** A leading Y cannot return, and at most two
+consecutive returns can use the glide rule. Expanding the other
+rules, every b result starting in X is b(Xz) in one of two cases
+(`Live`), with arbitrary w and intermediate words x and y.
+
+    F(w) = a(x), F(Xx) = b(y), F(Xy)  = a(z)    [XXX]
+    F(w) = a(x), F(Xx) = a(y), F(XXy) = a(z)    [XXY]
+
+`code_decided_of_live` requires only accessibility of Xz under
+the b iteration in these cases. The first case occurs. For
+every common block suffix the following return holds.
+
+    XXXXXYXXYXYXXYYYYXXXXYXYXYYY
+      → XXYXXYYYXXXXXYXXXXXYXXYYXXXYXX
+
+The result starts XXY XXY Y, which precludes a further scan.
+`Example.live`, `Example.step` and `Example.stop` verify this
+family. The reduction and the example use only `propext` and
+`Quot.sound`.

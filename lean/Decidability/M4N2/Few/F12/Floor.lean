@@ -7,7 +7,8 @@ import Decidability.M4N2.Few.F12.Total
 Start with only the shortest prefix that can make a given growth.
 If its output cannot grow on its own, the next growth must use at
 least one more command from the untouched suffix. This is the
-floor lemma in the word model.
+floor lemma in the word model. `FloorExample` refutes it.
+`Shortest` gives a weaker condition.
 -/
 
 namespace Decidability.M4N2.Few.F12

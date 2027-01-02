@@ -1,3 +1,4 @@
+import Decidability.M4N2.Narrow.N22.Decided
 import Decidability.M4N2.Narrow.N23.Decided
 import Decidability.M4N2.Narrow.N26.Decided
 import Decidability.M4N2.Narrow.N27.Decided
@@ -7,6 +8,7 @@ import Decidability.M4N2.Narrow.N34Decided
 import Decidability.M4N2.Narrow.N36.Decided
 import Decidability.M4N2.Narrow.N37
 import Decidability.M4N2.Narrow.N38.Example
+import Decidability.M4N2.Narrow.N42.Blocks
 import Decidability.M4N2.Narrow.N43.Exact
 import Decidability.M4N2.Narrow.N43.Witness
 import Decidability.M4N2.Narrow.N48.Decided
@@ -26,7 +28,8 @@ word. `N37` is decided by a closed set, a rank over side automata that parse run
 with the two-run frontier exempt (`Utmost/Exempt.lean`), and a hand proof that every exempt
 configuration halts, through a map on base-3 digits. `N34Decided` proves that #34's
 nested scans terminate and the sequence of visits descends, and applies #28's simulation
-to the resulting decider. `N23.Decided` uses a trace of nested calls to bound
+to the resulting decider. `N22.Decided` proves termination by pairing D and C returns
+and bounding indices of successive probes. `N23.Decided` uses a trace of nested calls to bound
 the weight of successive words at the left end. `N26.Decided` uses binary descent after
 stripping pairs and a bound on restarts. `N27.Decided` proves that at most five consecutive
 returns preserve the number of odd runs. `N30.Decided` uses the first even gap
@@ -36,6 +39,8 @@ alternating stretches. `N36.Decided` uses one six-state weight both for nested
 scans and, with a final bonus, for pairs of returns.
 `N38.Example` gives a reduction to pairs of returns on three digits
 and a witness with 24 returns. The paired iteration is open.
+`N42.Digits` reduces #42 to a restart iteration on two digits.
+`N42.Blocks` proves that its number of restarts is unbounded. Termination is open.
 `N43.Exact` reduces the remaining iteration to jumps on digits.
 `N43.Witness` certifies 25 consecutive jumps. This case is still open.
 `N48.Decided` and `N49.Decided` share a proof by stripping
@@ -52,6 +57,8 @@ with arbitrarily many repeated blocks. The modules are in the repository, under
 `decidability/data/4x2-narrow2-proved.tsv`.
 -/
 
+#print axioms Decidability.M4N2.Narrow.N22.decider
+#print axioms Decidability.M4N2.Narrow.N22.decided
 #print axioms Decidability.M4N2.Narrow.N23.decider
 #print axioms Decidability.M4N2.Narrow.N23.decided
 #print axioms Decidability.M4N2.Narrow.N26.decider
@@ -127,6 +134,15 @@ with arbitrarily many repeated blocks. The modules are in the repository, under
 #print axioms Decidability.M4N2.Narrow.N57.decided
 #print axioms Decidability.M4N2.Narrow.N65.decider
 #print axioms Decidability.M4N2.Narrow.N65.decided
+
+#print axioms Decidability.M4N2.Narrow.N42.total
+#print axioms Decidability.M4N2.Narrow.N42.frontier
+#print axioms Decidability.M4N2.Narrow.N42.code_eq
+#print axioms Decidability.M4N2.Narrow.N42.termination_iff
+#print axioms Decidability.M4N2.Narrow.N42.decider
+#print axioms Decidability.M4N2.Narrow.N42.decided_of_digits
+#print axioms Decidability.M4N2.Narrow.N42.emit
+#print axioms Decidability.M4N2.Narrow.N42.unbounded
 
 #print axioms Decidability.M4N2.Narrow.N43.perpetual_sound
 #print axioms Decidability.M4N2.Narrow.N43.total

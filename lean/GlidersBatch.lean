@@ -1,11 +1,13 @@
+import Decidability.M4N2.CDScan.Plain.Tests
 import Decidability.M4N2.Gliders.M3.Example
-import Decidability.M4N2.Gliders.M6.Cut
-import Decidability.M4N2.Gliders.M7.Cases
-import Decidability.M4N2.Gliders.Scan.Odd
+import Decidability.M4N2.Gliders.M6.Narrow
+import Decidability.M4N2.Gliders.M7.Tests
+import Decidability.M4N2.Gliders.Scan.T19Tests
 import Decidability.M4N2.Gliders.T2.Decided
 import Decidability.M4N2.Gliders.T9.Decided
 import Decidability.M4N2.Gliders.T11T12.Decided
 import Decidability.M4N2.Gliders.T24.Example
+import Decidability.M4N2.Gliders.T24.Pending
 import Decidability.M4N2.Gliders.T20
 import Decidability.M4N2.Gliders.T19
 
@@ -20,7 +22,11 @@ parameterized glider families are recognized at the blank left
 edge, including the two-parameter drifts of M6. The underlying
 scan also proves a reduction for #33 (§24). M7 now reduces to two
 kinds of words after a sharp bound of seven returns through a
-family with four variable runs (§25).
+family with four variable runs (§25). Four initial returns force
+further restrictions on both kinds (§26). Iterations on shorter
+words now filter both families (§27). On #33 either of two
+iterations on blocks 1, 00 and 10 suffices, with two tests on
+shorter words selecting the remaining inputs (§28).
 
 T2 is decided by four left scan modes and a nine-state weight
 for the return to a blank right edge (§22).
@@ -35,7 +41,8 @@ right frontier. The number of returns is either at most 14 or
 infinite (§20 of `decidability/targets/4x2-gliders2.md`).
 
 T24 reduces to accessibility on words over 0 and 10 by counting
-unpaired ones. A run of eight returns survives the reduction (§21).
+unpaired ones. Two pending pairs then force an occurrence of
+adjacent 1 digits. The two remaining cases are in `T24.Pending` (§21).
 
 T20, T19 and #14 have a `11` glider through zero runs.
 T20 and T19 each have a rank over
@@ -56,6 +63,8 @@ includes a second translated cycle for #14, with 438 steps per period.
 #print axioms Decidability.M4N2.Few2.F14.never
 #print axioms Decidability.M4N2.Gliders.Scan.decider
 #print axioms Decidability.M4N2.Gliders.Scan.decided_of_remaining
+#print axioms Decidability.M4N2.Gliders.Scan.T19.tests_iff
+#print axioms Decidability.M4N2.Gliders.Scan.T19.decided_of_tests
 
 #print axioms Decidability.M4N2.Gliders.T9.period
 #print axioms Decidability.M4N2.Gliders.T9.perpetual_sound
@@ -76,6 +85,8 @@ includes a second translated cycle for #14, with 438 steps per period.
 #print axioms Decidability.M4N2.Gliders.T24.total
 #print axioms Decidability.M4N2.Gliders.T24.decider
 #print axioms Decidability.M4N2.Gliders.T24.decided_of_digits
+#print axioms Decidability.M4N2.Gliders.T24.two
+#print axioms Decidability.M4N2.Gliders.T24.decided_of_pending
 #print axioms Decidability.M4N2.Gliders.T24.eight
 
 #print axioms Decidability.M4N2.Gliders.T2.perpetual_sound
@@ -101,6 +112,30 @@ includes a second translated cycle for #14, with 438 steps per period.
 #print axioms Decidability.M4N2.CDScan.power_iff
 #print axioms Decidability.M4N2.CDScan.frames_iff
 
+#print axioms Decidability.M4N2.CDScan.Plain.up_iff
+#print axioms Decidability.M4N2.CDScan.Plain.down_iff
+#print axioms Decidability.M4N2.CDScan.Plain.disjoint
+#print axioms Decidability.M4N2.CDScan.Plain.pairs_iff
+#print axioms Decidability.M4N2.CDScan.Plain.twice_iff
+#print axioms Decidability.M4N2.CDScan.Plain.keep_pair
+#print axioms Decidability.M4N2.CDScan.Plain.double_iff
+#print axioms Decidability.M4N2.CDScan.Plain.count_iff
+#print axioms Decidability.M4N2.CDScan.Plain.test_shorter
+#print axioms Decidability.M4N2.CDScan.Plain.dual_iff
+#print axioms Decidability.M4N2.CDScan.Plain.termination_iff
+#print axioms Decidability.M4N2.CDScan.Plain.decider
+#print axioms Decidability.M4N2.CDScan.Plain.decided_of_down
+
+#print axioms Decidability.M4N2.CDScan.Plain.insert_iff
+#print axioms Decidability.M4N2.CDScan.Plain.follow_iff
+#print axioms Decidability.M4N2.CDScan.Plain.direct_iff
+#print axioms Decidability.M4N2.CDScan.Plain.odd_iff
+#print axioms Decidability.M4N2.CDScan.Plain.odd_shorter
+#print axioms Decidability.M4N2.CDScan.Plain.odd_gate
+#print axioms Decidability.M4N2.CDScan.Plain.test_iff
+#print axioms Decidability.M4N2.CDScan.Plain.tested_iff
+#print axioms Decidability.M4N2.CDScan.Plain.decided_of_tested
+
 #print axioms Decidability.M4N2.Gliders.M6.runPairs
 #print axioms Decidability.M4N2.Gliders.M6.pair_sound
 #print axioms Decidability.M4N2.Gliders.M6.drift
@@ -110,6 +145,16 @@ includes a second translated cycle for #14, with 438 steps per period.
 #print axioms Decidability.M4N2.Gliders.M6.sound
 #print axioms Decidability.M4N2.Gliders.M6.decider
 #print axioms Decidability.M4N2.Gliders.M6.decided_of_termination
+#print axioms Decidability.M4N2.Gliders.M6.rich
+#print axioms Decidability.M4N2.Gliders.M6.restricted_iff
+#print axioms Decidability.M4N2.Gliders.M6.even_iff
+#print axioms Decidability.M4N2.Gliders.M6.odd_iff
+#print axioms Decidability.M4N2.Gliders.M6.run_iff
+#print axioms Decidability.M4N2.Gliders.M6.evenEndReturn
+#print axioms Decidability.M4N2.Gliders.M6.oddEndReturn
+#print axioms Decidability.M4N2.Gliders.M6.oddPairD
+#print axioms Decidability.M4N2.Gliders.M6.narrow_iff
+#print axioms Decidability.M4N2.Gliders.M6.decided_of_narrow
 
 #print axioms Decidability.M4N2.Gliders.M7.returns
 #print axioms Decidability.M4N2.Gliders.M7.drift
@@ -132,3 +177,17 @@ includes a second translated cycle for #14, with 438 steps per period.
 #print axioms Decidability.M4N2.Gliders.M7.strip_blocked
 #print axioms Decidability.M4N2.Gliders.M7.residual_iff
 #print axioms Decidability.M4N2.Gliders.M7.decided_of_residual
+#print axioms Decidability.M4N2.Gliders.M7.three
+#print axioms Decidability.M4N2.Gliders.M7.Level.next
+#print axioms Decidability.M4N2.Gliders.M7.narrow_iff
+#print axioms Decidability.M4N2.Gliders.M7.decided_of_narrow
+#print axioms Decidability.M4N2.Gliders.M7.Ends.unique
+#print axioms Decidability.M4N2.Gliders.M7.predict
+#print axioms Decidability.M4N2.Gliders.M7.Prediction.power
+#print axioms Decidability.M4N2.Gliders.M7.count_cases
+#print axioms Decidability.M4N2.Gliders.M7.after_covered
+#print axioms Decidability.M4N2.Gliders.M7.core_count
+#print axioms Decidability.M4N2.Gliders.M7.allowed_core
+#print axioms Decidability.M4N2.Gliders.M7.single_count
+#print axioms Decidability.M4N2.Gliders.M7.tested_iff
+#print axioms Decidability.M4N2.Gliders.M7.decided_of_tested

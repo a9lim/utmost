@@ -1554,3 +1554,105 @@ word `01101011011001011001010` to the right of B on a blank
 with empty left tape halts on step 1,505. The kernel checks the
 return derivation and the time independently. Build with
 `cd lean && lake build Narrow2Batch`.
+
+## 37. #22 by paired returns and probes [Lean, decided]
+
+`1LA0LB_0LC---_1LA0RD_0RD1RC`, code 3745629446. The proof in
+[N22](../../lean/Decidability/M4N2/Narrow/N22/) works from all states.
+Build with `cd lean && lake build Narrow2Batch`.
+
+**Left scans.** Start in A looking at a word, nearest cell first.
+A return to the right in D leaves 0 followed by the payload, a return
+in C leaves 10 followed by the payload. Every nested call takes a
+shorter input (Tape and Scan). At the blank right end, C with left
+word 10x starts a scan on 10x. A D return with payload y reaches
+the same situation on y, one cell longer. A C return starts a
+rightward walk on blanks. Induction on the remaining right word
+handles the interior.
+
+Parse 0 and 10 as digits 0 and 1 until the first unpaired 1. A
+return cannot increase the number of unpaired ones, including a
+terminal 1. At equality it projects to the following rules (Digits).
+Write A for Read, G(x) for A(1x), d and c for the two returns,
+m(d x) = c x, m(c x) = d(1x). In digit notation put W = 1,
+Q = 000, U = 001 and V = 01. Juxtaposition prepends digits.
+
+    A(0x) = m(A(x))
+    G(Wx) = d(Qx)
+    G(0x) = d(Uy)    if A(x) = c y
+          = d(Vz)    if A(x) = d y, G(y) = c z
+          = m(G(z))  if A(x) = d y, G(y) = d z
+
+**Two iterations.** The goal is termination of the D returns of G.
+A U prefix passes D returns unchanged. A V prefix can persist
+through a pair DC on the tail, a D return and then a C return.
+Count V prefixes through U, stopping at W or Q. Neither return
+increases this bound (Grade in Termination). Thus on Vx, induction
+on accessibility for DC handles persistence, and switching to U
+reduces the number of V prefixes needed on the tail.
+
+A probe is G(Qx). Its payload is S(i,y) = W^i UWy with y of smaller
+mass than x, counting 0 as one and 1 as two. Probing S always
+returns in C if it returns at all. These facts give termination
+on Q and W by mass induction. They also settle the case of Ux
+when G(x) returns in C and the next probe returns in C, giving
+W followed by an S.
+
+**Why DC terminates.** Every payload has a prefix V^n followed by
+W, Q or U. On these words D preserves the bound n, and C lowers
+it for positive n (Depth in Prefixes). At zero, a pair produces S.
+No pair starts on S(0,x). On S(i+1,x) the pair gives S(k,y) exactly
+as prescribed by a response R(i,x) = (k,y) of a probe on S(i,x).
+
+Response, Beta and Alpha derive the rules for the tails. In
+particular, R(i+2,x) has index zero. Every response tail is an S,
+Alpha = WWQ, Beta = WUQ or Gamma = WQ followed by S, with arbitrary
+remaining input. Call these terms. On a term the response index
+is at most two (Bounds). S and Alpha give zero at low indices,
+and Gamma gives one with an S tail. The exceptional case is Beta.
+There the probe returns in D with positive index, and its tail is
+an S or one of Alpha, Beta and Gamma applied to a term. On such
+tails x, R(0,Beta x) can only leave an S or two leading ones
+(`R.zeroBeta` in Two). Pairs uses this to terminate the two
+possible continuations on Beta, completing the DC argument.
+
+## 38. #42 by right scans [Lean reduction, open]
+
+`0LB---_0RC0LD_1RB0LA_1LB0LC`, code 831019673. Build
+[N42](../../lean/Decidability/M4N2/Narrow/N42/) with
+`cd lean && lake build Narrow2Batch`.
+
+**Frontier.** Start in B on 00x, scanning right. A return to
+the cell on the left in state B, D, C or A leaves 0, 1, 2 or 3
+leading zeros respectively before a payload y. Every scan either
+returns or settles by induction on the length of x. The length of
+y including the leading zeros is exactly |x| + 2. At the left end
+take the left half to be a single 1 followed by blanks. B and D
+restart on y, C restarts on 0y and A halts. Settling all such starts
+suffices by induction on the length of the left half (Decided).
+
+**Digits.** Parse 0 and 10 as digits 0 and 1 up to the first
+unpaired 1. The count of unpaired ones, including a terminal 1,
+cannot increase. At equality the projected return H is given by
+these rules, where J increments the tag in the order b, d, c, a.
+Unspecified cases have no return.
+
+    H(01x) = b 1000x
+    H(1x)  = J H(0x)
+    H(00x) = W H(x)
+    W(b y) = b 1y
+    W(d y) = J H(y)
+    W(c y) = b 0000y
+
+Conversely every digit return lifts with any suffix. Thus termination
+of the raw restarts is equivalent to termination of the digit
+restarts with the same rule for each tag (`termination_iff`).
+`decided_of_digits` gives the all-start decider conditional on the latter.
+
+**Arbitrarily many restarts.** Put A = 11, B = 0000, L = 1000,
+K(x) = H(Bx). If K(x) = b y then K(Ax) = b By and K(Bx) = b Ay.
+So K flips every A and B in a prefix. A leading B takes one restart
+to y, a leading A takes two via Lx. As K(0001x) = b AA000x,
+a nonempty string of blocks followed by 000 and n ones allows at
+least n restarts. Each round drops the first block, flips the others
+and appends two As while using up one of the n ones (Blocks).

@@ -247,16 +247,28 @@ ranks originally found on jobe, now reproduced in `RefineBatch`. All 259
 are rows of the chunks since the third fold-in; a batch that closes one of
 the 23 goes into `data/4x2-<name>-proved.tsv` the same way, for the next.
 
-### The 23 left (`data/4x2-holes-left.tsv`)
+### Since the third fold-in
 
-By group (`4x2-holes-groups.tsv`) they are N 1, AT 21, A 0 and T 1.
+- `Narrow2Batch` now also closes #22, `1LA0LB_0LC---_1LA0RD_0RD1RC`,
+  by pairing returns and bounding the indices of successive probes
+  ([proof](../decidability/targets/4x2-growing.md#37-22-by-paired-returns-and-probes-lean-decided)).
+  Both `N22.decider` and `N22.decided` use only `propext` and `Quot.sound`.
+- `CrawlersBatch` also closes T17, `1LA0LB_0LC---_0RA1RD_1LD0RC`.
+  A four-state weighted automaton bounds all nested scans and decreases
+  at every continuing visit to the right end
+  ([proof](../decidability/targets/4x2-t18.md#19-t17-by-the-parity-of-frame-runs-lean-decided)).
+  Both `T17.decider` and `T17.decided` use only `propext` and `Quot.sound`.
+
+### The 21 left (`data/4x2-holes-left.tsv`)
+
+By group (`4x2-holes-groups.tsv`) they are N 1, AT 20, A 0 and T 0.
 
 - **Only the frontier** ([`4x2-aside2.md`](../decidability/targets/4x2-aside2.md),
   [`4x2-flat.md`](../decidability/targets/4x2-flat.md)).
-  - On 16 holes, a rank goes through over a closed set once the
+  - On 15 holes, a rank goes through over a closed set once the
     configurations at one or both ends of the tape are exempt
-    (`machineDecidedBy_of_rank_exempt`). That is 16 of the 21 A and AT
-    holes and 0 of the 2 N and T holes. Per machine: `4x2-aside-exempt.tsv`,
+    (`machineDecidedBy_of_rank_exempt`). These are all AT holes. The one N
+    hole still needs a different argument. Per machine: `4x2-aside-exempt.tsv`,
     `4x2-nt-exempt.tsv` and
     `4x2-noclosed-exempt.tsv`, with four changes from the triage, glider and
     nested lanes: M3 joins with its `00` walls exempt, M6 and M7 leave (their
@@ -267,10 +279,10 @@ By group (`4x2-holes-groups.tsv`) they are N 1, AT 21, A 0 and T 1.
   - What is missing there is the hypothesis `hE` alone: the frontier is
     visited only finitely often.
   - Narrowed ([`4x2-narrow.md`](../decidability/targets/4x2-narrow.md),
-    `4x2-narrow-exempt.tsv`, ranked easiest first): all 16
-    rank with a narrower exemption, 15 under a single state's
+    `4x2-narrow-exempt.tsv`, ranked easiest first): all 15
+    rank with a narrower exemption, 14 under a single state's
     pattern. No `hE` is a finite case split: each reads arbitrarily deep
-    and needs a pass lemma. By probes, 9 make few visits, 5 make a
+    and needs a pass lemma. By probes, 9 make few visits, 4 make a
     growing number, and 1 has runs past 5,000 steps from 16 cells.
     The wall of M3 is counted separately.
   - Three of the easiest are closed in `NarrowBatch`
@@ -376,15 +388,16 @@ By group (`4x2-holes-groups.tsv`) they are N 1, AT 21, A 0 and T 1.
     a stack machine (frames `0` and `10`; a particle and a three-state
     wave, both parity scanners), and an order on stacks read from the
     bottom falls at every step, so *any* bound on total growth in terms
-    of the input proves Claim N. The remaining candidate is a floor lemma
-    (the lowest stack height strictly falls between growths), weakly
-    supported.
+    of the input proves Claim N. The proposed floor lemma fails on
+    44 commands, where the minimum stack height rises from 0 to 3
+    between growths (`F12.not_floor`).
     A [Lean reduction of #12](../decidability/targets/4x2-few.md#12-on-isolated-commands-lean-reduction-open)
     now gives one exact iteration on the isolated part of the left
     tape, written in T = 0 and R = 10. The scan always terminates.
     Each growth adds one cell and two consecutive growths are
-    verified on a 36-command prefix. `F12.code_decided_of_termination`
-    needs only well-foundedness of the growth relation.
+    verified on a 36-command prefix. `F12.code_decided_of_shortest`
+    needs termination only on the outputs of shortest growth
+    prefixes with the inert final T removed.
     #1 `---0LB_1RC1LC_0RD0LD_1LA1RD` is closed in `FewBatch`.
     Scanning left from the right frontier gives a recursion measured by
     the count of zeros (with a minimum of one) then the leading ones.
@@ -420,7 +433,7 @@ By group (`4x2-holes-groups.tsv`) they are N 1, AT 21, A 0 and T 1.
     end parity limits the number of retries to one. Since 2026-12-31 the
     scan is data: a grammar checked against the machine and ranked by
     the generic `Utmost.Calls` ([`4x2-calls.md`](../decidability/targets/4x2-calls.md)).
-    Its inference closes a scan grammar on all 23 open holes, but no
+    Its inference closes a scan grammar on all 23 holes at the third fold-in, but no
     window or counter automaton ranks the restarts of #21 or #38.
     [`4x2-unify.md`](../decidability/targets/4x2-unify.md) maps how much
     of the 79k lines of hand proofs general theorems would carry (about a
@@ -1052,7 +1065,11 @@ By group (`4x2-holes-groups.tsv`) they are N 1, AT 21, A 0 and T 1.
      leaves and 4.3M random starts, with a margin that widens per growth,
      but depends on run parities far to the left, so a proof needs a
      whole-tape invariant (regular stack and tail) or the counter theory,
-     in which defects merge binary-style. Adversarial
+     in which defects merge binary-style. T17 is now closed by a
+     different argument (§19). At D with a 1 on the left, a stack of 0
+     and 01 frames supports seven scans. A four-state weighted automaton
+     tracks the parity of runs of 0 frames. Its cost falls by at least
+     two at every continuing restart at the right end. Adversarial
      probes of T4, T5, T8 and T27 (`4x2-crawlers.md` §4) show each side's
      overshoot growing with the other side's length, so the `SpanBound`
      route for them also needs a `W` that grows with the start. In the
