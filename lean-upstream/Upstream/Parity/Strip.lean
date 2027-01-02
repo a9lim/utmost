@@ -37,7 +37,7 @@ theorem cast (h : Shape x n m) (h₁ : n = k) (h₂ : m = l) : Shape x k l := h�
 
 theorem many (h : Shape x n m) (j : ℕ) : Shape (copies j x) (j*n) (j*m) := by
   induction j with
-  | zero => rw [Nat.zero_mul,Nat.zero_mul]; constructor <;> cases fmt <;> rfl
+  | zero => rw [Nat.zero_mul,Nat.zero_mul]; constructor <;> rcases fmt with _ | (_ | _) <;> rfl
   | succ j ih => rw [copies_succ',Nat.succ_mul,Nat.succ_mul]; exact ih.append h
 
 theorem skip (h : Shape x n m) (y : Word) {i : ℕ} (hi : 0 < i) :
@@ -48,21 +48,23 @@ end Shape
 
 set_option maxRecDepth 4096 in
 theorem unit_shape (z : Mark) : Shape (unit z) 1 1 := by
-  constructor <;> cases fmt <;> rcases z with ⟨_ | _, _ | _⟩ <;> rfl
+  constructor <;> rcases fmt with _ | (_ | _) <;> rcases z with ⟨_ | _, _ | _⟩ <;> rfl
 
 def short := copies 16 (match fmt with
   | .short => replicate 8 true ++ replicate 4 false
-  | .binary => replicate 16 true)
+  | .guarded .twelve => replicate 16 true
+  | .guarded .eleven => copies 2 (replicate 8 true ++ replicate 4 false))
 def long := copies 16 (match fmt with
   | .short => replicate 12 false
-  | .binary => replicate 16 false)
+  | .guarded .twelve => replicate 16 false
+  | .guarded .eleven => replicate 24 false)
 
 private theorem piece {b : ℕ} (h : 16*(raw x).length = width*b)
     (ht : 16*x.length = rate*8) (hp : parity (raw x) = false) : Shape (copies 16 x) b 8 := by
   have aux (j : ℕ) : (raw (copies j x)).length = j*(raw x).length ∧
       parity (raw (copies j x)) = false := by
     induction j with
-    | zero => rw [Nat.zero_mul]; cases fmt <;> exact ⟨rfl,rfl⟩
+    | zero => rw [Nat.zero_mul]; rcases fmt with _ | (_ | _) <;> exact ⟨rfl,rfl⟩
     | succ j ih =>
       rw [copies_succ',raw_append,length_append,parity_append,ih.1,ih.2,hp,Nat.succ_mul]
       exact ⟨rfl,rfl⟩
@@ -70,10 +72,10 @@ private theorem piece {b : ℕ} (h : 16*(raw x).length = width*b)
 
 set_option maxRecDepth 4096 in
 theorem short_shape : Shape short 7 8 := by
-  unfold short; apply piece <;> cases fmt <;> rfl
+  unfold short; apply piece <;> rcases fmt with _ | (_ | _) <;> rfl
 set_option maxRecDepth 4096 in
 theorem long_shape : Shape long 9 8 := by
-  unfold long; apply piece <;> cases fmt <;> rfl
+  unfold long; apply piece <;> rcases fmt with _ | (_ | _) <;> rfl
 
 /-- A unit at position i with an even prefix. -/
 def At (x : Word) (i : ℕ) (z : Mark) :=
@@ -117,7 +119,7 @@ def strip : ℕ → (ℕ → Mark) → Word
 
 theorem strip_shape (n : ℕ) (f : ℕ → Mark) : Shape (strip n f) n n := by
   induction n with
-  | zero => constructor <;> cases fmt <;> rfl
+  | zero => constructor <;> rcases fmt with _ | (_ | _) <;> rfl
   | succ n ih => exact ih.append (unit_shape _)
 
 theorem strip_at (f : ℕ → Mark) (h : i < n) : At (strip n f) i (f i) := by

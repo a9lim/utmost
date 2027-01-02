@@ -1,4 +1,5 @@
-import Upstream.M12N2.Trace
+import Universality.M12N2
+import Upstream.Paired.Trace
 import Upstream.M7N3.Tile
 
 /-!
@@ -11,7 +12,9 @@ strictly between tape ones.
 
 namespace Upstream.M12N2
 
-open List
+open List Upstream.Paired
+
+local instance : Utmost.Paired.Style := .twelve
 open Upstream.M7N3 (Mark clear Word)
 
 private abbrev S := true

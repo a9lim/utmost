@@ -27,9 +27,9 @@ def last := S.r-134-S.back
 
 theorem space : 3*S.pump+2*S.r < 3*S.last := by
   have := S.wide
-  have := S.room
+  have hr := S.room
   unfold pump last front back u
-  rcases rates with h | h <;> rw [h] <;> omega
+  rcases rates with h | h | h <;> rw [h] at hr ⊢ <;> omega
 
 theorem gap : S.pump < S.last := by have := S.space; omega
 
@@ -77,15 +77,15 @@ def flip (q : Query S) := q.base K ^^ q.out K (plain .pad)
 def down (q : Query S) := q.base K ^^ q.out K .drain
 
 def tag (q : Query S) :=
-  if q.flip K then (if q.back then 257 else 1) + q.j%batch else 0
+  if q.flip K then (if q.back then batch+1 else 1) + q.j%batch else 0
 
 def pos (q : Query S) := S.w + q.tag K + (if q.down K then 1024 else 0)
 
-theorem tag_bound (q : Query S) : q.tag K ≤ 512 := by
+theorem tag_bound (q : Query S) : q.tag K ≤ 768 := by
   unfold tag
-  rcases batches with h | h <;> rw [h] <;> split_ifs <;> omega
+  rcases batches with h | h | h <;> rw [h] <;> split_ifs <;> omega
 
-theorem bounds (q : Query S) : S.w ≤ q.pos K ∧ q.pos K ≤ S.w+1536 := by
+theorem bounds (q : Query S) : S.w ≤ q.pos K ∧ q.pos K ≤ S.w+1792 := by
   have := q.tag_bound K
   unfold pos
   split <;> omega
@@ -137,7 +137,7 @@ theorem special (q t : Query S) (h : q.flip K = true) (e : q.pos K = t.pos K) : 
     have := t.interval K hf
     apply unique
     unfold slot
-    rcases batches with hb | hb <;> simp only [hb] at * <;> split_ifs at * <;> omega
+    rcases batches with hb | hb | hb <;> simp only [hb] at * <;> split_ifs at * <;> omega
 
 end Query
 

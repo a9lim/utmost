@@ -37,7 +37,7 @@ theorem col_bound {j : ℕ} (hj : j < S.middle) :
   have hc : S.slots*S.u ≤ S.r*S.u := slot_le (Nat.sub_le _ _)
   unfold middle u at hj
   have hdiv : 2*(j/(2*rate)) < S.slots*(64*S.w) := by
-    rcases rates with hr | hr <;> rw [hr] at hj ⊢ <;> omega
+    rcases rates with hr | hr | hr <;> rw [hr] at hj ⊢ <;> omega
   unfold u at hc
   unfold col
   refine ⟨Nat.le_add_right _ _, ?_⟩
@@ -77,10 +77,10 @@ theorem offset_order {i j : ℕ} (h : i < j) (he : i/(2*rate) = j/(2*rate)) :
   by_cases hd : i/rate = j/rate
   · rw [hd]
     exact Nat.add_lt_add_left (tap_mono _ (by
-      rcases rates with hr | hr <;> rw [hr] at hd ⊢ <;> omega) (Nat.mod_lt j rate_pos)) _
+      rcases rates with hr | hr | hr <;> rw [hr] at hd ⊢ <;> omega) (Nat.mod_lt j rate_pos)) _
   · have hi := tap_lt (K.ink f (i/rate)) (Nat.mod_lt i rate_pos)
     have ho : i/rate%2 < j/rate%2 := by
-      rcases rates with hr | hr <;> rw [hr] at hd he ⊢ <;> omega
+      rcases rates with hr | hr | hr <;> rw [hr] at hd he ⊢ <;> omega
     rw [Nat.mul_comm half, Nat.mul_comm half]
     exact slot_lt ho hi
 

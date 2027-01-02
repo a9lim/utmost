@@ -1,5 +1,8 @@
 # A twelve-state standard universal Turing machine on a binary tape
 
+The [eleven-state version](11x2.md) saves the lookahead state by
+waiting for a sample to test for exhaustion.
+
 Start in A on the first digit of the input word, a 0. The tape is blank
 outside a finite interval. The machine has 23 move instructions and one
 explicit halt, G on 0.
@@ -149,7 +152,7 @@ can run out. If a surviving run had zero or one data digit left at a
 scheduled Q, then one of the two ones at that cut would have to be
 the first digit of the very token being emitted. That digit is a zero.
 This is the reason for requiring **both** neighbours. See
-[`Trace.run` and `sample`](../lean-upstream/Upstream/M12N2/Trace.lean).
+[`Trace.run` and `sample`](../lean-upstream/Upstream/Paired/Trace.lean).
 
 ## 4. A unit that can copy twice its own size
 
@@ -187,7 +190,7 @@ of each cut. In particular every plain unit can print two arbitrary units.
 ### Joining the packet compiler
 
 Use the [packet layout and stack simulation](7x3.md#one-packet-per-half-period)
-of the seven-state machine. Both proofs now use the same
+of the seven-state machine. All three queues use the same
 [Lean modules](../lean-upstream/Upstream/Parity/). The
 [interface](../lean-upstream/Upstream/Parity/Encoding.lean) makes these
 differences explicit.
@@ -216,8 +219,9 @@ queue instructions directly.
 
 ## 5. What the formal proof guarantees
 
-[`Universality/M12N2.lean`](../lean/Universality/M12N2.lean) defines
-the table, proves its sweeps, and gives the lifting theorem `lift`.
+[`Universality/Paired.lean`](../lean/Universality/Paired.lean) defines
+the table and proves its sweeps. [`M12N2.lean`](../lean/Universality/M12N2.lean)
+specializes the lifting theorem `lift`.
 The abstract queue goes to an absorbing error state with an empty
 program on an invalid Q. It cannot afterwards reach a nonempty
 program or a halt. A simulation returning to a nonempty program at

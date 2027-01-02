@@ -10,24 +10,25 @@ Last updated: 2027-01-02.
 
 ## At a glance (`[2, 14]²`)
 
-- **Open: 25 cells.**
+- **Open: 24 cells.**
   - `?` (no Collatz-like machine known): `(4, 2)` alone.
   - `c`: the Collatz-like antichain `(5, 2)`, `(3, 3)`, `(2, 4)` (Michel
     1993/2004/2014), with `(6, 2)`, `(2, 5)` and `(2, 6)` above it.
   - `C✓`: Madison's halting `3x+1` machines at `(7, 2)`, `(4, 3)`,
-    `(3, 4)` and `(2, 7)`, proved in Lean here, with 14 `C` cells above
+    `(3, 4)` and `(2, 7)`, proved in Lean here, with 13 `C` cells above
     them.
 - **Decidable antichain:** `(1, n)` for every `n`, `(2, 3)` (`D★`),
   `(3, 2)`, and `(m, 1)` for every `m`, with `(2, 2)` below them. All are
   Lean-verified.
-- **Standard universal antichain:** `(12, 2)` `U★`, `(7, 3)` `U★`, `(5, 4)`
-  `U★`, `(4, 5)` `U✓`, `(3, 7)` `U★`, `(2, 13)` `U✓`. All 141 universal
+- **Standard universal antichain:** `(11, 2)` `U★`, `(7, 3)` `U★`, `(5, 4)`
+  `U★`, `(4, 5)` `U✓`, `(3, 7)` `U★`, `(2, 13)` `U✓`. All 142 universal
   cells of the square are Lean-verified or implied by one.
 - **Builds:**
-  - `cd lean && lake build`: 214 jobs, no Mathlib, no `sorry`.
-  - `cd lean-upstream && lake exe cache get && lake build`: 2,773 jobs with
+  - `cd lean && lake build`: 216 jobs, no Mathlib, no `sorry`.
+  - `cd lean-upstream && lake exe cache get && lake build`: 2,781 jobs with
     Mathlib. This checks `(13, 2)` by its author's proof, joins `(5, 4)`
-    to that proof and compiles binary machines for `(12, 2)`, `(7, 3)` and `(3, 7)`.
+    to that proof and compiles binary machines for `(11, 2)`, `(12, 2)`,
+    `(7, 3)` and `(3, 7)`.
 
 ## Decidable antichain (every start state, every finite tape)
 
@@ -51,8 +52,21 @@ queue and joined to that proof, with the same split. The `(7, 3)` proof
 also uses the upstream controller. Its compiler numbers a list of symbols
 explicitly, so the uniform witness is executable. Its proofs use the usual
 Mathlib axioms. The `(3, 7)` machine uses the same compiler. The
-`(12, 2)` machine shares its packet layout and stack simulation and
-has a separate sampling theorem in `Upstream.M12N2.Trace`.
+`(11, 2)` and `(12, 2)` machines share the packet layout and stack
+simulation and use a separate sampling theorem in `Upstream.Paired.Trace`.
+
+- **`(11, 2)`, `U★` (here)**
+  `1RC1RB_0RF0RA_1RE1RD_1RB1RC_---0RG_0LJ0LJ_0RH1RG_0RI1RH_0RD1RG_0LK1LJ_0RA1LJ`
+  (21 moves and a halt, start in A on the leading 0).
+  - Deletes keep advancing on an empty queue. The next sample detects
+    exhaustion. The compiler proves that such a sample exists. The
+    tokens are `0111` and `011111`, each with a single zero.
+  - `Utmost.M11N2.lift` verifies the physical implementation.
+    `Upstream.M11N2.uniformWitness` is executable, and
+    `Upstream.M11N2.fixed_prefix_complete` gives RE-completeness
+    with a fixed prefix and binary suffix.
+  - [Proof and examples](../universality/11x2.md). The same 40-bit
+    input as for `(12, 2)` exercises all 22 entries in 1,729 steps.
 
 - **`(12, 2)`, `U★` (here)**
   `1RC1RB_0RF0RA_1RE1RD_1RB1RC_0LK0RH_0RG0LK_---1LE_0RI1RH_0RJ1RI_0RL1RH_0LL1LK_0RA1LK`
@@ -1237,7 +1251,7 @@ By group (`4x2-holes-groups.tsv`) they are N 1, AT 20, A 0 and T 0.
 
 ## Open: universality below the antichain
 
-The targets are `(11, 2)`, `(6, 3)`, `(4, 4)`, `(3, 6)` and `(2, 12)`.
+The targets are `(10, 2)`, `(6, 3)`, `(4, 4)`, `(3, 6)` and `(2, 12)`.
 
 ### Queue machines
 
@@ -1246,8 +1260,8 @@ The targets are `(11, 2)`, `(6, 3)`, `(4, 4)`, `(3, 6)` and `(2, 12)`.
   register and data. A pair of leftward states restores the data, and a
   separate state returns across the register.
 
-- **`(11, 2)`**. The [binary machine](../universality/12x2-utm.md)
-  uses all 24 entries. Four states read the register, three consume a
+- **`(10, 2)`**. The [binary machine](../universality/11x2.md)
+  uses all 22 entries. Four states read the register, two consume a
   queue bit and detect the empty queue, three count zeros and two return.
 
 - **Earlier `(12, 2)` approaches** ([`12x2.md`](../universality/12x2.md),

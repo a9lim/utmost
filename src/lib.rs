@@ -114,6 +114,34 @@ mod tests {
         }
     }
 
+    fn check_binary_queue(m: &Machine, examples: &[(&str, u64)]) {
+        // Q followed by 15 deletes. All entries are visited on 110101.
+        for &(data, halt) in examples {
+            let tape: Vec<u8> = "0101111111111111111111111111111100"
+                .bytes()
+                .chain(data.bytes())
+                .map(|b| b - b'0')
+                .collect();
+            for fuel in [halt - 1, halt, halt + 1] {
+                let fast = machine::run(m, 0, &tape, fuel);
+                assert_eq!(fast, reference::run(m, 0, &tape, fuel));
+                assert_eq!(fast.halted(), fuel >= halt);
+                assert_eq!(fast.steps(), fuel.min(halt));
+            }
+        }
+    }
+
+    #[test]
+    fn eleven_state_parity_queue() {
+        let m = Machine::parse_standard(
+            "1RC1RB_0RF0RA_1RE1RD_1RB1RC_---0RG_0LJ0LJ_0RH1RG_0RI1RH_0RD1RG_0LK1LJ_0RA1LJ",
+        )
+        .unwrap();
+        assert_eq!((m.states, m.symbols), (11, 2));
+        // The next Q detects the empty queue.
+        check_binary_queue(&m, &[("110101", 1729), ("1101", 1709), ("", 35)]);
+    }
+
     #[test]
     fn twelve_state_parity_queue() {
         let m = Machine::parse_standard(
@@ -121,20 +149,7 @@ mod tests {
         )
         .unwrap();
         assert_eq!((m.states, m.symbols), (12, 2));
-        // Q followed by 15 deletes. All 24 entries are visited on 110101.
-        for (data, halt) in [("110101", 1623), ("1101", 1105)] {
-            let tape: Vec<u8> = "0101111111111111111111111111111100"
-                .bytes()
-                .chain(data.bytes())
-                .map(|b| b - b'0')
-                .collect();
-            for fuel in [halt - 1, halt, halt + 1] {
-                let fast = machine::run(&m, 0, &tape, fuel);
-                assert_eq!(fast, reference::run(&m, 0, &tape, fuel));
-                assert_eq!(fast.halted(), fuel >= halt);
-                assert_eq!(fast.steps(), fuel.min(halt));
-            }
-        }
+        check_binary_queue(&m, &[("110101", 1623), ("1101", 1105)]);
     }
 
     #[test]

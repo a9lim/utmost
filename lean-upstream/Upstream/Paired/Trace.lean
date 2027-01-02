@@ -1,4 +1,4 @@
-import Universality.M12N2
+import Universality.Paired
 import Upstream.M7N3.Trace
 
 /-!
@@ -10,11 +10,15 @@ each side of it. Both sides are part of the proof even if the machine
 has begun reading newly printed tokens.
 -/
 
-namespace Upstream.M12N2
+set_option linter.concreteInstances false
 
-open List UTMs Utmost Utmost.M12N2
+namespace Upstream.Paired
+
+open List UTMs Utmost Utmost.Paired
 open Utmost.M7N3 (parity parity_append)
 open Upstream.M7N3 (Word phase phase_left phase_right Probes)
+
+variable [v : Style]
 
 def raw (ts : Word) := ts.flatMap token
 
@@ -26,6 +30,7 @@ theorem good_raw (ts : Word) : Good (raw ts) := by
   | nil => exact .nil
   | cons b ts ih => exact (good_token b).append ih
 
+omit v in
 theorem flip (i : ℕ) : ((i+1)%2 == 1) = !(i%2 == 1) := by
   by_cases h : i%2 = 1
   · simp [h,show (i+1)%2 = 0 by omega]
@@ -39,11 +44,13 @@ theorem parity_raw (ts : Word) : parity (raw ts) = (ts.length%2 == 1) := by
 def read (x : Word) (i : ℕ) : Option Bool :=
   if x[i-1]? = some false ∧ x[i]? = some false then some (phase x i) else none
 
+omit v in
 theorem read_left (x y : Word) {i : ℕ} (h : i < x.length) :
     read (x ++ y) i = read x i := by
   rw [read,read,getElem?_append_left h,getElem?_append_left (by omega : i-1 < x.length),
     phase_left _ _ h.le]
 
+omit v in
 theorem read_right (x y : Word) {i : ℕ} (h : 0 < i) :
     read (x ++ y) (x.length+i) = (read y i).map (parity x ^^ ·) := by
   rw [read,read,phase_right,getElem?_append_right (by omega : x.length ≤ x.length+i-1),
@@ -55,6 +62,7 @@ def signature (y : Word) : ℕ → Bool
   | 0 => false
   | i+1 => y[i]?.getD false ^^ (i%2 == 1)
 
+omit v in
 theorem signature_cons (b : Bool) (ts : Word) (j : ℕ) :
     signature (b :: ts) (j+2) = !signature ts (j+1) := by
   rw [signature, signature, getElem?_cons_succ,flip,Bool.xor_not]
@@ -147,6 +155,7 @@ def code : {n L : ℕ} → Probes n L → Word
   | 0, l, _ => replicate l true
   | _+1, _, p => replicate (p.cut 0-1) true ++ false :: code (later p)
 
+omit v in
 theorem code_size (p : Probes m L) : (code p).length = L := by
   induction m generalizing L with
   | zero => rw [code,length_replicate]
@@ -156,6 +165,13 @@ theorem code_size (p : Probes m L) : (code p).length = L := by
     rw [code,length_append,length_replicate,length_cons,ih]
     omega
 
+omit v in
+theorem code_sample (p : Probes m L) (hp : 0 < m) : false ∈ code p := by
+  cases m with
+  | zero => omega
+  | succ m => simp [code]
+
+omit v in
 theorem code_head (p : Probes m L) (hp : 0 < m) (h : 1 < p.cut 0) :
     ∃ cs, code p = true :: cs := by
   cases m with
@@ -164,6 +180,7 @@ theorem code_head (p : Probes m L) (hp : 0 < m) (h : 1 < p.cut 0) :
     rw [code,show p.cut 0 - 1 = p.cut 0 - 2 + 1 by omega,replicate_succ,cons_append]
     exact ⟨_,rfl⟩
 
+omit v in
 private theorem split_cut {x : Word} {n : ℕ} {a : Bool} (h : read x n = some a)
     (hp : 0 < n) :
     ∃ u v : Word, x = u ++ false :: false :: v ∧ u.length+1 = n ∧ parity u = a := by
@@ -187,6 +204,7 @@ private theorem split_cut {x : Word} {n : ℕ} {a : Bool} (h : read x n = some a
     simp [parity_append,parity,u]
   next => contradiction
 
+omit v in
 private theorem cancel {a b x y : Bool} (h : (a ^^ b ^^ x) = (a ^^ !y)) :
     x = (!b ^^ y) := by
   revert h; revert a b x y; decide
@@ -248,4 +266,4 @@ theorem sample (p : Probes m L) {x ts : Word}
   · rwa [Bool.false_xor]
   · simpa only [Bool.false_xor] using h
 
-end Upstream.M12N2
+end Upstream.Paired

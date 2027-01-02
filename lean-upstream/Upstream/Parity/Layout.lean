@@ -27,11 +27,13 @@ structure Layout where
   r : ℕ
   d : ℕ
   wide : 100000 ≤ w
-  room : 1000000*w < r
+  room : 30000*rate*w < r
   even : r%2 = 0
   power : r*(width*(64*w)) = 2^d
 
 namespace Layout
+
+section
 
 variable (S : Layout)
 
@@ -44,7 +46,10 @@ def middle := rate*(S.slots*S.u)
 def back := rate*(131*S.u)
 def count := rate*((S.r+1)*S.u)
 
-theorem large : 200 < S.r := by have := S.wide; have := S.room; omega
+theorem large : 200 < S.r := by
+  have := S.wide
+  have h := S.room
+  rcases rates with hr | hr | hr <;> rw [hr] at h <;> omega
 theorem pos : 0 < S.u := by unfold u; have := S.wide; omega
 theorem positive : 0 < S.count := by
   exact Nat.mul_pos rate_pos (Nat.mul_pos (Nat.succ_pos _) S.pos)
@@ -60,15 +65,27 @@ theorem units : S.u+S.slots*S.u+131*S.u = (S.r+1)*S.u := by
 theorem parts : S.count = S.front+S.middle+S.back := by
   rw [count,← S.units,front,middle,back,Nat.mul_add,Nat.mul_add]
 
-def exponent := match fmt with | .short => 32 | .binary => 34
+end
 
-theorem factor : 2^exponent = 1048576 * width * 64 := by cases fmt <;> rfl
+def exponent := match fmt with
+  | .short => 32
+  | .guarded .twelve => 34
+  | .guarded .eleven => 35
+
+def scale := match fmt with
+  | .guarded .eleven => 2097152
+  | _ => 1048576
+
+theorem factor : 2^exponent = scale * width * 64 := by rcases fmt with _ | (_ | _) <;> rfl
 
 def pick (n : ℕ) : { S : Layout // n ≤ S.w } := by
   let k := Nat.clog 2 (100000+n)
   let w := 2^k
   have h : 100000+n ≤ w := Nat.le_pow_clog (by decide) _
-  refine ⟨⟨w,1048576*w,k+k+exponent,by omega,by omega,by omega,?_⟩,show n ≤ w by omega⟩
+  have hr : 30000*rate < scale := by rcases fmt with _ | (_ | _) <;> decide
+  have he : scale%2 = 0 := by rcases fmt with _ | (_ | _) <;> rfl
+  refine ⟨⟨w,scale*w,k+k+exponent,by omega,Nat.mul_lt_mul_of_pos_right hr (by omega),
+    by rw [Nat.mul_mod,he,Nat.zero_mul],?_⟩,show n ≤ w by omega⟩
   rw [Nat.pow_add,Nat.pow_add,factor]
   unfold w
   ring

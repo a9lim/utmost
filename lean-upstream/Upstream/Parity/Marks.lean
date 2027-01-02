@@ -99,12 +99,12 @@ theorem table_range (h : K.table f p s t) : t+2048 < S.w := by
   unfold delta at *
   omega
 
-theorem release_range (h : K.release s t) : S.w ≤ t ∧ t ≤ S.w+1536 := by
+theorem release_range (h : K.release s t) : S.w ≤ t ∧ t ≤ S.w+1792 := by
   obtain ⟨q,_,rfl,_⟩ := h
   exact q.bounds K
 
 theorem mask_range (h : (S.stamp (t+2048)).get p = true) : S.w ≤ t+2048 ∧ t < S.w := by
-  have h' : (decide (S.w+1024 ≤ t+2048 ∧ t+2048 ≤ S.w+1536)) = true := by
+  have h' : (decide (S.w+1024 ≤ t+2048 ∧ t+2048 ≤ S.w+1792)) = true := by
     cases p <;> exact h
   have := of_decide_eq_true h'
   omega

@@ -5,6 +5,7 @@ import Universality.M5N5
 import Universality.M5N4
 import Universality.M7N3
 import Universality.M3N7
+import Universality.M11N2
 import Universality.M12N2
 -- Rule 110 on finite configurations: `R110F` exact, and `R110H6` a UTM at
 -- (6, 3) given `R110.Universal R110.ends101`, which fails (every finite row

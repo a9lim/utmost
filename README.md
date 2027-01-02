@@ -9,7 +9,7 @@ the gap between **decidable** and **standard universal** single-tape
 deterministic Turing machines (finite-support initial tape on a blank
 background, explicit halting transition), with a zero-dependency Rust engine
 and a standalone Lean 4 proof kernel (no Mathlib, no `sorry`). The proofs of
-`(13, 2)`, `(12, 2)`, `(5, 4)`, `(7, 3)` and `(3, 7)` also use the Lean + Mathlib package
+`(13, 2)`, `(12, 2)`, `(11, 2)`, `(5, 4)`, `(7, 3)` and `(3, 7)` also use the Lean + Mathlib package
 [`lean-upstream/`](lean-upstream/README.md).
 
 Writeup: [**Compressing the Small Turing Machine Frontier**](https://a9l.im/blog/small-turing-machine-frontier) ([PDF](https://a9l.im/small-turing-machine-frontier.pdf), source in [`writeups/`](writeups/frontier.tex)).
@@ -33,8 +33,8 @@ git clone https://github.com/a9lim/utmost
 Everything outside this square is settled: `m = 1` (Hermann 1968) and `n = 1`
 (trivial) are **decidable** (kernel-checked for all `n` and `m` in
 `lean/Decidability/OneState.lean` and `OneSymbol.lean`); `m ≥ 15, n ≥ 2`
-(dominated by `(12, 2)`) and `n ≥ 15, m ≥ 2` (dominated by `(2, 13)`) are
-**standard universal**. **25 cells** remain open.
+(dominated by `(11, 2)`) and `n ≥ 15, m ≥ 2` (dominated by `(2, 13)`) are
+**standard universal**. **24 cells** remain open.
 
 | m \ n | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 |
 |------:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
@@ -47,7 +47,7 @@ Everything outside this square is settled: `m = 1` (Hermann 1968) and `n = 1`
 | **8** | C | U★ | U | U | U | U | U | U | U | U | U | U | U |
 | **9** | C | U | U | U | U | U | U | U | U | U | U | U | U |
 | **10** | C | U | U | U | U | U | U | U | U | U | U | U | U |
-| **11** | C | U | U | U | U | U | U | U | U | U | U | U | U |
+| **11** | U★ | U | U | U | U | U | U | U | U | U | U | U | U |
 | **12** | U★ | U | U | U | U | U | U | U | U | U | U | U | U |
 | **13** | U✓ | U | U | U | U | U | U | U | U | U | U | U | U |
 | **14** | U✓ | U | U | U | U | U | U | U | U | U | U | U | U |
@@ -82,6 +82,10 @@ The marked cells:
   `lean/Decidability/Collatz/`; [`collatz-7x2.md`](decidability/collatz-7x2.md),
   [`collatz-unary.md`](decidability/collatz-unary.md)).
 - `U★`, found and proved here
+  - **`(11, 2)`**, 21 moves and one halt. On an empty queue, deletes
+    keep the program moving until the next sample halts. This saves the
+    lookahead state of the twelve-state machine
+    ([`11x2.md`](universality/11x2.md)).
   - **`(12, 2)`**, 23 moves and one halt. A binary register grows at
     both ends, and a queue sample always falls between two ones. The
     compiler uses the same packet layout as the seven-state machine
@@ -116,7 +120,7 @@ The marked cells:
   Rogozhin 2002) and `(5, 5)` (Neary & Woods 2009) are also verified here, as
   is `(2, 17)` outside the square, which was found here.
 
-The universal antichain is **`(12, 2)`, `(7, 3)`, `(5, 4)`, `(4, 5)`,
+The universal antichain is **`(11, 2)`, `(7, 3)`, `(5, 4)`, `(4, 5)`,
 `(3, 7)`, `(2, 13)`**, and every universal cell in the square is
 Lean-verified or implied by one. One open hypothesis about Rule 110 on
 finite rows, `R110.Universal eventD`, would also move `(6, 3)` and
@@ -128,9 +132,9 @@ finite rows, `R110.Universal eventD`, would also move `(6, 3)` and
 - [`AGENTS.md`](AGENTS.md) — Repo orientation: canonical TM semantics, verification and build setup, codebase structure, and practical notes.
 - [`docs/STATUS.md`](docs/STATUS.md) — Authoritative summary of active antichains, verified proof boundaries, and open docket.
 - [`decidability/`](decidability/README.md) — Bottom-up work expanding the decidable staircase (`(2, 3)` and `(3, 2)` proved; `(4, 2)` active) and the `3x+1` machines of the gap.
-- [`universality/`](universality/README.md) — Top-down work shrinking the standard UTM staircase (`(12, 2)`, `(7, 3)`, `(5, 4)`, `(4, 5)`, `(3, 7)`, `(2, 13)`).
+- [`universality/`](universality/README.md) — Top-down work shrinking the standard UTM staircase (`(11, 2)`, `(7, 3)`, `(5, 4)`, `(4, 5)`, `(3, 7)`, `(2, 13)`).
 - [`lean/`](lean/README.md) — Standalone Lean 4 kernel formalization (`Utmost`, `Decidability`, `Universality`).
-- [`lean-upstream/`](lean-upstream/README.md) — Lean 4 + Mathlib proofs for `(13, 2)`, `(12, 2)`, `(5, 4)`, `(7, 3)` and `(3, 7)` using `haskallcurry/UTMs`.
+- [`lean-upstream/`](lean-upstream/README.md) — Lean 4 + Mathlib proofs for `(13, 2)`, `(12, 2)`, `(11, 2)`, `(5, 4)`, `(7, 3)` and `(3, 7)` using `haskallcurry/UTMs`.
 - [`writeups/`](writeups/frontier.tex) — LaTeX writeup and compiled PDF covering the `(3, 8)`, `(8, 3)`, `(2, 14)`, and `(2, 3)` results (with a note pointing to the live frontier).
 - [`src/`](src/) — Zero-dependency Rust simulator, bbchallenge-format parser, differential-tested reference spec, symmetry-reduced enumerator, arbitrary-input survey, closed-regular-set and rank certificate search, and Lean literal emitter (`utmost`).
 
@@ -142,8 +146,8 @@ utmost table
 utmost run 1RB1LB_1LA0LC_1RZ1LD_1RD0RA --max-steps 1000
 utmost lean 1RB1LB_1LA0LC_1RZ1LD_1RD0RA --name bb4
 
-# Exercise every entry of the (12, 2) machine in 1,623 steps
-utmost diff 1RC1RB_0RF0RA_1RE1RD_1RB1RC_0LK0RH_0RG0LK_---1LE_0RI1RH_0RJ1RI_0RL1RH_0LL1LK_0RA1LK --tape 0101111111111111111111111111111100110101 --max-steps 1623
+# Exercise every entry of the (11, 2) machine in 1,729 steps
+utmost diff 1RC1RB_0RF0RA_1RE1RD_1RB1RC_---0RG_0LJ0LJ_0RH1RG_0RI1RH_0RD1RG_0LK1LJ_0RA1LJ --tape 0101111111111111111111111111111100110101 --max-steps 1729
 
 # Exercise every entry of the (7, 3) machine in 194 steps
 utmost diff 1RC1RA1RB_2RD2RB2RA_1LF0RB0RB_1RC0LG0LG_---1LE2LF_0LG2LE1LF_0RA1LG2LG --tape 2112021 --max-steps 194

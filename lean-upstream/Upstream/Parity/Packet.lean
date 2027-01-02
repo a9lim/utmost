@@ -42,7 +42,7 @@ theorem positive (x : Cell A E) : raw (K.packet f x) ≠ [] := by
   generalize K.packet f x = w at *
   cases w with
   | nil => simp at h; omega
-  | cons b w => cases fmt <;> cases b <;> exact List.cons_ne_nil _ _
+  | cons b w => rcases fmt with _ | (_ | _) <;> cases b <;> exact List.cons_ne_nil _ _
 
 theorem pre_phase (x : Cell A E) {j : ℕ} (hj : j < S.front) :
     signature (K.packet f x) (j+1) = K.answerAt false j x := by

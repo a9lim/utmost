@@ -23,7 +23,7 @@ variable (S : Layout)
 
 def Zone (t : ℕ) := (S.w ≤ t ∧ t < 2*S.w) ∨ (16*S.w ≤ t ∧ t < S.u)
 
-def stamp (t : ℕ) := both (decide (S.w+1024 ≤ t ∧ t ≤ S.w+1536))
+def stamp (t : ℕ) := both (decide (S.w+1024 ≤ t ∧ t ≤ S.w+1792))
 
 def Guard (x : Word) (k d : ℕ) :=
   ∀ s t, s < k → S.Zone t → At x (s*S.u+t-d) (S.stamp t)
@@ -42,7 +42,7 @@ theorem Zone.upper (h : S.Zone t) : t < S.u := by unfold Zone u at *; omega
 
 theorem off (h : 2*S.w ≤ t) : S.stamp t = clear := by
   have := S.wide
-  simp [stamp, show ¬t ≤ S.w+1536 by omega, both, clear]
+  simp [stamp, show ¬t ≤ S.w+1792 by omega, both, clear]
 
 theorem head_shape (S : Layout) : Shape S.head (S.u+2048) S.u := by
   have := S.wide
