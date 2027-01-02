@@ -142,6 +142,41 @@ follows by monotonicity, so the suffixed cells are the frontier's motion since
 that reason. A ★ claims priority, so a result found here that someone else had
 first takes `✓` (as Madison's `3x+1` machines did).
 
+Three more letters are reserved for cells that settle one of the two questions
+without the other, or both the other way. None is in use yet, so
+`frontier_mark` and the README legend gain them when the first cell takes one.
+A cell's status is a pair, decidable or not and universal or not, and
+decidability rules out universality, so six pairs can occur:
+
+| | universal | not universal | unknown |
+|---|---|---|---|
+| **decidable** | impossible | `D` | impossible |
+| **undecidable** | `U` | `I` | `u` |
+| **unknown** | impossible | `d` | `?` (`c`, `C` as evidence) |
+
+- `u`: a machine proved undecidable, no standard universal machine known.
+- `d`: proved to hold no universal machine, decidability open.
+- `I` (intermediate): an undecidable machine, and no universal machine in
+  the cell.
+
+Capitals settle both questions and lowercase settles one. "Universal" is the
+`U` of `lean/Utmost/Universality.lean`, an encoding of every 2-symbol machine
+that preserves halting, which is close to many-one completeness. So an `I`
+cell can arise in two ways:
+- its halting problem has a Turing degree strictly between decidable and
+  complete;
+- it is complete under Turing reductions but has no such encoding, as a
+  Turing-complete simple set would be.
+
+The first would be a natural solution to Post's problem, which has none since
+Friedberg and Muchnik's priority constructions. The note on an `I` cell says
+which of the two it is.
+
+By monotonicity `u` and `U` carry upward and `d` and `D` carry downward. Above
+an `I` a cell is at least `u`, and below it at least `d`. A `u` at `(4, 2)`
+would turn `(5, 2)` and `(4, 3)` to bare `u`, with Michel's and Madison's
+machines kept in the prose.
+
 ## Codebase structure and coupling
 
 - `lean/Utmost/TM.lean` and `lean/Utmost/Halting.lean` sit underneath every
