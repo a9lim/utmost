@@ -26,6 +26,12 @@ family's batch (`WalkBatch`) live under `lean/Generated/` (gitignored) and
 have dedicated Lake targets documented below. Auxiliary compiled executables (`routes`, `cores`, `enum`) are also
 non-default targets in `lakefile.toml`.
 
+The [T19 and M7 reductions](../decidability/docket4x2/t19m7/README.md)
+have an opt-in module. From `lean/`, run
+`lake --wfail build Decidability.M4N2.Gliders.T19M7` to check the
+arithmetic and word reductions, program encodings and conditional
+deciders. Neither open machine contributes a row to a batch.
+
 ## Module map
 
 ### Core model (`Utmost/`)

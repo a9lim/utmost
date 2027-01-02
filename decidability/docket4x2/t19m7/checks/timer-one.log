@@ -1,0 +1,12 @@
+589815 tests on all words through length 15, with raw M7 through 12
+{'sweep': 91905, 'halt': 497281, 'more': 629}
+Raw 19-restart example
+budget 13 ones 4 decision more
+budget 15 ones 4 decision more
+budget 17 ones 4 decision more
+budget 19 ones 5 decision halt
+budget 21 ones 1 decision halt
+budget 23 ones 1 decision halt
+budget 25 ones 1 decision halt
+450 exact drift residuals through budget 103
+Exceptions at visits 0 and 1 checked

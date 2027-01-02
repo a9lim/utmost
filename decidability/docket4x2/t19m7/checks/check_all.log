@@ -1,0 +1,7 @@
+Direct graph and suffix check through width 24
+Direct graph vertices considered: 110484
+Full counts match through width 49
+Peak candidates: 233677208
+Walk steps: 3840899705 longest: 65
+Walk steps: 3847746808 longest: 65
+All 19 cycles are single calls of cost one.

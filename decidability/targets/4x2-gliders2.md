@@ -475,6 +475,9 @@ analysis of that one family could find.
 
 ### 18. One word recursion for T19, T20 and #14 [lean, open, 2026-12-31]
 
+For T19, [§30](#30-t19-and-m7-on-finite-tapes) continues this
+reduction with exact tests in both directions.
+
 [`Gliders/Scan/`](../../lean/Decidability/M4N2/Gliders/Scan/) gives
 a common sufficient condition for all three holes. It uses no rank.
 The only difference between the tables is D on 0, and the only
@@ -917,6 +920,9 @@ certifies ten successive such returns followed by d on a 73-bit input.
 example with only `propext` and `Quot.sound`.
 
 ## 24. M6 and M7 by powers of one operation
+
+For the related T19 and M7 arithmetic recursions, see
+[§30](#30-t19-and-m7-on-finite-tapes).
 
 [Lean reduction, open] [`CDScan/`](../../lean/Decidability/M4N2/CDScan/),
 [`Gliders/M6/`](../../lean/Decidability/M4N2/Gliders/M6/),
@@ -1383,3 +1389,26 @@ now works with extra pairs of zeros and extra pairs of J calls
 
 Build with `cd lean && lake build GlidersBatch`. The axiom
 checks use at most `propext` and `Quot.sound`.
+
+## 30. T19 and M7 on finite tapes
+
+The [T19 and M7 notes](../docket4x2/t19m7/README.md) continue §§18
+and 24–27. Both machines remain open. Complementing the bits and
+permuting the states relates their tables, but changes the blank.
+The [common trit interpreter](../docket4x2/t19m7/notes/TriJoint.md)
+puts that difference in the carry at the end of a word.
+
+* T19 halting is equivalent to obtaining a numerical answer from
+  [a partial arithmetic recursion A](../docket4x2/t19m7/notes/T19Double.md),
+  or to reaching zero under [a total map G](../docket4x2/t19m7/notes/T19Gold.md).
+  A [prefix test](../docket4x2/t19m7/notes/TriDepth.md) is complete
+  if every infinite trit orbit has bounded depth.
+* M7 halting is equivalent to reaching an odd integer under
+  [a total map B](../docket4x2/t19m7/notes/M7Double.md) related to A
+  by reflection in powers of two. A [low-bit test](../docket4x2/t19m7/notes/TriGap.md)
+  is complete if every positive even orbit has bounded gaps 2n − B(n).
+
+Build the [proofs](../../lean/Decidability/M4N2/Gliders/T19M7.lean)
+with `cd lean && lake --wfail build Decidability.M4N2.Gliders.T19M7`.
+The [finite checks](../docket4x2/t19m7/checks/check.sh) and the larger
+enumerations described in the notes run separately from Lean.

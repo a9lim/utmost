@@ -1,0 +1,7 @@
+All words through length 15 and the 19-restart input {'raw': 2067, 'prefixed': 110181, 'guard': 43682, 'alternating': 57777, 'certificates': 264380, 'repeating': 46}
+k 7 reply 1111001000100010... length 92
+k 8 reply 1111100001000101... length 94
+k 9 reply 1000000100010001... length 96
+k 10 reply 1001000001000100... length 98
+k 11 reply 1001010000010001... length 100
+Raw trials use the M7 transition table through length 10 at k=0,1,3

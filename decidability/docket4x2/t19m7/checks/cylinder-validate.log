@@ -1,0 +1,8 @@
+domains 296054 depth 18
+consecutive 1 count 296054 sample ('112', '110', 2)
+consecutive 2 count 147600 sample ('1120', '1101', 3)
+consecutive 3 count 62009 sample ('10012001', '01210102', 2)
+consecutive 4 count 10862 sample ('1012010022', '10101221001', 3)
+consecutive 5 count 824 sample ('0100100000221', '10101221001021', 2)
+consecutive 6 count 100 sample ('100120001100022', '1010121200121112', 3)
+empty at length 7

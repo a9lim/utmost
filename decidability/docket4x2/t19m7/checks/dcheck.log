@@ -1,0 +1,17 @@
+equal 5
+limit 134217728, answers <=4n 121413498, equal 1, closest from below (even guard and multiple of 4) 12 gap 6
+v2=1  count=12331862
+v2=2  count=1068219
+v2=3  count=1362284
+v2=4  count=850992
+v2=5  count=119609
+v2=6  count=329166
+v2=7  count=52130
+v2=8  count=61950
+v2=9  count=23369
+v2=10  count=780
+v2=11  count=8017
+v2=12  count=14
+v2=13  count=534
+v2=14  count=20
+v2=15  count=2

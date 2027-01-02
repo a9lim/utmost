@@ -1,0 +1,3 @@
+131071 inputs through length 16 {'sweep': 19579, 'halt': 111379, 'drift': 113}
+163217 reflected iterates checked, up to 50 per input
+40 drift roots, 5 suffixes and 20 steps each, plus reflected A trajectories

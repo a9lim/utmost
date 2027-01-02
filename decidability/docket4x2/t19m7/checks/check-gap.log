@@ -1,0 +1,5 @@
+All counters and maximum-depth witnesses verified through 48
+clip 970692222 paths, 728738914 steps, depth 15 ray hits 55247863
+gap 970692222 paths, 728642920 steps, depth 15 ray hits 55240655
+Inverse through 16 bits. Trit enumeration and clipped tests agree through 20 bits, 1765 distinct seeds, 2217 paths
+Direct clipped orbits at 20 bits (live starts, cycles) (982, 4)

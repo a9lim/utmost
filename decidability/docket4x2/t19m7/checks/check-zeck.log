@@ -1,0 +1,2 @@
+Fibonacci indices through 20 with b_k = 10946
+{'scripts': 58112, 'halt': 584, 'pairs': 229866, 'return': 10350, 'cycle': 12}

@@ -1,0 +1,22 @@
+All maximum hit costs checked. First nine-blank hit 100120001102212002210
+trits empty code 4 blanks 1
+ j 0 bits 3 sweep 14 sweep 19
+ j 1 bits 4 halt 38 sweep 66
+ j 2 bits 5 sweep 16 sweep 21
+trits 2 code 36 blanks None
+ j 0 bits 6 sweep 19 sweep 24
+ j 1 bits 7 sweep 66 sweep 71
+ j 2 bits 8 sweep 21 sweep 26
+trits 112 code 516 blanks 2
+ j 0 bits 10 sweep 23 sweep 28
+ j 1 bits 11 halt 142 sweep 183
+ j 2 bits 12 sweep 25 sweep 30
+trits 11220112100201112020012121212212100221210 code 639861754207597679973511350348 blanks 10
+ j 7 bits 107 sweep 7734 sweep 7739
+ j 8 bits 108 sweep 189 sweep 194
+ j 9 bits 109 halt 20019 halt 19706
+ j 10 bits 110 sweep 191 sweep 196
+ j 11 bits 111 halt 20023 halt 19710
+131071 words with both prefix pairs
+177144 encoded trit programs, through 9 trits
+18647 failed B inputs through 17 bits, 4425 admit one more bit

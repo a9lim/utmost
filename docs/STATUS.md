@@ -683,6 +683,10 @@ By group (`4x2-holes-groups.tsv`) they are N 1, AT 20, A 0 and T 0.
         proves that two runs of ones must be odd, bounds consecutive
         returns in a four-parameter family by seven and reduces the
         question to two remaining forms.
+      - For M7 the [joint reduction with T19](../decidability/docket4x2/t19m7/README.md)
+        identifies halting with reaching an odd value under a total
+        integer map B. Bounded gaps 2n − B(n) on each positive even
+        orbit would suffice. This remains open.
       - On M4 ([`4x2-m4.md`](../decidability/targets/4x2-m4.md);
         `M4Batch` holds the emitted exempt rank, with `hE` open), a call is
         a march of frames that only move deeper, and every returning call
@@ -976,6 +980,10 @@ By group (`4x2-holes-groups.tsv`) they are N 1, AT 20, A 0 and T 0.
      by visits to the blank end. In that family only odd initial runs
      followed by a positive gap and another 1 need a proof. #14 also
      has a verified second cycle, moving two cells right in 438 steps.
+     For T19 an [opt-in Lean target](../decidability/docket4x2/t19m7/README.md)
+     gives two-way reductions to arithmetic and a ternary interpreter.
+     [Bounded depth](../decidability/docket4x2/t19m7/notes/TriDepth.md)
+     on each infinite interpreter orbit would suffice. This remains open.
      T9 `0LA1LB_0LC---_1LA0RD_1RC0RC` is closed in §19. A right
      scan detects the 41-step translated cycle on one exact word.
      An 89-state weighted automaton proves every other recursive call
